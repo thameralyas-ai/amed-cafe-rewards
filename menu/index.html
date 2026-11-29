@@ -124,6 +124,35 @@ section { scroll-margin-top: 64px; padding-top: 22px; }
 .badge { display: inline-block; font-family: var(--sans); font-size: 10.5px; letter-spacing: .14em; text-transform: uppercase; font-weight: 500; color: #1C120D; background: var(--gold); padding: 1px 8px; border-radius: 99px; vertical-align: middle; margin-inline-start: 6px; }
 .rtl .badge { letter-spacing: 0; font-size: 12px; }
 .cats a.on .badge { background: #1C120D; color: var(--gold2); }
+/* Asary swipe ("flavour world"): swipe, drag, arrows or the fruit buttons change the flavour; the whole stage takes the flavour's colours.
+   Bottles are cut from the real Asary photo (media/new/bottles/), fruit = media/new/flavours/, ice from the flyer. */
+.asw { position: relative; height: 540px; overflow: hidden; background: var(--c1, #E9864F); transition: background-color .7s ease; touch-action: pan-y; overscroll-behavior-x: contain; user-select: none; -webkit-user-select: none; cursor: grab; outline: none; }
+.asw:active { cursor: grabbing; }
+.asw:focus-visible { box-shadow: inset 0 0 0 3px var(--gold2); }
+.asw .glow { position: absolute; inset: 0; background: radial-gradient(120% 80% at 50% 35%, var(--c2) 0%, transparent 62%); pointer-events: none; }
+.asw .word { position: absolute; left: 50%; top: 84px; transform: translateX(-50%); white-space: nowrap; font: 500 150px/1 var(--sans); letter-spacing: -.02em; color: var(--c3); opacity: .22; text-transform: uppercase; pointer-events: none; }
+.rtl .asw .word { letter-spacing: 0; }
+.asw .bottle { position: absolute; z-index: 2; left: 50%; bottom: 86px; height: 290px; width: auto; transform: translateX(-50%); filter: drop-shadow(0 24px 20px rgba(0,0,0,.35)); pointer-events: none; }
+.asw .fl { position: absolute; pointer-events: none; }
+.asw .fl i { display: block; animation: aswBob var(--d, 6s) ease-in-out infinite alternate; }
+@keyframes aswBob { from { transform: translate(-6px, -16px) rotate(var(--r0, -6deg)); } to { transform: translate(6px, 16px) rotate(var(--r1, 6deg)); } }
+.asw .fruit i { width: var(--s); height: var(--s); border-radius: 50%; background: #fff center / cover no-repeat; box-shadow: 0 12px 26px rgba(0,0,0,.28), inset 0 0 0 3px rgba(255,255,255,.7); }
+.asw .ice i { width: var(--s); opacity: .92; } .asw .ice img { display: block; width: 100%; }
+.asw .nav { position: absolute; z-index: 5; top: 50%; margin-top: -22px; width: 44px; height: 44px; border-radius: 50%; border: 1px solid rgba(255,255,255,.5); background: rgba(0,0,0,.18); color: #fff; font-size: 22px; line-height: 1; display: grid; place-items: center; cursor: pointer; }
+.asw .prev { inset-inline-start: 12px; } .asw .next { inset-inline-end: 12px; }
+.rtl .asw .nav span { display: inline-block; transform: scaleX(-1); }
+.asw .count { position: absolute; z-index: 5; top: 16px; inset-inline-end: 18px; font: 500 13px var(--sans); letter-spacing: .12em; color: var(--c3); direction: ltr; }
+.asw .nm { position: absolute; z-index: 4; left: 0; right: 0; bottom: 20px; text-align: center; padding: 0 60px; }
+.asw .nm b { display: block; font: 600 30px/1.15 var(--serif); color: #fff; text-shadow: 0 2px 14px rgba(0,0,0,.18); }
+.rtl .asw .nm b { font-size: 26px; line-height: 1.5; }
+.asw .nm small { font-size: 13px; color: var(--c3); }
+.aswt { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin: 12px 0 4px; }
+.aswt button { width: 40px; height: 40px; border-radius: 50%; border: 2px solid transparent; padding: 0; background: #fff center / cover; cursor: pointer; opacity: .6; transition: transform .25s, opacity .25s, border-color .25s; }
+.aswt button[aria-current="true"] { opacity: 1; border-color: var(--gold2); transform: scale(1.12); }
+.mc .hint { text-align: center; color: var(--muted); font-size: 12.5px; margin: 2px 0 0; }
+@media (min-width: 760px) { .asw { height: 600px; } .asw .bottle { height: 350px; } .asw .word { top: 96px; } }
+@media (prefers-reduced-motion: reduce) { .asw .fl i { animation: none; } .asw { transition: none; } }
+.mc .asw { margin: -16px -18px 0; border-radius: 20px 20px 0 0; } /* stage fills the top of the Asary card, like the old banner */
 .mc .bn { display: block; width: calc(100% + 36px); margin: -16px -18px 12px; aspect-ratio: 20 / 7; object-fit: cover; border-radius: 20px 20px 0 0; }
 .mc .desc { color: var(--muted); font-size: 13.5px; line-height: 1.5; margin: 2px 0 4px; }
 /* Flavour tiles (e.g. Asary): fruit picture + name, 3 per row. */
@@ -195,16 +224,16 @@ footer a { color: var(--gold2); text-decoration: underline; text-decoration-thic
 (() => {
   const T = {
     en: { title: "Menu", open: "Open now · until 1:00 AM", closed: "Closed · opens at 9:00 AM", iqd: "IQD", note: "Prices in IQD",
-      newT: "New", offT: "Offers", giftEx: "See an example", popular: "Best seller", barT: "From our bar", newSee: "Tap to see in the menu", promoT: "Buy 7, the 8th is free", promoP: "Drinks and shisha cards — give your phone number at the counter.", myCard: "My loyalty card", review: "Review us ★",
+      newT: "New", swipeHint: "Swipe, drag or use the arrows to change the flavour", prevF: "Previous flavour", nextF: "Next flavour", offT: "Offers", giftEx: "See an example", popular: "Best seller", barT: "From our bar", newSee: "Tap to see in the menu", promoT: "Buy 7, the 8th is free", promoP: "Drinks and shisha cards — give your phone number at the counter.", myCard: "My loyalty card", review: "Review us ★",
       hours: "Every day · 9:00 AM – 1:00 AM", err: "The menu could not load. Please check your connection and try again." },
     ar: { title: "القائمة", open: "مفتوح الآن · حتى 1:00 ليلاً", closed: "مغلق · نفتح الساعة 9:00 صباحاً", iqd: "د.ع", note: "الأسعار بالدينار العراقي",
-      newT: "جديد", offT: "العروض", giftEx: "شاهد مثالاً", popular: "الأكثر طلباً", barT: "من مشروباتنا", newSee: "اضغط لعرضه في القائمة", promoT: "اشترِ 7 واحصل على الثامن مجاناً", promoP: "بطاقات للمشروبات والأركيلة — أعطِ رقم هاتفك عند الكاونتر.", myCard: "بطاقة الولاء الخاصة بي", review: "قيّمنا ★",
+      newT: "جديد", swipeHint: "اسحب أو استخدم الأسهم لتغيير النكهة", prevF: "النكهة السابقة", nextF: "النكهة التالية", offT: "العروض", giftEx: "شاهد مثالاً", popular: "الأكثر طلباً", barT: "من مشروباتنا", newSee: "اضغط لعرضه في القائمة", promoT: "اشترِ 7 واحصل على الثامن مجاناً", promoP: "بطاقات للمشروبات والأركيلة — أعطِ رقم هاتفك عند الكاونتر.", myCard: "بطاقة الولاء الخاصة بي", review: "قيّمنا ★",
       hours: "كل يوم · 9:00 صباحاً – 1:00 ليلاً", err: "تعذّر تحميل القائمة. تحقّق من الاتصال وحاول مجدداً." },
     ku: { title: "مێنیو", open: "نوکە ڤەکریە · هەتا 1:00 شەڤێ", closed: "گرتیە · دەمژمێر 9:00 سپێدێ ڤەدبیت", iqd: "د.ع", note: "بها ب دینارێن عێراقی",
-      newT: "نوو", offT: "پێشکێشی", giftEx: "نموونەیەکێ ببینە", popular: "پتر دهێتە داخوازکرن", barT: "ژ ڤەخوارنێن مە", newSee: "بکە بۆ دیتنێ د مێنیوێ دا", promoT: "7 بکڕە، یا 8ەمین بێ بەرامبەرە", promoP: "کارتێن ڤەخوارن و نێرگەلێ — ژمارا مۆبایلا خۆ ل کاونتەری بدە.", myCard: "کارتا من", review: "هەلسەنگاندن ★",
+      newT: "نوو", swipeHint: "تبلا خۆ بکێشە یان تیران بکاربینە بۆ گوهۆڕینا تامێ", prevF: "تاما بەری", nextF: "تاما پشتی", offT: "پێشکێشی", giftEx: "نموونەیەکێ ببینە", popular: "پتر دهێتە داخوازکرن", barT: "ژ ڤەخوارنێن مە", newSee: "بکە بۆ دیتنێ د مێنیوێ دا", promoT: "7 بکڕە، یا 8ەمین بێ بەرامبەرە", promoP: "کارتێن ڤەخوارن و نێرگەلێ — ژمارا مۆبایلا خۆ ل کاونتەری بدە.", myCard: "کارتا من", review: "هەلسەنگاندن ★",
       hours: "هەمی رۆژ · 9:00 سپێدێ – 1:00 شەڤێ", err: "مێنیو بار نەبوو. هێڤیە پەیوەندیا خۆ پشکنە و دووبارە هەول بدە." },
     de: { title: "Getränkekarte", open: "Jetzt geöffnet · bis 1:00 Uhr", closed: "Geschlossen · öffnet um 9:00 Uhr", iqd: "IQD", note: "Preise in IQD",
-      newT: "Neu", offT: "Angebote", giftEx: "Beispiel ansehen", popular: "Bestseller", barT: "Von unserer Bar", newSee: "Tippen, um es in der Karte zu sehen", promoT: "Kaufen Sie 7, das 8. ist gratis", promoP: "Karten für Getränke und Shisha – nennen Sie an der Theke Ihre Telefonnummer.", myCard: "Meine Treuekarte", review: "Bewerten Sie uns ★",
+      newT: "Neu", swipeHint: "Wischen, ziehen oder Pfeile nutzen, um die Sorte zu wechseln", prevF: "Vorherige Sorte", nextF: "Nächste Sorte", offT: "Angebote", giftEx: "Beispiel ansehen", popular: "Bestseller", barT: "Von unserer Bar", newSee: "Tippen, um es in der Karte zu sehen", promoT: "Kaufen Sie 7, das 8. ist gratis", promoP: "Karten für Getränke und Shisha – nennen Sie an der Theke Ihre Telefonnummer.", myCard: "Meine Treuekarte", review: "Bewerten Sie uns ★",
       hours: "Täglich · 9:00 – 1:00 Uhr", err: "Die Karte konnte nicht geladen werden. Bitte prüfen Sie Ihre Verbindung und versuchen Sie es erneut." },
   };
   const $ = (id) => document.getElementById(id);
@@ -229,6 +258,105 @@ footer a { color: var(--gold2); text-decoration: underline; text-decoration-thic
     return h >= 9 || h < 1;
   }
 
+  // Asary swipe stage, same as the homepage "Our new products" (see README "Asary swipe section"). On this page paths need "../".
+  const ASW_P = "../", ASW_RTL = () => lang === "ar" || lang === "ku";
+  const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  // Asary swipe stage: colours per flavour (dark, light, pale), taken from each bottle.
+  const ASW_COL = { peach: ["#E9864F", "#F7B98B", "#FFF1E6"], "lemon-lime": ["#7FA23A", "#C9E07A", "#F6FBE4"], cherry: ["#6E2C6B", "#D5435A", "#FBE3EA"],
+    blackcurrant: ["#3A3477", "#7B62B6", "#ECE6FA"], cola: ["#B5261E", "#EF5A4C", "#FFE5E1"], grape: ["#4F7A33", "#9CCB6A", "#EFF8E4"],
+    "elderflower-mint": ["#2F5FA6", "#79A6E4", "#E6EFFC"], mango: ["#E08A12", "#FFC24A", "#FFF3D2"], raspberry: ["#16807E", "#E8577A", "#DFF5F3"] };
+  const ASW_SPOTS = [ // floating pieces: x %, y px, size, depth (1 = front, moves most)
+    { x: 14, y: 116, s: 70, d: .9 }, { x: 80, y: 86, s: 88, d: 1 }, { x: 77, y: 292, s: 56, d: .6 },
+    { x: 17, y: 320, s: 62, d: .7, ice: "media/new/ice-1.webp" }, { x: 87, y: 214, s: 50, d: .5, ice: "media/new/ice-2.webp" }, { x: 31, y: 38, s: 42, d: .4 }];
+  let aswI = 0, aswTimer = 0;
+  const fid = (f) => f.img.split("/").pop().replace(/\.\w+$/, "");
+  function asarySwipe(c) {
+    const FL = c.flavours.filter((f) => ASW_COL[fid(f)]), N = FL.length;
+    if (aswI >= N) aswI = 0;
+    const stage = el("div", { class: "asw", tabindex: "0", role: "group", "aria-roledescription": "carousel" });
+    const word = el("div", { class: "word", "aria-hidden": "true" }), layer = el("div"), count = el("div", { class: "count", "aria-hidden": "true" });
+    const nmB = el("b"), nm = el("div", { class: "nm", "aria-live": "polite" }, nmB, el("small", { text: pick(c.name) }));
+    const prev = el("button", { type: "button", class: "nav prev", "aria-label": tr("prevF") }, el("span", { text: "‹" }));
+    const next = el("button", { type: "button", class: "nav next", "aria-label": tr("nextF") }, el("span", { text: "›" }));
+    stage.append(el("div", { class: "glow" }), word, layer, prev, next, count, nm);
+    const thumbs = el("div", { class: "aswt" });
+    FL.forEach((f, k) => { const t = el("button", { type: "button", "aria-label": pick(f.name), style: `background-image:url(${ASW_P + f.img})` }); t.addEventListener("click", () => go(k - aswI, true)); thumbs.append(t); });
+    let busy = false, bottle = null;
+    const preload = (k) => { const im = new Image(); im.src = ASW_P + "media/new/bottles/" + fid(FL[(k + N) % N]) + ".webp"; };
+    function paint(dir) {
+      const f = FL[aswI], id = fid(f), [c1, c2, c3] = ASW_COL[id];
+      stage.style.setProperty("--c1", c1); stage.style.setProperty("--c2", c2); stage.style.setProperty("--c3", c3);
+      count.textContent = String(aswI + 1).padStart(2, "0") + " / " + String(N).padStart(2, "0");
+      nmB.textContent = pick(f.name); stage.setAttribute("aria-label", pick(c.name) + ": " + pick(f.name) + " (" + (aswI + 1) + "/" + N + ")");
+      word.textContent = pick(f.name).split(/ & | و |\s/)[0];
+      word.style.fontSize = Math.min(190, (stage.clientWidth || 360) * (ASW_RTL() ? 1.5 : 1.45) / Math.max(4, word.textContent.length)) + "px";
+      [...thumbs.children].forEach((t, k) => t.setAttribute("aria-current", String(k === aswI)));
+      const anim = dir && !REDUCED;
+      if (anim) word.animate([{ transform: `translateX(calc(-50% + ${dir * 40}%))`, opacity: 0 }, { transform: "translateX(-50%)", opacity: .22 }], { duration: 700, easing: "cubic-bezier(.2,.8,.2,1)" });
+      // bottle: old one leaves, new one comes in from the swipe side
+      const b = el("img", { class: "bottle", src: ASW_P + "media/new/bottles/" + id + ".webp", alt: pick(c.name) + " · " + pick(f.name), width: "158", height: "476" });
+      layer.before(b);
+      if (bottle) { const o = bottle; if (anim) o.animate([{ transform: "translateX(-50%)", opacity: 1 }, { transform: `translateX(calc(-50% - ${dir * 70}vw)) rotate(${-dir * 14}deg)`, opacity: 0 }], { duration: 520, easing: "cubic-bezier(.5,0,.9,.4)", fill: "forwards" }).onfinish = () => o.remove(); else o.remove(); }
+      if (anim) b.animate([{ transform: `translateX(calc(-50% + ${dir * 70}vw)) rotate(${dir * 14}deg)`, opacity: 0 }, { transform: "translateX(-50%) rotate(0)", opacity: 1 }], { duration: 700, delay: 140, easing: "cubic-bezier(.2,.9,.25,1.05)", fill: "backwards" });
+      bottle = b;
+      // floating fruit and ice
+      for (const o of [...layer.children]) { if (!anim) { o.remove(); continue; }
+        o.animate([{ opacity: 1 }, { transform: `translate(${-dir * 260 * o.dataset.d}px, 0) scale(.8)`, opacity: 0 }], { duration: 450, easing: "cubic-bezier(.5,0,.9,.5)", fill: "forwards" }).onfinish = () => o.remove(); }
+      ASW_SPOTS.forEach((p, k) => {
+        const i = el("i", p.ice ? {} : { style: `background-image:url(${ASW_P + f.img})` }, p.ice ? el("img", { src: ASW_P + p.ice, alt: "" }) : null);
+        i.style.cssText += `--s:${p.s}px;--d:${2.6 + k * .7}s;--r0:${-12 + k * 4}deg;--r1:${8 - k * 3}deg`;
+        const w = el("div", { class: "fl " + (p.ice ? "ice" : "fruit"), "aria-hidden": "true", "data-d": p.d }, i);
+        w.style.cssText = `left:calc(${p.x}% - ${p.s / 2}px);top:${p.y}px;z-index:${p.d > .8 ? 3 : 1}` + (p.d < .55 ? ";filter:blur(1.5px)" : "");
+        layer.append(w);
+        if (anim) w.animate([{ transform: `translate(${dir * 300 * p.d}px, 0) scale(.85)`, opacity: 0 }, { transform: "none", opacity: 1 }], { duration: 650 + k * 60, delay: 120 + k * 40, easing: "cubic-bezier(.2,.8,.2,1)", fill: "backwards" });
+      });
+      preload(aswI + 1); preload(aswI - 1);
+    }
+    let lastTouch = 0; // last time a person changed the flavour (auto-play waits after that)
+    function go(step, jump, auto) {
+      if (busy || !step) return; busy = true; setTimeout(() => (busy = false), REDUCED ? 0 : 520);
+      if (!auto) lastTouch = Date.now();
+      const dir = step > 0 ? 1 : -1; aswI = jump ? aswI + step : (aswI + step + N) % N; paint(ASW_RTL() ? -dir : dir);
+    }
+    prev.addEventListener("click", () => go(-1)); next.addEventListener("click", () => go(1));
+    stage.addEventListener("keydown", (e) => { if (e.key === "ArrowRight") { e.preventDefault(); go(ASW_RTL() ? -1 : 1); } if (e.key === "ArrowLeft") { e.preventDefault(); go(ASW_RTL() ? 1 : -1); } });
+    // Swipe (finger), drag (mouse) and two-finger trackpad swipe. Only sideways moves count, so scrolling the page up and down still works.
+    // While a finger or the mouse drags, the bottle follows it.
+    let x0 = null, y0 = 0, dragX = 0, axis = null;
+    const follow = (dx) => { if (bottle && !REDUCED) { bottle.style.translate = dx + "px 0"; bottle.style.rotate = dx / 30 + "deg"; } };
+    const release = () => { if (bottle && (bottle.style.translate || bottle.style.rotate)) { const b2 = bottle; if (!REDUCED) b2.animate([{ translate: b2.style.translate, rotate: b2.style.rotate }, { translate: "0px 0", rotate: "0deg" }], { duration: 300, easing: "ease-out" }); b2.style.translate = ""; b2.style.rotate = ""; } };
+    const start = (x, y) => { x0 = x; y0 = y; dragX = 0; axis = null; lastTouch = Date.now(); };
+    const move = (x, y, e) => { if (x0 == null) return; const dx = x - x0, dy = y - y0;
+      if (!axis && (Math.abs(dx) > 8 || Math.abs(dy) > 8)) axis = Math.abs(dx) > Math.abs(dy) ? "x" : "y";
+      if (axis === "x") { if (e.cancelable) e.preventDefault(); dragX = dx; follow(dx); } };
+    const end = () => { if (x0 == null) return; const dx = dragX, was = axis; x0 = null; axis = null; release();
+      if (was === "x" && Math.abs(dx) > 40) go((dx < 0 ? 1 : -1) * (ASW_RTL() ? -1 : 1)); };
+    stage.addEventListener("touchstart", (e) => { if (e.target.closest("button") || e.touches.length > 1) return; start(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
+    stage.addEventListener("touchmove", (e) => move(e.touches[0].clientX, e.touches[0].clientY, e), { passive: false });
+    stage.addEventListener("touchend", end); stage.addEventListener("touchcancel", () => { x0 = null; release(); });
+    stage.addEventListener("mousedown", (e) => { if (e.button || e.target.closest("button")) return; e.preventDefault(); start(e.clientX, e.clientY); });
+    addEventListener("mousemove", (e) => { if (x0 != null) move(e.clientX, e.clientY, e); });
+    addEventListener("mouseup", end);
+    // Trackpad: one swipe = one flavour. After a change, the trackpad's glide keeps sending events; wait until it has been quiet for 250 ms.
+    let wheelX = 0, wheelLock = false, quiet = 0;
+    stage.addEventListener("wheel", (e) => { if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return; e.preventDefault(); lastTouch = Date.now();
+      clearTimeout(quiet); quiet = setTimeout(() => { wheelLock = false; wheelX = 0; }, 250);
+      if (wheelLock) return; wheelX += e.deltaX;
+      if (Math.abs(wheelX) > 50) { wheelLock = true; go(wheelX > 0 ? 1 : -1); wheelX = 0; } }, { passive: false });
+    stage.addEventListener("pointermove", (e) => { if (REDUCED || x0 != null || e.pointerType !== "mouse") return; const r = stage.getBoundingClientRect(), px = (e.clientX - r.left) / r.width - .5, py = (e.clientY - r.top) / r.height - .5;
+      for (const f of layer.children) f.style.translate = `${-px * 26 * f.dataset.d}px ${-py * 18 * f.dataset.d}px`; });
+    // Auto-play: next flavour every 4.5 s while the stage is on screen; waits 10 s after someone swipes, and stops when the mouse is over it.
+    // Off with Reduce Motion.
+    clearInterval(aswTimer); let seen = false, hover = false;
+    if (!REDUCED) {
+      if ("IntersectionObserver" in window) new IntersectionObserver((es) => (seen = es[0].isIntersecting), { threshold: .5 }).observe(stage);
+      stage.addEventListener("mouseenter", () => (hover = true)); stage.addEventListener("mouseleave", () => (hover = false));
+      aswTimer = setInterval(() => { if (!stage.isConnected) return clearInterval(aswTimer);
+        if (seen && !hover && x0 == null && !document.hidden && Date.now() - lastTouch > 10000) go(1, false, true); }, 4500);
+    }
+    requestAnimationFrame(() => paint(0));
+    return { stage, thumbs };
+  }
   const flavours = (c, pre = "") => c.flavours ? el("div", { class: "flv" }, ...c.flavours.map((f) => el("div", {}, el("img", { src: pre + f.img, alt: "", loading: "lazy" }), pick(f.name)))) : null;
   function render() {
     const cats = $("cats"), list = $("list");
@@ -253,10 +381,13 @@ footer a { color: var(--gold2); text-decoration: underline; text-decoration-thic
       const badge = () => c.new ? el("span", { class: "badge", text: tr("newT") }) : null;
       cats.append(el("a", { href: "#" + id, "data-id": id }, pick(c.name), badge()));
       const card = el("div", { class: "mc" });
-      if (c.banner) card.append(el("img", { class: "bn", src: "../" + c.banner, alt: "", loading: "lazy" }));
-      card.append(el("h2", {}, pick(c.name), badge()));
+      const sw = c.id === "asary" && c.flavours ? asarySwipe(c) : null;   // Asary: swipe stage instead of the banner photo and fruit tiles
+      if (sw) card.append(sw.stage);
+      else if (c.banner) card.append(el("img", { class: "bn", src: "../" + c.banner, alt: "", loading: "lazy" }));
+      card.append(el("h2", sw ? { style: "margin-top:14px" } : {}, pick(c.name), badge()));
       if (c.desc) card.append(el("p", { class: "desc", text: pick(c.desc) }));
-      if (c.flavours) card.append(flavours(c, "../"));
+      if (sw) card.append(sw.thumbs, el("p", { class: "hint", text: tr("swipeHint") }));
+      else if (c.flavours) card.append(flavours(c, "../"));
       if (c.photo) card.append(shot(c, "../" + c.photo));
       for (const it of c.items) {
         const opts = it.options || [];
