@@ -286,6 +286,38 @@ section { padding: 56px 0 0; scroll-margin-top: 10px; }
 .flv div { text-align: center; font-size: 12.5px; line-height: 1.3; color: var(--ink); }
 .flv img { display: block; width: 100%; max-width: 76px; aspect-ratio: 1; object-fit: cover; margin: 0 auto 5px; border-radius: 14px; background: #F3E9DC; }
 @media (min-width: 640px) { .np .flv { grid-template-columns: repeat(9, 1fr); } }
+/* Asary swipe ("flavour world"): swipe, drag, arrows or the fruit buttons change the flavour; the whole stage takes the flavour's colours.
+   Bottles are cut from the real Asary photo (media/new/bottles/), fruit = media/new/flavours/, ice from the flyer. */
+.asw { position: relative; height: 540px; overflow: hidden; background: var(--c1, #E9864F); transition: background-color .7s ease; touch-action: pan-y; overscroll-behavior-x: contain; user-select: none; -webkit-user-select: none; cursor: grab; outline: none; }
+.asw:active { cursor: grabbing; }
+.asw:focus-visible { box-shadow: inset 0 0 0 3px var(--gold2); }
+.asw .glow { position: absolute; inset: 0; background: radial-gradient(120% 80% at 50% 35%, var(--c2) 0%, transparent 62%); pointer-events: none; }
+.asw .word { position: absolute; left: 50%; top: 84px; transform: translateX(-50%); white-space: nowrap; font: 500 150px/1 var(--sans); letter-spacing: -.02em; color: var(--c3); opacity: .22; text-transform: uppercase; pointer-events: none; }
+.rtl .asw .word { letter-spacing: 0; }
+.asw .bottle { position: absolute; z-index: 2; left: 50%; bottom: 86px; height: 290px; width: auto; transform: translateX(-50%); filter: drop-shadow(0 24px 20px rgba(0,0,0,.35)); pointer-events: none; }
+.asw .fl { position: absolute; pointer-events: none; }
+.asw .fl i { display: block; animation: aswBob var(--d, 6s) ease-in-out infinite alternate; }
+@keyframes aswBob { from { transform: translate(-6px, -16px) rotate(var(--r0, -6deg)); } to { transform: translate(6px, 16px) rotate(var(--r1, 6deg)); } }
+.asw .fruit i { width: var(--s); height: var(--s); border-radius: 50%; background: #fff center / cover no-repeat; box-shadow: 0 12px 26px rgba(0,0,0,.28), inset 0 0 0 3px rgba(255,255,255,.7); }
+.asw .ice i { width: var(--s); opacity: .92; } .asw .ice img { display: block; width: 100%; }
+.asw .nav { position: absolute; z-index: 5; top: 50%; margin-top: -22px; width: 44px; height: 44px; border-radius: 50%; border: 1px solid rgba(255,255,255,.5); background: rgba(0,0,0,.18); color: #fff; font-size: 22px; line-height: 1; display: grid; place-items: center; cursor: pointer; }
+.asw .prev { inset-inline-start: 12px; } .asw .next { inset-inline-end: 12px; }
+.rtl .asw .nav span { display: inline-block; transform: scaleX(-1); }
+.asw .count { position: absolute; z-index: 5; top: 16px; inset-inline-end: 18px; font: 500 13px var(--sans); letter-spacing: .12em; color: var(--c3); direction: ltr; }
+.asw .nm { position: absolute; z-index: 4; left: 0; right: 0; bottom: 20px; text-align: center; padding: 0 60px; }
+.asw .nm b { display: block; font: 600 30px/1.15 var(--serif); color: #fff; text-shadow: 0 2px 14px rgba(0,0,0,.18); }
+.rtl .asw .nm b { font-size: 26px; line-height: 1.5; }
+.asw .nm small { font-size: 13px; color: var(--c3); }
+.aswt { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin: 12px 0 4px; }
+.aswt button { width: 40px; height: 40px; border-radius: 50%; border: 2px solid transparent; padding: 0; background: #fff center / cover; cursor: pointer; opacity: .6; transition: transform .25s, opacity .25s, border-color .25s; }
+.aswt button[aria-current="true"] { opacity: 1; border-color: var(--gold2); transform: scale(1.12); }
+.np .hint { text-align: center; color: var(--muted); font-size: 12.5px; margin: 2px 0 0; }
+.np .prices { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 14px; }
+.np .prices div { border: 1px solid var(--line); border-radius: 14px; padding: 9px 6px; text-align: center; background: #1C120D66; }
+.np .prices b { display: block; color: var(--gold2); font-weight: 500; font-size: 16px; direction: ltr; }
+.np .prices span { display: block; font-size: 12px; line-height: 1.35; color: var(--muted); }
+@media (min-width: 760px) { .asw { height: 600px; } .asw .bottle { height: 350px; } .asw .word { top: 96px; } }
+@media (prefers-reduced-motion: reduce) { .asw .fl i { animation: none; } .asw { transition: none; } }
 /* New products: menu categories marked "new" in menu.json get a feature card above the menu. */
 .newp { display: grid; gap: 14px; }
 .np { background: linear-gradient(180deg, #2E1F17, #241812); border: 1px solid #D4A37366; border-radius: 22px; overflow: hidden; }
@@ -631,7 +663,7 @@ footer > :not(.fx) { position: relative; z-index: 1; }
     en: {
       kicker: "Amed Cafe · Sharya, Duhok", h1a: "Your evening of", words: ["coffee", "shisha", "comfort"], shishas: ["Gold", "Copper", "Silver"], sub: "Slow coffee, smooth shisha and good company — every day until 1 AM.",
       myCard: "My loyalty card", exploreMenu: "Explore the menu", open: "Open now", closed: "Closed · opens at 9:00 AM", hoursShort: "Every day · 9:00 AM – 1:00 AM",
-      navOpen: "Open navigation", navClose: "Close navigation", navMenuSub: "Drinks & shisha, with prices", navCardSub: "Your stamps and rewards", newK: "Just arrived", newT: "Our new products", newBadge: "New", popular: "Best seller", barT: "From our bar", seeMenu: "See in the menu", seeFlyer: "See the flyer", menuK: "The menu", menuT: "Crafted for you", swipe: "Swipe for more · ", iqd: "IQD", menuNote: "Prices in IQD", sampleNote: "Sample menu · the full menu is coming soon",
+      swipeHint: "Swipe, drag or use the arrows to change the flavour", prevF: "Previous flavour", nextF: "Next flavour", navOpen: "Open navigation", navClose: "Close navigation", navMenuSub: "Drinks & shisha, with prices", navCardSub: "Your stamps and rewards", newK: "Just arrived", newT: "Our new products", newBadge: "New", popular: "Best seller", barT: "From our bar", seeMenu: "See in the menu", seeFlyer: "See the flyer", menuK: "The menu", menuT: "Crafted for you", swipe: "Swipe for more · ", iqd: "IQD", menuNote: "Prices in IQD", sampleNote: "Sample menu · the full menu is coming soon",
       rewK: "Amed rewards", rewT: "Buy {n}, the {nth} is free", rewP: "Separate cards for drinks and shisha — just give your phone number at the counter. Free rewards are valid for {d} days.",
       progRow: "Buy {n}, get a {reward}",
       levelsT: "VIP levels", levelsP: "The more you visit, the higher you go.", member: "Member", start: "From your first visit", lvRow: "{n} visits", lvRowOr: "{n} visits or {s} stamps",
@@ -646,7 +678,7 @@ footer > :not(.fx) { position: relative; z-index: 1; }
     ar: {
       kicker: "Amed Cafe · شاريا، دهوك", h1a: "أمسية من", words: ["القهوة", "الأركيلة", "الراحة"], shishas: ["ذهبية", "نحاسية", "فضية"], sub: "قهوة على مهل، أركيلة ناعمة وصحبة طيبة — كل يوم حتى الساعة 1 ليلاً.",
       myCard: "بطاقة الولاء الخاصة بي", exploreMenu: "تصفّح القائمة", open: "مفتوح الآن", closed: "مغلق · نفتح الساعة 9:00 صباحاً", hoursShort: "كل يوم · 9:00 صباحاً – 1:00 ليلاً",
-      navOpen: "فتح القائمة الرئيسية", navClose: "إغلاق القائمة الرئيسية", navMenuSub: "المشروبات والأركيلة مع الأسعار", navCardSub: "أختامك ومكافآتك", newK: "وصل حديثاً", newT: "منتجاتنا الجديدة", newBadge: "جديد", popular: "الأكثر طلباً", barT: "من مشروباتنا", seeMenu: "اعرضه في القائمة", seeFlyer: "شاهد الإعلان", menuK: "القائمة", menuT: "حُضّرت لك بعناية", swipe: "اسحب للمزيد · ", iqd: "د.ع", menuNote: "الأسعار بالدينار العراقي", sampleNote: "قائمة تجريبية · القائمة الكاملة قريباً",
+      swipeHint: "اسحب أو استخدم الأسهم لتغيير النكهة", prevF: "النكهة السابقة", nextF: "النكهة التالية", navOpen: "فتح القائمة الرئيسية", navClose: "إغلاق القائمة الرئيسية", navMenuSub: "المشروبات والأركيلة مع الأسعار", navCardSub: "أختامك ومكافآتك", newK: "وصل حديثاً", newT: "منتجاتنا الجديدة", newBadge: "جديد", popular: "الأكثر طلباً", barT: "من مشروباتنا", seeMenu: "اعرضه في القائمة", seeFlyer: "شاهد الإعلان", menuK: "القائمة", menuT: "حُضّرت لك بعناية", swipe: "اسحب للمزيد · ", iqd: "د.ع", menuNote: "الأسعار بالدينار العراقي", sampleNote: "قائمة تجريبية · القائمة الكاملة قريباً",
       rewK: "مكافآت Amed", rewT: "اشترِ {n} واحصل على ال{nth} مجاناً", rewP: "بطاقتان منفصلتان للمشروبات والأركيلة — فقط أعطِ رقم هاتفك عند الكاونتر. المكافآت المجانية صالحة لمدة {d} يوماً.",
       progRow: "اشترِ {n} واحصل على {reward}",
       levelsT: "مستويات VIP", levelsP: "كلما زرتنا أكثر، ارتفع مستواك.", member: "عضو", start: "من زيارتك الأولى", lvRow: "{n} زيارة", lvRowOr: "{n} زيارة أو {s} ختم",
@@ -661,7 +693,7 @@ footer > :not(.fx) { position: relative; z-index: 1; }
     ku: {
       kicker: "Amed Cafe · شاریا، دهۆک", h1a: "ئێڤارەکا", words: ["قەهوێ", "نێرگەلێ", "ئارامیێ"], shishas: ["زێڕین", "مسین", "زیڤین"], sub: "قەهوەیەکا خۆش، نێرگەلەکا نەرم و هەڤالینیەکا باش — هەمی رۆژ هەتا دەمژمێر 1ێ شەڤێ.",
       myCard: "کارتا من", exploreMenu: "مێنیوێ ببینە", open: "نوکە ڤەکریە", closed: "گرتیە · دەمژمێر 9:00 سپێدێ ڤەدبیت", hoursShort: "هەمی رۆژ · 9:00 سپێدێ – 1:00 شەڤێ",
-      navOpen: "ڤەکرنا لیستێ", navClose: "گرتنا لیستێ", navMenuSub: "ڤەخوارن و نێرگەلە، دگەل بهایان", navCardSub: "مۆر و خەلاتێن تە", newK: "تازە گەهشتیە", newT: "بەرهەمێن مە یێن نوو", newBadge: "نوو", popular: "پتر دهێتە داخوازکرن", barT: "ژ ڤەخوارنێن مە", seeMenu: "د مێنیوێ دا ببینە", seeFlyer: "پۆستەرێ ببینە", menuK: "مێنیو", menuT: "بۆ تە هاتیە ئامادەکرن", swipe: "بۆ زێدەتر بکێشە · ", iqd: "د.ع", menuNote: "بها ب دینارێن عێراقی", sampleNote: "مێنیوەکێ نموونەیە · مێنیوێ تەمام ب زوویی دێ هێت",
+      swipeHint: "تبلا خۆ بکێشە یان تیران بکاربینە بۆ گوهۆڕینا تامێ", prevF: "تاما بەری", nextF: "تاما پشتی", navOpen: "ڤەکرنا لیستێ", navClose: "گرتنا لیستێ", navMenuSub: "ڤەخوارن و نێرگەلە، دگەل بهایان", navCardSub: "مۆر و خەلاتێن تە", newK: "تازە گەهشتیە", newT: "بەرهەمێن مە یێن نوو", newBadge: "نوو", popular: "پتر دهێتە داخوازکرن", barT: "ژ ڤەخوارنێن مە", seeMenu: "د مێنیوێ دا ببینە", seeFlyer: "پۆستەرێ ببینە", menuK: "مێنیو", menuT: "بۆ تە هاتیە ئامادەکرن", swipe: "بۆ زێدەتر بکێشە · ", iqd: "د.ع", menuNote: "بها ب دینارێن عێراقی", sampleNote: "مێنیوەکێ نموونەیە · مێنیوێ تەمام ب زوویی دێ هێت",
       rewK: "خەلاتێن Amed", rewT: "{n} بکڕە، یا {nth} بێ بەرامبەرە", rewP: "کارتێن جودا بۆ ڤەخوارن و نێرگەلێ — تنێ ژمارا مۆبایلا خۆ ل کاونتەری بدە. خەلاتێن بێ بەرامبەر بۆ ماوێ {d} رۆژان دمینن.",
       progRow: "{n} بکڕە، {reward} وەربگرە",
       levelsT: "ئاستێن VIP", levelsP: "هندی تو پتر سەرەدانا مە بکەی، ئاستێ تە بلندتر دبیت.", member: "ئەندام", start: "ژ سەرەدانا ئێکێ", lvRow: "{n} سەرەدان", lvRowOr: "{n} سەرەدان یان {s} مۆر",
@@ -676,7 +708,7 @@ footer > :not(.fx) { position: relative; z-index: 1; }
     de: {
       kicker: "Amed Cafe · Sharya, Duhok", h1a: "Ihr Abend mit", words: ["Kaffee", "Shisha", "Gemütlichkeit"], shishas: ["Gold", "Kupfer", "Silber"], sub: "Kaffee in Ruhe genießen, sanfte Shisha und gute Gesellschaft – täglich bis 1 Uhr nachts.",
       myCard: "Meine Treuekarte", exploreMenu: "Zur Getränkekarte", open: "Jetzt geöffnet", closed: "Geschlossen · öffnet um 9:00 Uhr", hoursShort: "Täglich · 9:00 – 1:00 Uhr",
-      navOpen: "Navigation öffnen", navClose: "Navigation schließen", navMenuSub: "Getränke & Shisha, mit Preisen", navCardSub: "Ihre Stempel und Prämien", newK: "Neu eingetroffen", newT: "Unsere neuen Produkte", newBadge: "Neu", popular: "Bestseller", barT: "Von unserer Bar", seeMenu: "In der Karte ansehen", seeFlyer: "Flyer ansehen", menuK: "Die Karte", menuT: "Mit Sorgfalt für Sie zubereitet", swipe: "Wischen für mehr · ", iqd: "IQD", menuNote: "Preise in IQD", sampleNote: "Beispielkarte · die vollständige Karte folgt in Kürze",
+      swipeHint: "Wischen, ziehen oder Pfeile nutzen, um die Sorte zu wechseln", prevF: "Vorherige Sorte", nextF: "Nächste Sorte", navOpen: "Navigation öffnen", navClose: "Navigation schließen", navMenuSub: "Getränke & Shisha, mit Preisen", navCardSub: "Ihre Stempel und Prämien", newK: "Neu eingetroffen", newT: "Unsere neuen Produkte", newBadge: "Neu", popular: "Bestseller", barT: "Von unserer Bar", seeMenu: "In der Karte ansehen", seeFlyer: "Flyer ansehen", menuK: "Die Karte", menuT: "Mit Sorgfalt für Sie zubereitet", swipe: "Wischen für mehr · ", iqd: "IQD", menuNote: "Preise in IQD", sampleNote: "Beispielkarte · die vollständige Karte folgt in Kürze",
       rewK: "Amed-Prämien", rewT: "Kaufen Sie {n}, das {nth} ist gratis", rewP: "Getrennte Karten für Getränke und Shisha – nennen Sie einfach an der Theke Ihre Telefonnummer. Gratis-Prämien sind {d} Tage gültig.",
       progRow: "{n} kaufen – {reward} erhalten",
       levelsT: "VIP-Stufen", levelsP: "Je öfter Sie uns besuchen, desto höher steigen Sie auf.", member: "Mitglied", start: "Ab Ihrem ersten Besuch", lvRow: "{n} Besuche", lvRowOr: "{n} Besuche oder {s} Stempel",
@@ -749,6 +781,102 @@ footer > :not(.fx) { position: relative; z-index: 1; }
 
   // "Our new products": one feature card per menu category marked new, linking to it in the menu.
   const FLYERS = { asary: ["media/new/asary-flyer-1.webp", "media/new/asary-flyer-2.webp"] };
+  // Asary swipe stage: colours per flavour (dark, light, pale), taken from each bottle.
+  const ASW_COL = { peach: ["#E9864F", "#F7B98B", "#FFF1E6"], "lemon-lime": ["#7FA23A", "#C9E07A", "#F6FBE4"], cherry: ["#6E2C6B", "#D5435A", "#FBE3EA"],
+    blackcurrant: ["#3A3477", "#7B62B6", "#ECE6FA"], cola: ["#B5261E", "#EF5A4C", "#FFE5E1"], grape: ["#4F7A33", "#9CCB6A", "#EFF8E4"],
+    "elderflower-mint": ["#2F5FA6", "#79A6E4", "#E6EFFC"], mango: ["#E08A12", "#FFC24A", "#FFF3D2"], raspberry: ["#16807E", "#E8577A", "#DFF5F3"] };
+  const ASW_SPOTS = [ // floating pieces: x %, y px, size, depth (1 = front, moves most)
+    { x: 14, y: 116, s: 70, d: .9 }, { x: 80, y: 86, s: 88, d: 1 }, { x: 77, y: 292, s: 56, d: .6 },
+    { x: 17, y: 320, s: 62, d: .7, ice: "media/new/ice-1.webp" }, { x: 87, y: 214, s: 50, d: .5, ice: "media/new/ice-2.webp" }, { x: 31, y: 38, s: 42, d: .4 }];
+  let aswI = 0, aswTimer = 0;
+  const fid = (f) => f.img.split("/").pop().replace(/\.\w+$/, "");
+  function asarySwipe(c) {
+    const FL = c.flavours.filter((f) => ASW_COL[fid(f)]), N = FL.length;
+    if (aswI >= N) aswI = 0;
+    const stage = el("div", { class: "asw", tabindex: "0", role: "group", "aria-roledescription": "carousel" });
+    const word = el("div", { class: "word", "aria-hidden": "true" }), layer = el("div"), count = el("div", { class: "count", "aria-hidden": "true" });
+    const nmB = el("b"), nm = el("div", { class: "nm", "aria-live": "polite" }, nmB, el("small", { text: pick(c.name) }));
+    const prev = el("button", { type: "button", class: "nav prev", "aria-label": tr("prevF") }, el("span", { text: "‹" }));
+    const next = el("button", { type: "button", class: "nav next", "aria-label": tr("nextF") }, el("span", { text: "›" }));
+    stage.append(el("div", { class: "glow" }), word, layer, prev, next, count, nm);
+    const thumbs = el("div", { class: "aswt" });
+    FL.forEach((f, k) => thumbs.append(el("button", { type: "button", "aria-label": pick(f.name), style: `background-image:url(${f.img})`, onclick: () => go(k - aswI, true) })));
+    let busy = false, bottle = null;
+    const preload = (k) => { const im = new Image(); im.src = "media/new/bottles/" + fid(FL[(k + N) % N]) + ".webp"; };
+    function paint(dir) {
+      const f = FL[aswI], id = fid(f), [c1, c2, c3] = ASW_COL[id];
+      stage.style.setProperty("--c1", c1); stage.style.setProperty("--c2", c2); stage.style.setProperty("--c3", c3);
+      count.textContent = String(aswI + 1).padStart(2, "0") + " / " + String(N).padStart(2, "0");
+      nmB.textContent = pick(f.name); stage.setAttribute("aria-label", pick(c.name) + ": " + pick(f.name) + " (" + (aswI + 1) + "/" + N + ")");
+      word.textContent = pick(f.name).split(/ & | و |\s/)[0];
+      word.style.fontSize = Math.min(190, (stage.clientWidth || 360) * (RTL[lang] ? 1.5 : 1.45) / Math.max(4, word.textContent.length)) + "px";
+      [...thumbs.children].forEach((t, k) => t.setAttribute("aria-current", String(k === aswI)));
+      const anim = dir && !REDUCED;
+      if (anim) word.animate([{ transform: `translateX(calc(-50% + ${dir * 40}%))`, opacity: 0 }, { transform: "translateX(-50%)", opacity: .22 }], { duration: 700, easing: "cubic-bezier(.2,.8,.2,1)" });
+      // bottle: old one leaves, new one comes in from the swipe side
+      const b = el("img", { class: "bottle", src: "media/new/bottles/" + id + ".webp", alt: pick(c.name) + " · " + pick(f.name), width: "158", height: "476" });
+      layer.before(b);
+      if (bottle) { const o = bottle; if (anim) o.animate([{ transform: "translateX(-50%)", opacity: 1 }, { transform: `translateX(calc(-50% - ${dir * 70}vw)) rotate(${-dir * 14}deg)`, opacity: 0 }], { duration: 520, easing: "cubic-bezier(.5,0,.9,.4)", fill: "forwards" }).onfinish = () => o.remove(); else o.remove(); }
+      if (anim) b.animate([{ transform: `translateX(calc(-50% + ${dir * 70}vw)) rotate(${dir * 14}deg)`, opacity: 0 }, { transform: "translateX(-50%) rotate(0)", opacity: 1 }], { duration: 700, delay: 140, easing: "cubic-bezier(.2,.9,.25,1.05)", fill: "backwards" });
+      bottle = b;
+      // floating fruit and ice
+      for (const o of [...layer.children]) { if (!anim) { o.remove(); continue; }
+        o.animate([{ opacity: 1 }, { transform: `translate(${-dir * 260 * o.dataset.d}px, 0) scale(.8)`, opacity: 0 }], { duration: 450, easing: "cubic-bezier(.5,0,.9,.5)", fill: "forwards" }).onfinish = () => o.remove(); }
+      ASW_SPOTS.forEach((p, k) => {
+        const i = el("i", p.ice ? {} : { style: `background-image:url(${f.img})` }, p.ice ? el("img", { src: p.ice, alt: "" }) : null);
+        i.style.cssText += `--s:${p.s}px;--d:${2.6 + k * .7}s;--r0:${-12 + k * 4}deg;--r1:${8 - k * 3}deg`;
+        const w = el("div", { class: "fl " + (p.ice ? "ice" : "fruit"), "aria-hidden": "true", "data-d": p.d }, i);
+        w.style.cssText = `left:calc(${p.x}% - ${p.s / 2}px);top:${p.y}px;z-index:${p.d > .8 ? 3 : 1}` + (p.d < .55 ? ";filter:blur(1.5px)" : "");
+        layer.append(w);
+        if (anim) w.animate([{ transform: `translate(${dir * 300 * p.d}px, 0) scale(.85)`, opacity: 0 }, { transform: "none", opacity: 1 }], { duration: 650 + k * 60, delay: 120 + k * 40, easing: "cubic-bezier(.2,.8,.2,1)", fill: "backwards" });
+      });
+      preload(aswI + 1); preload(aswI - 1);
+    }
+    let lastTouch = 0; // last time a person changed the flavour (auto-play waits after that)
+    function go(step, jump, auto) {
+      if (busy || !step) return; busy = true; setTimeout(() => (busy = false), REDUCED ? 0 : 520);
+      if (!auto) lastTouch = Date.now();
+      const dir = step > 0 ? 1 : -1; aswI = jump ? aswI + step : (aswI + step + N) % N; paint(RTL[lang] ? -dir : dir);
+    }
+    prev.addEventListener("click", () => go(-1)); next.addEventListener("click", () => go(1));
+    stage.addEventListener("keydown", (e) => { if (e.key === "ArrowRight") { e.preventDefault(); go(RTL[lang] ? -1 : 1); } if (e.key === "ArrowLeft") { e.preventDefault(); go(RTL[lang] ? 1 : -1); } });
+    // Swipe (finger), drag (mouse) and two-finger trackpad swipe. Only sideways moves count, so scrolling the page up and down still works.
+    // While a finger or the mouse drags, the bottle follows it.
+    let x0 = null, y0 = 0, dragX = 0, axis = null;
+    const follow = (dx) => { if (bottle && !REDUCED) { bottle.style.translate = dx + "px 0"; bottle.style.rotate = dx / 30 + "deg"; } };
+    const release = () => { if (bottle && (bottle.style.translate || bottle.style.rotate)) { const b2 = bottle; if (!REDUCED) b2.animate([{ translate: b2.style.translate, rotate: b2.style.rotate }, { translate: "0px 0", rotate: "0deg" }], { duration: 300, easing: "ease-out" }); b2.style.translate = ""; b2.style.rotate = ""; } };
+    const start = (x, y) => { x0 = x; y0 = y; dragX = 0; axis = null; lastTouch = Date.now(); };
+    const move = (x, y, e) => { if (x0 == null) return; const dx = x - x0, dy = y - y0;
+      if (!axis && (Math.abs(dx) > 8 || Math.abs(dy) > 8)) axis = Math.abs(dx) > Math.abs(dy) ? "x" : "y";
+      if (axis === "x") { if (e.cancelable) e.preventDefault(); dragX = dx; follow(dx); } };
+    const end = () => { if (x0 == null) return; const dx = dragX, was = axis; x0 = null; axis = null; release();
+      if (was === "x" && Math.abs(dx) > 40) go((dx < 0 ? 1 : -1) * (RTL[lang] ? -1 : 1)); };
+    stage.addEventListener("touchstart", (e) => { if (e.target.closest("button") || e.touches.length > 1) return; start(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
+    stage.addEventListener("touchmove", (e) => move(e.touches[0].clientX, e.touches[0].clientY, e), { passive: false });
+    stage.addEventListener("touchend", end); stage.addEventListener("touchcancel", () => { x0 = null; release(); });
+    stage.addEventListener("mousedown", (e) => { if (e.button || e.target.closest("button")) return; e.preventDefault(); start(e.clientX, e.clientY); });
+    addEventListener("mousemove", (e) => { if (x0 != null) move(e.clientX, e.clientY, e); });
+    addEventListener("mouseup", end);
+    // Trackpad: one swipe = one flavour. After a change, the trackpad's glide keeps sending events; wait until it has been quiet for 250 ms.
+    let wheelX = 0, wheelLock = false, quiet = 0;
+    stage.addEventListener("wheel", (e) => { if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return; e.preventDefault(); lastTouch = Date.now();
+      clearTimeout(quiet); quiet = setTimeout(() => { wheelLock = false; wheelX = 0; }, 250);
+      if (wheelLock) return; wheelX += e.deltaX;
+      if (Math.abs(wheelX) > 50) { wheelLock = true; go(wheelX > 0 ? 1 : -1); wheelX = 0; } }, { passive: false });
+    stage.addEventListener("pointermove", (e) => { if (REDUCED || x0 != null || e.pointerType !== "mouse") return; const r = stage.getBoundingClientRect(), px = (e.clientX - r.left) / r.width - .5, py = (e.clientY - r.top) / r.height - .5;
+      for (const f of layer.children) f.style.translate = `${-px * 26 * f.dataset.d}px ${-py * 18 * f.dataset.d}px`; });
+    // Auto-play: next flavour every 4.5 s while the stage is on screen; waits 10 s after someone swipes, and stops when the mouse is over it.
+    // Off with Reduce Motion.
+    clearInterval(aswTimer); let seen = false, hover = false;
+    if (!REDUCED) {
+      if ("IntersectionObserver" in window) new IntersectionObserver((es) => (seen = es[0].isIntersecting), { threshold: .5 }).observe(stage);
+      stage.addEventListener("mouseenter", () => (hover = true)); stage.addEventListener("mouseleave", () => (hover = false));
+      aswTimer = setInterval(() => { if (!stage.isConnected) return clearInterval(aswTimer);
+        if (seen && !hover && x0 == null && !document.hidden && Date.now() - lastTouch > 10000) go(1, false, true); }, 4500);
+    }
+    requestAnimationFrame(() => paint(0));
+    return { stage, thumbs };
+  }
   function renderNew() {
     const box = $("newp"); box.textContent = "";
     const cats = MENU ? MENU.categories.filter((c) => c.new) : [];
@@ -757,6 +885,13 @@ footer > :not(.fx) { position: relative; z-index: 1; }
       const ps = c.items.map((i) => i.price), lo = Math.min(...ps), hi = Math.max(...ps);
       const acts = el("div", { class: "acts" }, el("a", { class: "btn pri", href: menuUrl(), text: tr("seeMenu") }));
       if (FLYERS[c.id]) acts.append(el("a", { class: "btn sec", href: FLYERS[c.id][0], text: tr("seeFlyer"), onclick: (e) => { e.preventDefault(); openLb({ src: FLYERS[c.id][0], more: FLYERS[c.id], alt: "newT" }); } }));
+      if (c.id === "asary" && c.flavours) { // swipe stage instead of the bottles photo and fruit tiles
+        const sw = asarySwipe(c);
+        box.append(el("div", { class: "np" }, sw.stage,
+          el("div", { class: "bd" }, el("h3", { text: pick(c.name) }), c.desc ? el("p", { text: pick(c.desc) }) : null, sw.thumbs, el("p", { class: "hint", text: tr("swipeHint") }),
+            el("div", { class: "prices" }, ...c.items.map((it) => el("div", {}, el("b", { text: num(it.price) + " " + tr("iqd") }), el("span", { text: pick(it.name) })))), acts)));
+        continue;
+      }
       box.append(el("div", { class: "np" },
         c.banner ? el("img", { class: "bn", src: c.banner, alt: pick(c.name), loading: "lazy" }) : null,
         el("div", { class: "bd" }, el("h3", { text: pick(c.name) }), c.desc ? el("p", { text: pick(c.desc) }) : null, flavours(c),

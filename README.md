@@ -82,6 +82,10 @@ A small Cloudflare Web Analytics script (no cookies) is at the end of the homepa
 
 The "What our guests say" wall pauses while the mouse is over it on a computer, while a finger holds it on a phone, and while a review has keyboard focus. Phones do not use the hover pause: a tap would leave it stuck in "hover" and the wall would stay paused.
 
+## Asary swipe section (homepage "Our new products")
+
+The Asary card is a swipe stage ("flavour world"): a finger swipe, a mouse drag, a two-finger trackpad swipe, the arrows, the keyboard arrows or the fruit buttons change the flavour (the bottle follows the finger while dragging); it also moves on by itself every 4.5 s while on screen, waiting 10 s after someone swipes (off with Reduce Motion), and the whole stage takes that flavour's colours, with the bottle sliding in and fruit and ice floating around it. Code: `asarySwipe()` in `index.html`; colours per flavour in `ASW_COL` (keyed by the fruit picture's file name). Bottles in `media/new/bottles/` are cut from the real photo `media/new/asary-bottles-real.jpg`; ice cubes (`media/new/ice-1.webp`, `ice-2.webp`) from the flyer. A new flavour needs a cut-out bottle with the same file name as its fruit picture, and a line in `ASW_COL`. Kurdish and Arabic run right to left. Other "new" categories still get the normal card.
+
 ## Security
 
 See `SECURITY.md` for the threat model, `firestore.rules` (the real access control, tested by `tests/firestore.rules.test.mjs`), session storage, App Check and the verification checklist. `js/guard.js` (right-click / DevTools deterrent on `/card/` and `/staff/`) is a UX deterrent only, not a security control.
