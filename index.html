@@ -103,7 +103,12 @@ body:not(.filled) .hero .hg, body:not(.filled) main { visibility: hidden; animat
 .hvid video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 40%; opacity: 0; transition: opacity 1.2s ease; }
 .hvid video.on { opacity: 1; }
 .hvid::after { content: ""; position: absolute; inset: 0;
-  background: radial-gradient(38% 34% at var(--glow-x) 0%, #E3B27D2E, transparent 100%), linear-gradient(180deg, #1C120DCC 0%, #1C120D8C 30%, #1C120D99 62%, #1C120DE6 88%, var(--bg) 100%); }
+  background: linear-gradient(180deg, #1C120DD9 0%, #1C120DCC 34%, #1C120D80 48%, #1C120D80 62%, #1C120DE0 88%, var(--bg) 100%); } /* phones: title sits over the greeting, so the top stays darker */
+/* Wide screens: the title sits on the left, so the middle-top (where the video's greeting is) stays lighter. */
+@media (min-aspect-ratio: 1/1) { .hvid::after { background:
+  radial-gradient(22% 46% at 50% 28%, transparent 0%, #1C120D33 100%),
+  linear-gradient(90deg, #1C120DB3 0%, #1C120D80 34%, #1C120D26 50%, #1C120D80 66%, #1C120DB3 100%),
+  linear-gradient(180deg, transparent 70%, var(--bg) 100%); } }
 @media (min-aspect-ratio: 1/1) { .hvid { background-image: url(media/hero/drone-wide.webp); background-position: center; } .hvid video { object-position: center; } }
 /* Spotlight Stage (Thamir chose animated sample 2) */
 .hero .wrap { position: relative; }
