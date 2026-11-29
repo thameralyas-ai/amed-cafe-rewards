@@ -659,7 +659,8 @@
       "ku": "کۆلا",
       "de": "Cola"
      },
-     "img": "media/new/flavours/cola.webp"
+     "img": "media/new/flavours/cola.webp",
+     "out": true
     },
     {
      "name": {

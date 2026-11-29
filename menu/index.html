@@ -149,6 +149,9 @@ section { scroll-margin-top: 64px; padding-top: 22px; }
 .aswt { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin: 12px 0 4px; }
 .aswt button { width: 40px; height: 40px; border-radius: 50%; border: 2px solid transparent; padding: 0; background: #fff center / cover; cursor: pointer; opacity: .6; transition: transform .25s, opacity .25s, border-color .25s; }
 .aswt button[aria-current="true"] { opacity: 1; border-color: var(--gold2); transform: scale(1.12); }
+.aswt button.out { filter: grayscale(1); opacity: .35; } /* out-of-stock flavour */
+.asw.soldout .bottle { filter: grayscale(1) drop-shadow(0 24px 20px rgba(0,0,0,.35)); opacity: .8; }
+.asw .nm small.so { display: inline-block; margin-top: 4px; padding: 2px 12px; border-radius: 99px; background: #1C120D; color: var(--gold2); font-size: 12.5px; letter-spacing: .04em; }
 .mc .hint { text-align: center; color: var(--muted); font-size: 12.5px; margin: 2px 0 0; }
 @media (min-width: 760px) { .asw { height: 600px; } .asw .bottle { height: 350px; } .asw .word { top: 96px; } }
 @media (prefers-reduced-motion: reduce) { .asw .fl i { animation: none; } .asw { transition: none; } }
@@ -224,16 +227,16 @@ footer a { color: var(--gold2); text-decoration: underline; text-decoration-thic
 (() => {
   const T = {
     en: { title: "Menu", open: "Open now · until 1:00 AM", closed: "Closed · opens at 9:00 AM", iqd: "IQD", note: "Prices in IQD",
-      newT: "New", swipeHint: "Swipe, drag or use the arrows to change the flavour", prevF: "Previous flavour", nextF: "Next flavour", offT: "Offers", giftEx: "See an example", popular: "Best seller", barT: "From our bar", newSee: "Tap to see in the menu", promoT: "Buy 7, the 8th is free", promoP: "Drinks and shisha cards — give your phone number at the counter.", myCard: "My loyalty card", review: "Review us ★",
+      newT: "New", swipeHint: "Swipe, drag or use the arrows to change the flavour", soldOut: "Out of stock", prevF: "Previous flavour", nextF: "Next flavour", offT: "Offers", giftEx: "See an example", popular: "Best seller", barT: "From our bar", newSee: "Tap to see in the menu", promoT: "Buy 7, the 8th is free", promoP: "Drinks and shisha cards — give your phone number at the counter.", myCard: "My loyalty card", review: "Review us ★",
       hours: "Every day · 9:00 AM – 1:00 AM", err: "The menu could not load. Please check your connection and try again." },
     ar: { title: "القائمة", open: "مفتوح الآن · حتى 1:00 ليلاً", closed: "مغلق · نفتح الساعة 9:00 صباحاً", iqd: "د.ع", note: "الأسعار بالدينار العراقي",
-      newT: "جديد", swipeHint: "اسحب أو استخدم الأسهم لتغيير النكهة", prevF: "النكهة السابقة", nextF: "النكهة التالية", offT: "العروض", giftEx: "شاهد مثالاً", popular: "الأكثر طلباً", barT: "من مشروباتنا", newSee: "اضغط لعرضه في القائمة", promoT: "اشترِ 7 واحصل على الثامن مجاناً", promoP: "بطاقات للمشروبات والأركيلة — أعطِ رقم هاتفك عند الكاونتر.", myCard: "بطاقة الولاء الخاصة بي", review: "قيّمنا ★",
+      newT: "جديد", swipeHint: "اسحب أو استخدم الأسهم لتغيير النكهة", soldOut: "نفدت الكمية", prevF: "النكهة السابقة", nextF: "النكهة التالية", offT: "العروض", giftEx: "شاهد مثالاً", popular: "الأكثر طلباً", barT: "من مشروباتنا", newSee: "اضغط لعرضه في القائمة", promoT: "اشترِ 7 واحصل على الثامن مجاناً", promoP: "بطاقات للمشروبات والأركيلة — أعطِ رقم هاتفك عند الكاونتر.", myCard: "بطاقة الولاء الخاصة بي", review: "قيّمنا ★",
       hours: "كل يوم · 9:00 صباحاً – 1:00 ليلاً", err: "تعذّر تحميل القائمة. تحقّق من الاتصال وحاول مجدداً." },
     ku: { title: "مێنیو", open: "نوکە ڤەکریە · هەتا 1:00 شەڤێ", closed: "گرتیە · دەمژمێر 9:00 سپێدێ ڤەدبیت", iqd: "د.ع", note: "بها ب دینارێن عێراقی",
-      newT: "نوو", swipeHint: "تبلا خۆ بکێشە یان تیران بکاربینە بۆ گوهۆڕینا تامێ", prevF: "تاما بەری", nextF: "تاما پشتی", offT: "پێشکێشی", giftEx: "نموونەیەکێ ببینە", popular: "پتر دهێتە داخوازکرن", barT: "ژ ڤەخوارنێن مە", newSee: "بکە بۆ دیتنێ د مێنیوێ دا", promoT: "7 بکڕە، یا 8ەمین بێ بەرامبەرە", promoP: "کارتێن ڤەخوارن و نێرگەلێ — ژمارا مۆبایلا خۆ ل کاونتەری بدە.", myCard: "کارتا من", review: "هەلسەنگاندن ★",
+      newT: "نوو", swipeHint: "تبلا خۆ بکێشە یان تیران بکاربینە بۆ گوهۆڕینا تامێ", soldOut: "نەمایە", prevF: "تاما بەری", nextF: "تاما پشتی", offT: "پێشکێشی", giftEx: "نموونەیەکێ ببینە", popular: "پتر دهێتە داخوازکرن", barT: "ژ ڤەخوارنێن مە", newSee: "بکە بۆ دیتنێ د مێنیوێ دا", promoT: "7 بکڕە، یا 8ەمین بێ بەرامبەرە", promoP: "کارتێن ڤەخوارن و نێرگەلێ — ژمارا مۆبایلا خۆ ل کاونتەری بدە.", myCard: "کارتا من", review: "هەلسەنگاندن ★",
       hours: "هەمی رۆژ · 9:00 سپێدێ – 1:00 شەڤێ", err: "مێنیو بار نەبوو. هێڤیە پەیوەندیا خۆ پشکنە و دووبارە هەول بدە." },
     de: { title: "Getränkekarte", open: "Jetzt geöffnet · bis 1:00 Uhr", closed: "Geschlossen · öffnet um 9:00 Uhr", iqd: "IQD", note: "Preise in IQD",
-      newT: "Neu", swipeHint: "Wischen, ziehen oder Pfeile nutzen, um die Sorte zu wechseln", prevF: "Vorherige Sorte", nextF: "Nächste Sorte", offT: "Angebote", giftEx: "Beispiel ansehen", popular: "Bestseller", barT: "Von unserer Bar", newSee: "Tippen, um es in der Karte zu sehen", promoT: "Kaufen Sie 7, das 8. ist gratis", promoP: "Karten für Getränke und Shisha – nennen Sie an der Theke Ihre Telefonnummer.", myCard: "Meine Treuekarte", review: "Bewerten Sie uns ★",
+      newT: "Neu", swipeHint: "Wischen, ziehen oder Pfeile nutzen, um die Sorte zu wechseln", soldOut: "Ausverkauft", prevF: "Vorherige Sorte", nextF: "Nächste Sorte", offT: "Angebote", giftEx: "Beispiel ansehen", popular: "Bestseller", barT: "Von unserer Bar", newSee: "Tippen, um es in der Karte zu sehen", promoT: "Kaufen Sie 7, das 8. ist gratis", promoP: "Karten für Getränke und Shisha – nennen Sie an der Theke Ihre Telefonnummer.", myCard: "Meine Treuekarte", review: "Bewerten Sie uns ★",
       hours: "Täglich · 9:00 – 1:00 Uhr", err: "Die Karte konnte nicht geladen werden. Bitte prüfen Sie Ihre Verbindung und versuchen Sie es erneut." },
   };
   const $ = (id) => document.getElementById(id);
@@ -275,19 +278,20 @@ footer a { color: var(--gold2); text-decoration: underline; text-decoration-thic
     if (aswI >= N) aswI = 0;
     const stage = el("div", { class: "asw", tabindex: "0", role: "group", "aria-roledescription": "carousel" });
     const word = el("div", { class: "word", "aria-hidden": "true" }), layer = el("div"), count = el("div", { class: "count", "aria-hidden": "true" });
-    const nmB = el("b"), nm = el("div", { class: "nm", "aria-live": "polite" }, nmB, el("small", { text: pick(c.name) }));
+    const nmB = el("b"), nmS = el("small"), nm = el("div", { class: "nm", "aria-live": "polite" }, nmB, nmS);
     const prev = el("button", { type: "button", class: "nav prev", "aria-label": tr("prevF") }, el("span", { text: "‹" }));
     const next = el("button", { type: "button", class: "nav next", "aria-label": tr("nextF") }, el("span", { text: "›" }));
     stage.append(el("div", { class: "glow" }), word, layer, prev, next, count, nm);
     const thumbs = el("div", { class: "aswt" });
-    FL.forEach((f, k) => { const t = el("button", { type: "button", "aria-label": pick(f.name), style: `background-image:url(${ASW_P + f.img})` }); t.addEventListener("click", () => go(k - aswI, true)); thumbs.append(t); });
+    FL.forEach((f, k) => { const t = el("button", { type: "button", class: f.out ? "out" : "", "aria-label": pick(f.name) + (f.out ? " · " + tr("soldOut") : ""), style: `background-image:url(${ASW_P + f.img})` }); t.addEventListener("click", () => go(k - aswI, true)); thumbs.append(t); });
     let busy = false, bottle = null;
     const preload = (k) => { const im = new Image(); im.src = ASW_P + "media/new/bottles/" + fid(FL[(k + N) % N]) + ".webp"; };
     function paint(dir) {
       const f = FL[aswI], id = fid(f), [c1, c2, c3] = ASW_COL[id];
       stage.style.setProperty("--c1", c1); stage.style.setProperty("--c2", c2); stage.style.setProperty("--c3", c3);
       count.textContent = String(aswI + 1).padStart(2, "0") + " / " + String(N).padStart(2, "0");
-      nmB.textContent = pick(f.name); stage.setAttribute("aria-label", pick(c.name) + ": " + pick(f.name) + " (" + (aswI + 1) + "/" + N + ")");
+      nmB.textContent = pick(f.name); nmS.textContent = f.out ? tr("soldOut") : pick(c.name); nmS.className = f.out ? "so" : ""; stage.classList.toggle("soldout", !!f.out);
+      stage.setAttribute("aria-label", pick(c.name) + ": " + pick(f.name) + " (" + (aswI + 1) + "/" + N + ")");
       word.textContent = pick(f.name).split(/ & | و |\s/)[0];
       word.style.fontSize = Math.min(190, (stage.clientWidth || 360) * (ASW_RTL() ? 1.5 : 1.45) / Math.max(4, word.textContent.length)) + "px";
       [...thumbs.children].forEach((t, k) => t.setAttribute("aria-current", String(k === aswI)));
