@@ -2,6 +2,8 @@ import json, sys
 # Amed Cafe no longer serves food: drinks and shisha only.
 # (en, ar, ku) names; price; optional options [(en,ar,ku,price)]; optional note (en,ar,ku)
 SINGLE_DOUBLE=[("Single","سنگل","تەک",1500),("Double","دبل","دەبل",3000)]
+# Asary flavours that are out of stock right now (file names as in media/new/flavours/). Empty the set when they are back.
+OUT_OF_STOCK={"cola"}  # Thamir, 29 Nov 2026
 C=[
  ("coffee",("Coffee","قهوة","قەهوە"),None,[
   # Pistachio coffee: Thamir's best seller (11 Nov 2026). Price confirmed by Thamir (single 1,500 / double 3,000).
@@ -62,7 +64,7 @@ C=[
    "desc":{"en":"Natural fruit syrup: 60% fruit, 75% less fructose sugar. Choose your flavour:",
            "ar":"شراب فواكه طبيعي: 60% فاكهة، وسكر فركتوز أقل بنسبة 75%. اختر نكهتك:",
            "ku":"شەربەتا مێوێن سروشتی: 60% مێوە، و 75% شەکرا فرەکتۆزێ کێمتر. تاما خۆ هەلبژێرە:"},
-   "flavours":[{"name":dict(zip(("en","ar","ku"),n)),"img":"media/new/flavours/"+f+".webp"} for f,n in [
+   "flavours":[dict({"name":dict(zip(("en","ar","ku"),n)),"img":"media/new/flavours/"+f+".webp"},**({"out":True} if f in OUT_OF_STOCK else {})) for f,n in [
      ("peach",("Peach","خوخ","خۆخ")),
      ("lemon-lime",("Lemon & lime","ليمون و لايم","لیمون و لایم")),
      ("cherry",("Cherry","كرز","گێلاس")),
