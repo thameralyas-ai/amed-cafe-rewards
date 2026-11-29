@@ -154,6 +154,7 @@ a.btn:not(.wa) { color: var(--ink); }
 #matchDlg .mtst.st-LIVE { color: var(--danger); border-color: var(--danger); }
 #matchDlg .mtst.st-FT { background: var(--accent-soft); }
 #matchDlg .mtdone { color: var(--good); font-weight: 700; }
+#matchDlg .mttable { color: var(--accent); }
 #matchDlg .mtnone { margin: 0; color: var(--muted); }
 #matchDlg .mtgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 @media (max-width: 560px) { #matchDlg .mtall li { grid-template-columns: 1fr auto; } #matchDlg .mtwhen { grid-column: 1 / -1; } }
@@ -1398,7 +1399,7 @@ body.counter .card-head h2 { font-size: 2.4rem; }
     "⚽ Matches": "⚽ المباريات", "Predict the match": "توقّع المباراة", "Today's winners": "فائزو اليوم", "Matches": "المباريات", "Loading…": "جارٍ التحميل…",
     "Members who guessed the exact final score get their bill free today, until 01:00. Each one can be given once.": "الأعضاء الذين توقعوا النتيجة النهائية بالضبط يحصلون على فاتورتهم مجاناً اليوم حتى الساعة 01:00. تُعطى مرة واحدة فقط لكل واحد.",
     "No finished matches today yet. Winners show here after the final score is in.": "لا توجد مباريات منتهية اليوم بعد. يظهر الفائزون هنا بعد إدخال النتيجة النهائية.",
-    "{n} guesses": "{n} توقعات", "1 guess": "توقع واحد", "Nobody guessed this score.": "لم يتوقع أحد هذه النتيجة.", "Bill given {when} by {name}": "أُعطيت الفاتورة {when} بواسطة {name}",
+    "{n} guesses": "{n} توقعات", "1 guess": "توقع واحد", "Table {n}": "طاولة {n}", "Nobody guessed this score.": "لم يتوقع أحد هذه النتيجة.", "Bill given {when} by {name}": "أُعطيت الفاتورة {when} بواسطة {name}",
     "Free bill": "الفاتورة مجاناً", "Ask a manager to give the bill.": "اطلب من المدير إعطاء الفاتورة.", "Add a match": "أضف مباراة", "Refresh": "تحديث",
     "No matches in the coming days yet.": "لا توجد مباريات في الأيام القادمة بعد.", "Not started": "لم تبدأ", "Playing now": "تُلعب الآن", "Finished": "انتهت",
     "Postponed": "أُجّلت", "Cancelled": "أُلغيت", "edited by staff": "عدّلها الفريق", "Correct": "تصحيح", "Edit": "تعديل", "Edit match": "تعديل المباراة",
@@ -1415,7 +1416,7 @@ body.counter .card-head h2 { font-size: 2.4rem; }
     "⚽ Matches": "⚽ یاری", "Predict the match": "پێشبینیا یاریێ", "Today's winners": "سەرکەفتیێن ئەڤرۆ", "Matches": "یاری", "Loading…": "بار دبیت…",
     "Members who guessed the exact final score get their bill free today, until 01:00. Each one can be given once.": "ئەندامێن ئەنجاما دووماهیێ ب دروستی پێشبینی کرین، ئەڤرۆ حسابێ وان بێ بەرامبەرە هەتا دەمژمێر 01:00. بۆ هەر ئێکێ تنێ ئێک جار.",
     "No finished matches today yet. Winners show here after the final score is in.": "هێشتا چ یاری ئەڤرۆ ب دووماهی نەهاتینە. سەرکەفتی ل ڤێرێ دیار دبن پشتی ئەنجاما دووماهیێ دهێتە نڤیسین.",
-    "{n} guesses": "{n} پێشبینی", "1 guess": "1 پێشبینی", "Nobody guessed this score.": "کەسێ ئەڤ ئەنجامە پێشبینی نەکریە.", "Bill given {when} by {name}": "حساب هاتە دان {when} ژلایێ {name} ڤە",
+    "{n} guesses": "{n} پێشبینی", "1 guess": "1 پێشبینی", "Table {n}": "مێزا {n}", "Nobody guessed this score.": "کەسێ ئەڤ ئەنجامە پێشبینی نەکریە.", "Bill given {when} by {name}": "حساب هاتە دان {when} ژلایێ {name} ڤە",
     "Free bill": "حسابێ بێ بەرامبەر", "Ask a manager to give the bill.": "ژ مەنیجەری بخوازە حسابی بدەت.", "Add a match": "یاریەکێ زێدە بکە", "Refresh": "نووکرن",
     "No matches in the coming days yet.": "هێشتا چ یاری د ڕۆژێن بهێن دا نینن.", "Not started": "دەست پێ نەکریە", "Playing now": "نوکە دهێتە کرن", "Finished": "ب دووماهی هات",
     "Postponed": "هاتە پاشخستن", "Cancelled": "هاتە هەلوەشاندن", "edited by staff": "ستافی گوهارتیە", "Correct": "ڕاستکرن", "Edit": "گوهارتن", "Edit match": "گوهارتنا یاریێ",
@@ -3074,7 +3075,8 @@ body.counter .card-head h2 { font-size: 2.4rem; }
         const ul = el("ul", { class: "mtlist" });
         for (const g of w) {
           const cu = [...state.customers.values()].find((c) => c.code === g.code);
-          const who = el("span", {}, el("b", { text: (cu && cu.name) || g.name || "—" }), el("small", { text: " · " + (g.code || "") }));
+          // e.g. "Table 7 · Rayan · AMD7Q2 · 2–1" so staff can find the person
+          const who = el("span", {}, Number.isInteger(g.table) ? el("b", { class: "mttable", text: t("Table {n}", { n: g.table }) + " · " }) : null, el("b", { text: (cu && cu.name) || g.name || "—" }), el("small", { text: " · " + (g.code || "") + " · " + g.home + "–" + g.away }));
           let act;
           if (g.redeemed) act = el("span", { class: "mtdone", text: "✓ " + t("Bill given {when} by {name}", { when: fmtWhen(g.redeemedAt), name: g.redeemedByName || "—" }) });
           else if (canBill()) { act = el("button", { type: "button", class: "btn primary", text: g.busy ? t("Saving…") : t("Free bill"), onclick: () => redeemBill(m, g) }); act.disabled = !!g.busy || m0.busy; }
