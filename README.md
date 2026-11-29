@@ -86,6 +86,10 @@ The "What our guests say" wall pauses while the mouse is over it on a computer, 
 
 The Asary card is a swipe stage ("flavour world"): a finger swipe, a mouse drag, a two-finger trackpad swipe, the arrows, the keyboard arrows or the fruit buttons change the flavour (the bottle follows the finger while dragging); it also moves on by itself every 4.5 s while on screen, waiting 10 s after someone swipes (off with Reduce Motion), and the whole stage takes that flavour's colours, with the bottle sliding in and fruit and ice floating around it. Code: `asarySwipe()` in `index.html`; colours per flavour in `ASW_COL` (keyed by the fruit picture's file name). Bottles in `media/new/bottles/` are cut from the real photo `media/new/asary-bottles-real.jpg`; ice cubes (`media/new/ice-1.webp`, `ice-2.webp`) from the flyer. A new flavour needs a cut-out bottle with the same file name as its fruit picture, and a line in `ASW_COL`. Kurdish and Arabic run right to left. Other "new" categories still get the normal card.
 
+## Hero drone video
+
+Behind the homepage hero (text and rolling shishas) plays the first 6 s of Thamir's drone video of the cafe in the snow, looped with a soft blend (the later part has a "Happy New Year 2026" greeting, left out). Files in `media/hero/`: `drone-tall.mp4` for phones, `drone-wide.mp4` (a wide cut around the sign) for wider screens, and a still frame of each (`.webp`) that shows at once. The video loads after the page, fades in, plays only while the hero is on screen, and is skipped when the phone asks to save data. A dark layer (`.hvid::after`) keeps text and shishas readable. To swap the video, replace the two `.mp4` files and the two `.webp` still frames.
+
 ## Security
 
 See `SECURITY.md` for the threat model, `firestore.rules` (the real access control, tested by `tests/firestore.rules.test.mjs`), session storage, App Check and the verification checklist. `js/guard.js` (right-click / DevTools deterrent on `/card/` and `/staff/`) is a UX deterrent only, not a security control.
