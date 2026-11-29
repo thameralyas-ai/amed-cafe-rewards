@@ -139,6 +139,24 @@ a.btn:not(.wa) { color: var(--ink); }
 /* staff sign-in (name + PIN) */
 #approveDlg { z-index: 26; }
 #giftDlg { z-index: 25; }
+#matchDlg { z-index: 24; }
+#matchDlg .modal { max-width: 640px; display: grid; gap: 10px; }
+#matchDlg h3 { margin: 6px 0 0; font-size: 1.1rem; display: grid; gap: 2px; text-transform: none; letter-spacing: normal; color: var(--ink); }
+#matchDlg h3 small { text-transform: none; letter-spacing: normal; }
+#matchDlg h3 small, #matchDlg .mtlist small { color: var(--muted); font-weight: 500; font-size: .85rem; }
+#matchDlg .mtwin { border: 1px solid var(--line); border-radius: 14px; padding: 10px 12px; display: grid; gap: 8px; }
+#matchDlg .mtlist { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+#matchDlg .mtlist li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 10px; border-radius: 10px; background: var(--bg); }
+#matchDlg .mtall li { display: grid; grid-template-columns: auto 1fr auto auto; }
+#matchDlg .mtteams { display: grid; gap: 2px; }
+#matchDlg .mtwhen { font-variant-numeric: tabular-nums; color: var(--muted); font-weight: 600; min-width: 5.5em; }
+#matchDlg .mtst { font-size: .8rem; font-weight: 700; padding: 3px 8px; border-radius: 999px; background: var(--surface); border: 1px solid var(--line); white-space: nowrap; }
+#matchDlg .mtst.st-LIVE { color: var(--danger); border-color: var(--danger); }
+#matchDlg .mtst.st-FT { background: var(--accent-soft); }
+#matchDlg .mtdone { color: var(--good); font-weight: 700; }
+#matchDlg .mtnone { margin: 0; color: var(--muted); }
+#matchDlg .mtgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+@media (max-width: 560px) { #matchDlg .mtall li { grid-template-columns: 1fr auto; } #matchDlg .mtwhen { grid-column: 1 / -1; } }
 #giftDlg .modal { max-width: 620px; display: grid; gap: 10px; }
 #giftDlg h3 { margin: 8px 0 0; font-size: 1rem; }
 #giftDlg .gfcats { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; }
@@ -435,6 +453,7 @@ body.counter .card-head h2 { font-size: 2.4rem; }
       </div>
       <a class="btn" id="btnGuide" href="https://amedcaferest.com/staff-guide.html" target="_blank" rel="noopener">Guide</a>
       <button class="btn" id="btnCounter" type="button" aria-pressed="false">Counter mode</button>
+      <button class="btn" id="btnMatches" type="button" hidden>⚽ Matches</button>
       <button class="btn" id="btnReports" type="button" aria-pressed="false">Reports</button>
       <button class="btn" id="btnStaff" type="button" hidden>Staff</button>
       <button class="btn" id="btnSettings" type="button">Settings</button>
@@ -653,6 +672,7 @@ body.counter .card-head h2 { font-size: 2.4rem; }
       <div class="chartbox"><h4>Staff activity</h4><p class="sub">Who gave stamps and rewards.</p><div class="tblwrap"><table class="tbl" id="staffTbl"></table></div></div>
     </div>
     <div class="chartbox"><h4>Gift cards</h4><p class="sub" id="giftSub"></p><div class="tblwrap"><table class="tbl" id="giftTbl"></table></div></div>
+    <div class="chartbox"><h4>Predict the match</h4><p class="sub" id="mbSub"></p><div class="tblwrap"><table class="tbl" id="mbTbl"></table></div></div>
     <div class="chartbox"><h4>Unusual activity</h4><p class="sub">Stamps outside opening hours, many undos, several rewards for one customer in a day, or one customer stamped many separate times by the same staff member.</p><div class="tblwrap"><table class="tbl" id="oddTbl"></table></div></div>
     <div class="chartbox"><h4>Low ratings</h4><p class="sub">Ratings of 1 or 2 in this period. Call these customers yourself.</p><div class="tblwrap"><table class="tbl" id="lowTbl"></table></div></div>
     <div class="chartbox"><h4>Customers who stopped coming</h4><p class="sub" id="lapsedSub"></p><div class="tblwrap"><table class="tbl" id="lapsedTbl"></table></div></div>
@@ -802,6 +822,7 @@ body.counter .card-head h2 { font-size: 2.4rem; }
     <input id="scanFile" type="file" accept="image/*" capture="environment" hidden>
   </div>
 </div>
+<div class="overlay" id="matchDlg" hidden><div class="modal form" role="dialog" aria-modal="true" aria-labelledby="mtTitle"></div></div>
 <div class="overlay" id="giftDlg" hidden><div class="modal form" role="dialog" aria-modal="true" aria-labelledby="gfTitle"></div></div>
 <div class="overlay" id="approveDlg" hidden><div class="modal" role="dialog" aria-modal="true" aria-labelledby="apTitle"></div></div>
 <div class="toast" id="toast" role="status" hidden></div>
@@ -884,8 +905,8 @@ body.counter .card-head h2 { font-size: 2.4rem; }
   };
   const KINDS = ["welcome", "ready", "expiring", "away", "feedback", "review", "birthday", "event", "staffInvite"];
   const KIND_FIELD = { welcome: "sMsgWelcome", ready: "sMsgReady", expiring: "sMsgExpiring", away: "sMsgAway", feedback: "sMsgFeedback", review: "sMsgReview", birthday: "sMsgBirthday", event: "sMsgEvent", staffInvite: "sMsgStaff" };
-  const PERMS = [["stamp", "Add stamps"], ["reward", "Give rewards & gifts"], ["undo", "Undo"], ["addMember", "Add new members"], ["editMember", "Edit members & PINs"], ["deleteMember", "Remove members"], ["message", "Messages, ratings & follow-ups"], ["reports", "See reports"], ["export", "Export & backup"], ["approve", "Approve extra stamps (over the daily limit or too soon)"], ["giftcards", "Sell gift cards"]];
-  const PRESETS = { barista: ["stamp", "reward", "addMember", "message", "giftcards"], manager: ["stamp", "reward", "undo", "addMember", "editMember", "message", "reports", "export", "approve", "giftcards"] };
+  const PERMS = [["stamp", "Add stamps"], ["reward", "Give rewards & gifts"], ["undo", "Undo"], ["addMember", "Add new members"], ["editMember", "Edit members & PINs"], ["deleteMember", "Remove members"], ["message", "Messages, ratings & follow-ups"], ["reports", "See reports"], ["export", "Export & backup"], ["approve", "Approve extra stamps (over the daily limit or too soon)"], ["giftcards", "Sell gift cards"], ["matches", "Add matches & enter scores"]];
+  const PRESETS = { barista: ["stamp", "reward", "addMember", "message", "giftcards"], manager: ["stamp", "reward", "undo", "addMember", "editMember", "message", "reports", "export", "approve", "giftcards", "matches"] };
 
   const state = {
     db: null, user: null, uid: null, myName: "", base: new Map(), customers: new Map(), settings: structuredClone(DEFAULTS),
@@ -1372,6 +1393,41 @@ body.counter .card-head h2 { font-size: 2.4rem; }
     "Items": "تشت", "Paid": "پارە دای", "No gift cards in this period.": "د ڤێ ماوەیێ دا چ کارتێن دیاریێ نینن.",
     "Gift card sold": "کارتا دیاریێ هاتە فرۆتن", "Gift card used": "کارتا دیاریێ هاتە بکارئینان", "Gift card cancelled": "کارتا دیاریێ هاتە هەلوەشاندن",
   });
+  // Predict the match
+  Object.assign(UI.ar, {
+    "⚽ Matches": "⚽ المباريات", "Predict the match": "توقّع المباراة", "Today's winners": "فائزو اليوم", "Matches": "المباريات", "Loading…": "جارٍ التحميل…",
+    "Members who guessed the exact final score get their bill free today, until 01:00. Each one can be given once.": "الأعضاء الذين توقعوا النتيجة النهائية بالضبط يحصلون على فاتورتهم مجاناً اليوم حتى الساعة 01:00. تُعطى مرة واحدة فقط لكل واحد.",
+    "No finished matches today yet. Winners show here after the final score is in.": "لا توجد مباريات منتهية اليوم بعد. يظهر الفائزون هنا بعد إدخال النتيجة النهائية.",
+    "{n} guesses": "{n} توقعات", "1 guess": "توقع واحد", "Nobody guessed this score.": "لم يتوقع أحد هذه النتيجة.", "Bill given {when} by {name}": "أُعطيت الفاتورة {when} بواسطة {name}",
+    "Free bill": "الفاتورة مجاناً", "Ask a manager to give the bill.": "اطلب من المدير إعطاء الفاتورة.", "Add a match": "أضف مباراة", "Refresh": "تحديث",
+    "No matches in the coming days yet.": "لا توجد مباريات في الأيام القادمة بعد.", "Not started": "لم تبدأ", "Playing now": "تُلعب الآن", "Finished": "انتهت",
+    "Postponed": "أُجّلت", "Cancelled": "أُلغيت", "edited by staff": "عدّلها الفريق", "Correct": "تصحيح", "Edit": "تعديل", "Edit match": "تعديل المباراة",
+    "Home team": "الفريق المضيف", "Away team": "الفريق الضيف", "League or label (optional)": "الدوري أو الوصف (اختياري)", "e.g. Iraqi league, Friendly": "مثلاً: الدوري العراقي، ودية",
+    "Date": "التاريخ", "Kick-off (Baghdad time)": "وقت البداية (بتوقيت بغداد)", "Status": "الحالة", "{team} goals": "أهداف {team}", "Save": "حفظ",
+    "Write both team names.": "اكتب اسمي الفريقين.", "Choose the date and the kick-off time.": "اختر التاريخ ووقت البداية.", "Enter the final score (0–30 for each team).": "أدخل النتيجة النهائية (0–30 لكل فريق).",
+    "{n} free bills were already given for this match with the old score. They stay given. Tap Save again to change the score.": "أُعطيت {n} فواتير مجانية لهذه المباراة بالنتيجة القديمة. تبقى معطاة. اضغط حفظ مرة أخرى لتغيير النتيجة.",
+    "Saved.": "تم الحفظ.", "The free bill for this match was only valid until 01:00 after the match day.": "الفاتورة المجانية لهذه المباراة كانت صالحة فقط حتى الساعة 01:00 بعد يوم المباراة.",
+    "That bill couldn't be given. The list is refreshed: check whether someone gave it already.": "تعذّر إعطاء هذه الفاتورة. تم تحديث القائمة: تحقق إن كان أحد قد أعطاها بالفعل.",
+    "Free bill given to {name}.": "أُعطيت الفاتورة مجاناً لـ {name}.", "Tomorrow": "غداً", "Add matches & enter scores": "إضافة المباريات وإدخال النتائج",
+    "{n} free bills given for right guesses in this period.": "{n} فواتير مجانية للتوقعات الصحيحة في هذه الفترة.", "No free bills for guesses in this period.": "لا توجد فواتير مجانية للتوقعات في هذه الفترة.",
+  });
+  Object.assign(UI.ku, {
+    "⚽ Matches": "⚽ یاری", "Predict the match": "پێشبینیا یاریێ", "Today's winners": "سەرکەفتیێن ئەڤرۆ", "Matches": "یاری", "Loading…": "بار دبیت…",
+    "Members who guessed the exact final score get their bill free today, until 01:00. Each one can be given once.": "ئەندامێن ئەنجاما دووماهیێ ب دروستی پێشبینی کرین، ئەڤرۆ حسابێ وان بێ بەرامبەرە هەتا دەمژمێر 01:00. بۆ هەر ئێکێ تنێ ئێک جار.",
+    "No finished matches today yet. Winners show here after the final score is in.": "هێشتا چ یاری ئەڤرۆ ب دووماهی نەهاتینە. سەرکەفتی ل ڤێرێ دیار دبن پشتی ئەنجاما دووماهیێ دهێتە نڤیسین.",
+    "{n} guesses": "{n} پێشبینی", "1 guess": "1 پێشبینی", "Nobody guessed this score.": "کەسێ ئەڤ ئەنجامە پێشبینی نەکریە.", "Bill given {when} by {name}": "حساب هاتە دان {when} ژلایێ {name} ڤە",
+    "Free bill": "حسابێ بێ بەرامبەر", "Ask a manager to give the bill.": "ژ مەنیجەری بخوازە حسابی بدەت.", "Add a match": "یاریەکێ زێدە بکە", "Refresh": "نووکرن",
+    "No matches in the coming days yet.": "هێشتا چ یاری د ڕۆژێن بهێن دا نینن.", "Not started": "دەست پێ نەکریە", "Playing now": "نوکە دهێتە کرن", "Finished": "ب دووماهی هات",
+    "Postponed": "هاتە پاشخستن", "Cancelled": "هاتە هەلوەشاندن", "edited by staff": "ستافی گوهارتیە", "Correct": "ڕاستکرن", "Edit": "گوهارتن", "Edit match": "گوهارتنا یاریێ",
+    "Home team": "تیپا خودان ماڵ", "Away team": "تیپا مێڤان", "League or label (optional)": "خول یان ناڤ (ئەگەر بڤێت)", "e.g. Iraqi league, Friendly": "بۆ نموونە: خولا عێراقێ، هەڤالانە",
+    "Date": "ڕێکەفت", "Kick-off (Baghdad time)": "دەمێ دەستپێکرنێ (دەمێ بەغدا)", "Status": "ڕەوش", "{team} goals": "گۆلێن {team}", "Save": "پاشەکەفت بکە",
+    "Write both team names.": "ناڤێ هەردوو تیپان بنڤیسە.", "Choose the date and the kick-off time.": "ڕێکەفت و دەمێ دەستپێکرنێ هەلبژێرە.", "Enter the final score (0–30 for each team).": "ئەنجاما دووماهیێ بنڤیسە (0–30 بۆ هەر تیپەکێ).",
+    "{n} free bills were already given for this match with the old score. They stay given. Tap Save again to change the score.": "{n} حسابێن بێ بەرامبەر بۆ ڤێ یاریێ ب ئەنجاما کەڤن هاتینە دان. ئەو وەک خۆ دمینن. دووبارە پاشەکەفت بکە دا ئەنجامی بگوهۆڕی.",
+    "Saved.": "هاتە پاشەکەفتکرن.", "The free bill for this match was only valid until 01:00 after the match day.": "حسابێ بێ بەرامبەر یێ ڤێ یاریێ تنێ هەتا دەمژمێر 01:00 پشتی ڕۆژا یاریێ بوو.",
+    "That bill couldn't be given. The list is refreshed: check whether someone gave it already.": "ئەڤ حسابە نەهاتە دان. لیست هاتە نووکرن: بپشکنە کا کەسەکێ بەری نوکە دایە یان نە.",
+    "Free bill given to {name}.": "حسابێ بێ بەرامبەر هاتە دان بۆ {name}.", "Tomorrow": "سوبەهی", "Add matches & enter scores": "زێدەکرنا یاریان و نڤیسینا ئەنجامان",
+    "{n} free bills given for right guesses in this period.": "{n} حسابێن بێ بەرامبەر بۆ پێشبینیێن دروست د ڤێ ماوەیێ دا.", "No free bills for guesses in this period.": "د ڤێ ماوەیێ دا چ حسابێن بێ بەرامبەر بۆ پێشبینیان نینن.",
+  });
   let uiLang = "en";
   try { uiLang = localStorage.getItem("amed-ui-lang") || "en"; } catch (_) {}
   if (!UI[uiLang] && uiLang !== "en") uiLang = "en";
@@ -1498,6 +1554,7 @@ body.counter .card-head h2 { font-size: 2.4rem; }
     $("btnReports").hidden = !can("reports");
     $("btnNew").hidden = !can("addMember");
     $("btnGift").hidden = !can("giftcards");
+    $("btnMatches").hidden = !state.role;
     for (const id of ["btnExportMembers", "btnExportActivity", "btnBackup"]) $(id).hidden = !can("export");
     if (joining) return;
     const m = state.tab === "members";
@@ -2300,6 +2357,11 @@ body.counter .card-head h2 { font-size: 2.4rem; }
     if (!gev.length) gt.append(el("tr", {}, el("td", { colspan: "5", text: "No gift cards in this period." })));
     const GA = { sold: "Gift card sold", redeemed: "Gift card used", void: "Gift card cancelled" };
     for (const e of gev.slice(0, 50)) gt.append(el("tr", {}, el("td", { text: fmtWhen(e.t) }), el("td", { text: e.staff }), el("td", { text: t(GA[e.a] || e.a) + " · " + String(e.g || "").slice(0, 4) + "…" }), el("td", { text: e.what || "" }), el("td", { class: "n", text: e.a === "sold" ? money(e.amt || 0) : "" })));
+    const mb = allEv.filter((e) => e.k === "matchbill").sort((a, b) => b.t - a.t), mbt = $("mbTbl"); mbt.textContent = "";
+    $("mbSub").textContent = t("{n} free bills given for right guesses in this period.", { n: mb.length });
+    mbt.append(el("tr", {}, el("th", { text: "When" }), el("th", { text: "Staff" }), el("th", { text: "Customer" }), el("th", { text: "Match" })));
+    if (!mb.length) mbt.append(el("tr", {}, el("td", { colspan: "4", text: "No free bills for guesses in this period." })));
+    for (const e of mb.slice(0, 50)) mbt.append(el("tr", {}, el("td", { text: fmtWhen(e.t) }), el("td", { text: e.staff }), el("td", { text: (e.name || "") + (e.code ? " · " + e.code : "") }), el("td", { text: e.what || "" })));
     const low = fbs.filter((f) => f.r <= 2).sort((a, b) => b.t - a.t), lt2 = $("lowTbl"); lt2.textContent = "";
     lt2.append(el("tr", {}, el("th", { text: "Customer" }), el("th", { text: "Phone" }), el("th", { class: "n", text: "Rating" }), el("th", { text: "Note" }), el("th", { text: "When" })));
     if (!low.length) lt2.append(el("tr", {}, el("td", { colspan: "5", text: "No low ratings in this period." })));
@@ -2960,6 +3022,157 @@ body.counter .card-head h2 { font-size: 2.4rem; }
   $("btnGift").addEventListener("click", openNewGift);
   $("giftDlg").addEventListener("click", (e) => { if (e.target === $("giftDlg") && gift && !gift.busy && gift.mode !== "new") giftClose(); });
   document.addEventListener("keydown", (e) => { if (e.key === "Escape" && gift && !gift.busy) giftClose(); });
+
+  /* ---------- "Predict the match": members guess the exact score before kickoff; a right guess = that day's bill free
+     (from the final score until 01:00 Baghdad that night). Staff add matches, enter/correct scores and give the free bill once. ---------- */
+  const H3 = 3 * 3600000;   // Baghdad is UTC+3 all year
+  const bDay = (ms) => new Date(ms + H3).toISOString().slice(0, 10);
+  const bTime = (ms) => new Date(ms + H3).toISOString().slice(11, 16);
+  const billUntil = (kick) => Math.floor((kick + H3) / DAY) * DAY - H3 + 25 * 3600000;   // 01:00 Baghdad after the match day (same as the rules)
+  const bWhen = (ms) => { const d = bDay(ms), today = bDay(Date.now()), tmr = bDay(Date.now() + DAY), yst = bDay(Date.now() - DAY);
+    const day = d === today ? t("Today") : d === tmr ? t("Tomorrow") : d === yst ? t("Yesterday") : d.slice(8, 10) + "/" + d.slice(5, 7); return day + " " + bTime(ms); };
+  const MSTATUS = { NS: "Not started", LIVE: "Playing now", FT: "Finished", PST: "Postponed", CANC: "Cancelled" };
+  let mt = null;   // what the match box shows
+  const canMatches = () => can("matches"), canBill = () => can("reward");
+  function matchClose() { $("matchDlg").hidden = true; mt = null; }
+  async function openMatches(tab) {
+    mt = { tab: tab || "win", loading: true, err: "", list: [], guesses: [], edit: null, busy: false };
+    $("matchDlg").hidden = false; renderMatches(); await loadMatches();
+  }
+  async function loadMatches() {
+    if (!mt) return; mt.loading = true; mt.err = ""; renderMatches();
+    try {
+      const list = await AmedMatches.list(Date.now() - 2 * DAY);
+      const guesses = list.length ? await AmedMatches.guesses(list.map((m) => m.id)) : [];
+      if (!mt) return; mt.list = list; mt.guesses = guesses;
+    } catch (e) { if (mt) mt.err = giftErrText(e); }
+    if (mt) { mt.loading = false; renderMatches(); }
+  }
+  const guessesOf = (id) => mt.guesses.filter((g) => g.match === id);
+  const guessCount = (m) => { const n = guessesOf(m.id).length; return n === 1 ? t("1 guess") : t("{n} guesses", { n }); };
+  const winnersOf = (m) => m.status === "FT" ? guessesOf(m.id).filter((g) => g.home === m.homeGoals && g.away === m.awayGoals) : [];
+  const scoreText = (m) => (m.status === "FT" || m.status === "LIVE") && Number.isInteger(m.homeGoals) ? m.homeGoals + " – " + m.awayGoals : "vs";
+  function renderMatches() {
+    const m0 = mt, box = $("matchDlg").querySelector(".modal"); if (!m0) return; box.textContent = "";
+    const close = el("button", { type: "button", class: "btn", text: t("Close"), onclick: matchClose });
+    box.append(el("h2", { id: "mtTitle", text: "⚽ " + t("Predict the match") }));
+    if (m0.edit) { renderMatchEdit(box, close); return; }
+    const tabs = el("div", { class: "tabs", role: "group", "aria-label": t("Predict the match") });
+    for (const [id, lab] of [["win", "Today's winners"], ["list", "Matches"]]) tabs.append(el("button", { type: "button", "aria-pressed": String(m0.tab === id), text: t(lab), onclick: () => { m0.tab = id; renderMatches(); } }));
+    box.append(tabs);
+    if (m0.loading) { box.append(el("p", { class: "lead", text: t("Loading…") }), el("div", { class: "row" }, close)); return; }
+    if (m0.err) { box.append(el("p", { class: "err", role: "alert", text: m0.err }), el("div", { class: "row" }, el("button", { type: "button", class: "btn primary", text: t("Try again"), onclick: loadMatches }), close)); return; }
+    if (m0.msg) box.append(el("p", { class: "err", role: "alert", text: m0.msg }));
+    if (m0.tab === "win") {
+      const now = Date.now(), open = m0.list.filter((m) => m.status === "FT" && now < billUntil(m.kickoff)).sort((a, b) => b.kickoff - a.kickoff);
+      box.append(el("p", { class: "lead", text: t("Members who guessed the exact final score get their bill free today, until 01:00. Each one can be given once.") }));
+      if (!open.length) box.append(el("p", { class: "mtnone", text: t("No finished matches today yet. Winners show here after the final score is in.") }));
+      for (const m of open) {
+        const w = winnersOf(m), sec = el("section", { class: "mtwin" });
+        sec.append(el("h3", {}, el("span", { text: m.home + " " + scoreText(m) + " " + m.away }), el("small", { text: [m.league, guessCount(m)].filter(Boolean).join(" · ") })));
+        if (!w.length) sec.append(el("p", { class: "mtnone", text: t("Nobody guessed this score.") }));
+        const ul = el("ul", { class: "mtlist" });
+        for (const g of w) {
+          const cu = [...state.customers.values()].find((c) => c.code === g.code);
+          const who = el("span", {}, el("b", { text: (cu && cu.name) || g.name || "—" }), el("small", { text: " · " + (g.code || "") }));
+          let act;
+          if (g.redeemed) act = el("span", { class: "mtdone", text: "✓ " + t("Bill given {when} by {name}", { when: fmtWhen(g.redeemedAt), name: g.redeemedByName || "—" }) });
+          else if (canBill()) { act = el("button", { type: "button", class: "btn primary", text: g.busy ? t("Saving…") : t("Free bill"), onclick: () => redeemBill(m, g) }); act.disabled = !!g.busy || m0.busy; }
+          else act = el("span", { class: "mtnone", text: t("Ask a manager to give the bill.") });
+          ul.append(el("li", {}, who, act));
+        }
+        sec.append(ul); box.append(sec);
+      }
+    } else {
+      const row0 = el("div", { class: "row" });
+      if (canMatches()) row0.append(el("button", { type: "button", class: "btn primary", text: "＋ " + t("Add a match"), onclick: () => editMatch(null) }));
+      row0.append(el("button", { type: "button", class: "btn", text: t("Refresh"), onclick: loadMatches })); box.append(row0);
+      if (!m0.list.length) box.append(el("p", { class: "mtnone", text: t("No matches in the coming days yet.") }));
+      const ul = el("ul", { class: "mtlist mtall" });
+      for (const m of m0.list) {
+        const st = el("span", { class: "mtst st-" + m.status, text: t(MSTATUS[m.status] || m.status) });
+        const li = el("li", {},
+          el("span", { class: "mtwhen", text: bWhen(m.kickoff) }),
+          el("span", { class: "mtteams" }, el("b", { text: m.home + " " + scoreText(m) + " " + m.away }), el("small", { text: [m.league, guessCount(m), m.manual ? t("edited by staff") : ""].filter(Boolean).join(" · ") })),
+          st);
+        if (canMatches()) li.append(el("button", { type: "button", class: "btn", text: m.status === "FT" ? t("Correct") : t("Edit"), onclick: () => editMatch(m) }));
+        ul.append(li);
+      }
+      box.append(ul);
+    }
+    box.append(el("div", { class: "row" }, close));
+  }
+  function editMatch(m) {
+    const k = m ? m.kickoff : Math.ceil((Date.now() + H3) / 3600000) * 3600000 - H3 + 3600000;
+    mt.edit = { m, home: m ? m.home : "", away: m ? m.away : "", league: m ? m.league : "", date: bDay(k), time: bTime(k), status: m ? m.status : "NS",
+      hg: m && Number.isInteger(m.homeGoals) ? String(m.homeGoals) : "", ag: m && Number.isInteger(m.awayGoals) ? String(m.awayGoals) : "", err: "", warned: false };
+    renderMatches();
+  }
+  function renderMatchEdit(box, close) {
+    const e = mt.edit, m = e.m;
+    box.append(el("h3", { text: m ? t("Edit match") : t("Add a match") }));
+    const inp = (k, attrs) => { const i = el("input", Object.assign({ autocomplete: "off" }, attrs)); i.value = e[k]; i.addEventListener("input", () => { e[k] = i.value; e.warned = false; }); return i; };
+    box.append(el("div", { class: "mtgrid" },
+      el("label", { class: "f" }, t("Home team"), inp("home", { type: "text", maxlength: "60", id: "mtHome" })),
+      el("label", { class: "f" }, t("Away team"), inp("away", { type: "text", maxlength: "60", id: "mtAway" }))));
+    box.append(el("label", { class: "f" }, t("League or label (optional)"), inp("league", { type: "text", maxlength: "60", placeholder: t("e.g. Iraqi league, Friendly") })));
+    box.append(el("div", { class: "mtgrid" },
+      el("label", { class: "f" }, t("Date"), inp("date", { type: "date", id: "mtDate" })),
+      el("label", { class: "f" }, t("Kick-off (Baghdad time)"), inp("time", { type: "time", id: "mtTime" }))));
+    const st = el("select", { id: "mtStatus" }); for (const [v, l] of Object.entries(MSTATUS)) st.append(el("option", { value: v, text: t(l) }));
+    st.value = e.status; st.addEventListener("change", () => { e.status = st.value; e.warned = false; renderMatches(); });
+    box.append(el("label", { class: "f" }, t("Status"), st));
+    if (e.status === "FT" || e.status === "LIVE") box.append(el("div", { class: "mtgrid" },
+      el("label", { class: "f" }, t("{team} goals", { team: e.home || t("Home team") }), inp("hg", { type: "number", min: "0", max: "30", inputmode: "numeric", id: "mtHG" })),
+      el("label", { class: "f" }, t("{team} goals", { team: e.away || t("Away team") }), inp("ag", { type: "number", min: "0", max: "30", inputmode: "numeric", id: "mtAG" }))));
+    if (e.err) box.append(el("p", { class: "err", role: "alert", text: e.err }));
+    const save = el("button", { type: "button", class: "btn primary", text: mt.busy ? t("Saving…") : t("Save"), onclick: saveMatch }); save.disabled = mt.busy;
+    box.append(el("div", { class: "row" }, save, el("button", { type: "button", class: "btn", text: t("Back"), onclick: () => { mt.edit = null; renderMatches(); } })));
+  }
+  async function saveMatch() {
+    const e = mt.edit, m = e.m; if (mt.busy) return; e.err = "";
+    const home = e.home.trim().slice(0, 60), away = e.away.trim().slice(0, 60), league = e.league.trim().slice(0, 60);
+    const dm = /^(\d{4})-(\d{2})-(\d{2})$/.exec(e.date), tm = /^(\d{2}):(\d{2})/.exec(e.time);
+    const scored = e.status === "FT" || e.status === "LIVE", hg = Number(e.hg), ag = Number(e.ag);
+    const goalsOk = (x, s) => s !== "" && Number.isInteger(x) && x >= 0 && x <= 30;
+    if (!home || !away) e.err = t("Write both team names.");
+    else if (!dm || !tm) e.err = t("Choose the date and the kick-off time.");
+    else if (e.status === "FT" && !(goalsOk(hg, e.hg) && goalsOk(ag, e.ag))) e.err = t("Enter the final score (0–30 for each team).");
+    if (e.err) { renderMatches(); return; }
+    const kickoff = Date.UTC(+dm[1], +dm[2] - 1, +dm[3], +tm[1], +tm[2]) - H3;
+    const data = m ? { ...m } : { source: "staff" };
+    for (const k of ["id", "updatedAt", "homeGoals", "awayGoals"]) delete data[k];
+    Object.assign(data, { home, away, league, kickoff, status: e.status, manual: true });
+    if (scored && goalsOk(hg, e.hg) && goalsOk(ag, e.ag)) { data.homeGoals = hg; data.awayGoals = ag; }
+    // Changing a finished score after free bills were given: warn once (the bills already given stay given).
+    const given = m ? guessesOf(m.id).filter((g) => g.redeemed).length : 0;
+    const changed = m && m.status === "FT" && (data.status !== "FT" || data.homeGoals !== m.homeGoals || data.awayGoals !== m.awayGoals);
+    if (given && changed && !e.warned) { e.warned = true; e.err = t("{n} free bills were already given for this match with the old score. They stay given. Tap Save again to change the score.", { n: given }); renderMatches(); return; }
+    const id = m ? m.id : AmedMatches.newId();
+    mt.busy = true; renderMatches();
+    try { await AmedMatches.save(id, data); }
+    catch (x) { mt.busy = false; e.err = giftErrText(x); renderMatches(); return; }
+    logActivity([{ k: "match", a: m ? "edit" : "add", t: Date.now(), m: id, what: home + " " + (data.status === "FT" ? data.homeGoals + "–" + data.awayGoals : "vs") + " " + away + " · " + data.status }]);
+    mt.busy = false; mt.edit = null; mt.tab = data.status === "FT" ? "win" : "list"; toast(t("Saved.")); await loadMatches();
+  }
+  async function redeemBill(m, g) {
+    if (!canBill() || g.busy || g.redeemed) return;
+    if (Date.now() >= billUntil(m.kickoff)) { mt.msg = t("The free bill for this match was only valid until 01:00 after the match day."); renderMatches(); return; }
+    const who = giftWho(); g.busy = true; mt.busy = true; mt.msg = ""; renderMatches();
+    try { await AmedMatches.redeem(g.id, who.id, who.name); }
+    catch (x) {
+      const off = x && (x.code === "offline" || x.code === "timeout" || x.code === "unavailable");
+      g.busy = false; mt.busy = false; if (!off) await loadMatches();   // refused: most likely given a moment ago on another tablet
+      if (mt) { mt.msg = off ? giftErrText(x) : t("That bill couldn't be given. The list is refreshed: check whether someone gave it already."); renderMatches(); }
+      return;
+    }
+    Object.assign(g, { busy: false, redeemed: true, redeemedAt: Date.now(), redeemedByName: who.name }); mt.busy = false;
+    const cu = [...state.customers.values()].find((c) => c.code === g.code);
+    logActivity([{ k: "matchbill", t: Date.now(), m: m.id, c: cu ? cu.id : "", code: g.code, name: (cu && cu.name) || g.name || "", what: m.home + " " + m.homeGoals + "–" + m.awayGoals + " " + m.away }]);
+    toast(t("Free bill given to {name}.", { name: (cu && cu.name) || g.name || g.code }), 4000); renderMatches();
+  }
+  $("btnMatches").addEventListener("click", () => openMatches());
+  $("matchDlg").addEventListener("click", (e) => { if (e.target === $("matchDlg") && mt && !mt.busy && !mt.edit) matchClose(); });
 
   function scanFound(text, reply) {
     if (!$("approveDlg").hidden) return true;   // finish the approval first
