@@ -97,6 +97,21 @@ body:not(.filled) .hero .hg, body:not(.filled) main { visibility: hidden; animat
 @keyframes amedShow { to { visibility: visible; } }
 .hero { position: relative; padding: 100px 0 0; text-align: center; overflow: hidden; --glow-x: 50%;
   background: radial-gradient(38% 34% at var(--glow-x) 0%, #E3B27D2E, transparent 100%), radial-gradient(120% 60% at 50% 0%, #2A1B13, var(--bg)); }
+/* Drone video of the cafe behind the hero (first 6 s of Thamir's video, looped with a soft blend). A still frame shows at once;
+   the video loads after the page and fades in. Phones get the tall cut, wider screens the wide cut. Darkened so text and shishas stay clear. */
+.hvid { display: none; } /* shown only while the winter video is on (body.hv, see HERO_VIDEO_UNTIL) */
+.hv .hvid { display: block; }
+.hvid { position: absolute; inset: 0; z-index: 0; pointer-events: none; background: #1C120D url(media/hero/drone-tall.webp) center 40% / cover no-repeat; }
+.hvid video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 40%; opacity: 0; transition: opacity 1.2s ease; }
+.hvid video.on { opacity: 1; }
+.hvid::after { content: ""; position: absolute; inset: 0;
+  background: linear-gradient(180deg, #1C120DD9 0%, #1C120DCC 34%, #1C120D80 48%, #1C120D80 62%, #1C120DE0 88%, var(--bg) 100%); } /* phones: title sits over the greeting, so the top stays darker */
+/* Wide screens: the title sits on the left, so the middle-top (where the video's greeting is) stays lighter. */
+@media (min-aspect-ratio: 1/1) { .hvid::after { background:
+  radial-gradient(22% 46% at 50% 28%, transparent 0%, #1C120D33 100%),
+  linear-gradient(90deg, #1C120DB3 0%, #1C120D80 34%, #1C120D26 50%, #1C120D80 66%, #1C120DB3 100%),
+  linear-gradient(180deg, transparent 70%, var(--bg) 100%); } }
+@media (min-aspect-ratio: 1/1) { .hvid { background-image: url(media/hero/drone-wide.webp); background-position: center; } .hvid video { object-position: center; } }
 /* Spotlight Stage (Thamir chose animated sample 2) */
 .hero .wrap { position: relative; }
 header { z-index: 6; }
@@ -517,6 +532,7 @@ footer > :not(.fx) { position: relative; z-index: 1; }
   <symbol id="sc" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2.4c3.1 0 5.2 2.3 5.2 5.4v2.2c.5.2 1.2.1 1.8-.2.7-.3 1.3.5.7 1.1-.6.6-1.6.9-2.4 1.1.4 1.8 2.1 3.4 3.9 3.9.5.2.5.9 0 1.1-1 .4-2 .5-2.5.8-.2.4-.1 1.1-.6 1.2-.9.2-1.9-.3-3 .1-1.1.4-1.9 1.6-3.1 1.6s-2-1.2-3.1-1.6c-1.1-.4-2.1.1-3-.1-.5-.1-.4-.8-.6-1.2-.5-.3-1.5-.4-2.5-.8-.5-.2-.5-.9 0-1.1 1.8-.5 3.5-2.1 3.9-3.9-.8-.2-1.8-.5-2.4-1.1-.6-.6 0-1.4.7-1.1.6.3 1.3.4 1.8.2V7.8c0-3.1 2.1-5.4 5.2-5.4Z"/></symbol>
 </svg>
 <div class="hero" id="top">
+  <div class="hvid" aria-hidden="true"><video id="hvid" muted playsinline loop preload="none"></video></div>
   <header><div class="wrap">
     <a class="logo" href="#top" aria-label="Amed Cafe"></a>
     <div class="langs" role="group" aria-label="Language">
@@ -1215,6 +1231,20 @@ footer > :not(.fx) { position: relative; z-index: 1; }
   if (!T[start]) { const nl = (navigator.language || "").toLowerCase(); start = nl.startsWith("ar") ? "ar" : nl.startsWith("en") ? "en" : nl.startsWith("de") ? "de" : "ku"; }
   setLang(start);
   document.body.classList.add("filled");
+  // Hero drone video: load after the page is ready (so it does not slow the first view), play only while the hero is on screen.
+  // Skipped when the visitor's phone asks to save data.
+  (() => {
+    // Winter video until the end of 15 January 2027 (Baghdad time); after that the hero has its original background again.
+    const HERO_VIDEO_UNTIL = Date.parse("2027-01-16T00:00:00+03:00");
+    const v = $("hvid"); if (!v || Date.now() >= HERO_VIDEO_UNTIL) return;
+    document.body.classList.add("hv");
+    if (navigator.connection && navigator.connection.saveData) return; // still frame only
+    const start = () => { v.src = "media/hero/drone-" + (matchMedia("(min-aspect-ratio: 1/1)").matches ? "wide" : "tall") + ".mp4";
+      v.addEventListener("playing", () => v.classList.add("on"), { once: true });
+      if ("IntersectionObserver" in window) new IntersectionObserver((es) => { if (es[0].isIntersecting) v.play().catch(() => {}); else v.pause(); }).observe(v.parentNode);
+      else v.play().catch(() => {}); };
+    if (document.readyState === "complete") setTimeout(start, 300); else addEventListener("load", () => setTimeout(start, 300), { once: true });
+  })();
   window.addEventListener("hashchange", () => { const h = location.hash.replace("#", ""); if (T[h]) setLang(h); });
   setInterval(renderStatus, 60000);
   startStage();
