@@ -71,6 +71,10 @@ The public page a gift's friend opens from WhatsApp: `https://amedcaferest.com/g
 
 A small Cloudflare Web Analytics script (no cookies) is at the end of the homepage, `menu/`, `card/` and `gift/`, so Thamir can see visitors, page views, where they come from and phone vs computer in Cloudflare → Web Analytics → amedcaferest.com. It is not on the staff, scanner or print pages. Token: 5df4e2c18da94b7fa39ead575e9661c3 (public by design). Pages work normally if the script is blocked.
 
+## Reviews wall: pausing
+
+The "What our guests say" wall pauses while the mouse is over it on a computer, while a finger holds it on a phone, and while a review has keyboard focus. Phones do not use the hover pause: a tap would leave it stuck in "hover" and the wall would stay paused.
+
 ## Security
 
 See `SECURITY.md` for the threat model, `firestore.rules` (the real access control, tested by `tests/firestore.rules.test.mjs`), session storage, App Check and the verification checklist. `js/guard.js` (right-click / DevTools deterrent on `/card/` and `/staff/`) is a UX deterrent only, not a security control.

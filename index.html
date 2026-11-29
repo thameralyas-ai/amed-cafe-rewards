@@ -361,7 +361,10 @@ header .langs { margin-inline-end: 54px; }
 .rail + .rail { margin-top: 20px; }
 .rail .track { display: flex; align-items: stretch; gap: 20px; width: max-content; direction: ltr; animation: glide var(--dur, 70s) linear infinite; }
 .rail.rev2 .track { animation-direction: reverse; }
-.rail:hover .track, .rail:focus-within .track { animation-play-state: paused; }
+/* Pause: on a computer while the mouse is over it; on a phone only while a finger holds it (a tap must not leave it stuck);
+   with the keyboard while a review has keyboard focus. */
+@media (hover: hover) and (pointer: fine) { .rail:hover .track { animation-play-state: paused; } }
+.rail:active .track, .rail:has(:focus-visible) .track { animation-play-state: paused; }
 @keyframes glide { to { transform: translateX(-50%); } }
 .rcard { width: 320px; flex: none; display: flex; flex-direction: column; padding: 26px 28px; border-radius: 4px; background: linear-gradient(160deg, #2A1C15, #22170F); border: 1px solid #3F2D2399; position: relative; }
 .rcard::after { content: ""; position: absolute; top: 0; left: 28px; right: 28px; height: 1px; background: linear-gradient(90deg, transparent, var(--gold), transparent); opacity: .6; }
