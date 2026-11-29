@@ -1,0 +1,346 @@
+<!doctype html>
+<html lang="ckb" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Amed Cafe · Predict the match</title>
+<meta name="description" content="Guess the exact final score before kickoff. Right guess: your bill at Amed Cafe on match day is on us.">
+<meta property="og:title" content="⚽ Predict the match · Amed Cafe">
+<meta property="og:description" content="Guess the exact score before kickoff. Right guess = your bill on match day is on us.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Amed Cafe">
+<meta property="og:image" content="https://amedcaferest.com/media/og.jpg">
+<meta property="og:url" content="https://amedcaferest.com/predict/">
+<link rel="canonical" href="https://amedcaferest.com/predict/">
+<link rel="icon" href="../card/icon-192.png">
+<link rel="apple-touch-icon" href="../card/icon-180.png">
+<meta name="theme-color" content="#1C120D">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Jost:wght@300;400;500;600&family=Noto+Naskh+Arabic:wght@500;600&family=Noto+Sans+Arabic:wght@300;400;500;700&display=swap">
+<style>
+/* Predict the match: same Espresso & Gold look as the website; a pitch-green accent for live and open matches. */
+:root {
+  --bg: #1C120D; --surface: #2A1C15; --surface2: #33231A; --ink: #F3E9DC; --muted: #C4B09C; --gold: #D4A373; --gold2: #E3B27D; --line: #3F2D23;
+  --pitch: #8FBF6A; --live: #E26D5A;
+  --serif: "Cormorant Garamond", Georgia, serif; --sans: Jost, system-ui, sans-serif;
+  color-scheme: dark;
+}
+.rtl { --serif: "Noto Naskh Arabic", "Cormorant Garamond", serif; --sans: "Noto Sans Arabic", Jost, system-ui, sans-serif; }
+* { box-sizing: border-box; margin: 0; }
+body { background: var(--bg); color: var(--ink); font: 300 16px/1.6 var(--sans); -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+a { color: inherit; }
+button { font: inherit; color: inherit; }
+.wrap { max-width: 720px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left)); padding-right: max(16px, env(safe-area-inset-right)); }
+header { padding: calc(14px + env(safe-area-inset-top)) 0 6px; }
+.top { display: flex; align-items: center; justify-content: space-between; }
+.logo { display: block; width: 92px; height: 42px; background: url(../logo-gold.webp) center/contain no-repeat; }
+.langs { display: flex; gap: 6px; }
+.langs button { border: 0; background: none; padding: 4px; border-radius: 6px; opacity: .5; cursor: pointer; }
+.langs button[aria-pressed="true"] { opacity: 1; box-shadow: 0 0 0 1.5px var(--gold); }
+.flag { width: 28px; height: 19px; display: block; border-radius: 3px; }
+.intro { text-align: center; padding: 18px 0 10px; }
+.kicker { color: var(--pitch); font-size: 11px; letter-spacing: .3em; text-transform: uppercase; }
+.rtl .kicker { letter-spacing: 0; font-size: 13px; }
+h1 { font: 500 44px/1.1 var(--serif); margin: 6px 0 8px; text-wrap: balance; }
+.rtl h1 { font-size: 34px; line-height: 1.5; }
+.lead { color: var(--muted); max-width: 46ch; margin: 0 auto; text-wrap: balance; }
+.rules { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 14px; }
+.rules li { font-size: 13px; padding: 5px 12px; border-radius: 99px; border: 1px solid #D4A37355; color: var(--gold2); }
+.demo { margin: 10px 0; padding: 10px 14px; border-radius: 12px; background: #8FBF6A1F; border: 1px dashed #8FBF6A88; color: #CFE6BC; font-size: 13.5px; text-align: center; }
+.me { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin: 14px 0 6px; padding: 12px 14px; border-radius: 14px; background: var(--surface); border: 1px solid var(--line); }
+.me b { font-weight: 500; } .me small { color: var(--muted); display: block; font-size: 12.5px; }
+.btn { border: 0; cursor: pointer; font-weight: 500; font-size: 13px; letter-spacing: .08em; text-transform: uppercase; padding: 11px 18px; border-radius: 99px; background: linear-gradient(135deg, #E3B27D, #B97F4E); color: #1C120D; }
+.rtl .btn { letter-spacing: 0; font-size: 14px; }
+.btn.sec { background: none; border: 1px solid #D4A37399; color: var(--gold2); }
+.btn.sm { padding: 8px 14px; font-size: 12px; }
+.lnk { background: none; border: 0; color: var(--muted); text-decoration: underline; cursor: pointer; font-size: 13px; }
+.chips { display: flex; gap: 6px; overflow-x: auto; padding: 8px 0 4px; scrollbar-width: none; }
+.chips button { flex: none; border: 1px solid var(--line); background: var(--surface); border-radius: 99px; padding: 6px 12px; font-size: 13px; color: var(--muted); cursor: pointer; }
+.chips button[aria-pressed="true"] { border-color: var(--gold); color: var(--ink); background: var(--surface2); }
+h2 { font: 500 26px/1.2 var(--serif); margin: 22px 0 10px; display: flex; align-items: baseline; gap: 10px; }
+.rtl h2 { font-size: 22px; }
+h2 small { font: 400 13px var(--sans); color: var(--muted); }
+.lg { color: var(--muted); font-size: 11.5px; letter-spacing: .14em; text-transform: uppercase; margin: 12px 0 6px; }
+.rtl .lg { letter-spacing: 0; font-size: 13px; }
+.m { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 10px; padding: 14px; border-radius: 16px; background: var(--surface); border: 1px solid var(--line); margin-bottom: 10px; }
+.m.won { border-color: var(--pitch); box-shadow: 0 0 0 1px #8FBF6A55, 0 10px 30px #8FBF6A22; }
+.tm { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 6px; min-width: 0; }
+.tm span { font-size: 14px; line-height: 1.25; font-weight: 400; overflow-wrap: anywhere; }
+.crest { width: 40px; height: 40px; border-radius: 50%; background: var(--surface2) center/70% no-repeat; display: grid; place-items: center; font: 600 13px var(--sans); color: var(--gold2); border: 1px solid var(--line); }
+.mid { text-align: center; min-width: 92px; direction: ltr; }
+.mid .t { font: 500 22px var(--sans); }
+.mid .sc { font: 600 30px/1 var(--serif); letter-spacing: .04em; }
+.mid .st { display: block; font-size: 11.5px; color: var(--muted); margin-top: 3px; }
+.st.live { color: var(--live); font-weight: 500; } .st.open { color: var(--pitch); }
+.act { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; border-top: 1px solid var(--line); padding-top: 10px; margin-top: 2px; font-size: 13.5px; }
+.act .g { color: var(--muted); } .act .g b { color: var(--ink); font-weight: 600; direction: ltr; unicode-bidi: isolate; }
+.act .win { color: var(--pitch); font-weight: 500; }
+.more { width: 100%; margin: 4px 0 10px; }
+.foot { color: var(--muted); font-size: 12.5px; text-align: center; margin: 26px auto 40px; max-width: 52ch; }
+.empty { text-align: center; color: var(--muted); padding: 30px 0; }
+/* Bottom sheet */
+.sheet[hidden] { display: none; }
+.sheet { position: fixed; inset: 0; z-index: 50; background: #0008; display: flex; align-items: flex-end; justify-content: center; }
+.sh-in { position: relative; width: 100%; max-width: 520px; background: var(--surface); border: 1px solid var(--line); border-radius: 22px 22px 0 0; padding: 22px max(18px, env(safe-area-inset-left)) calc(22px + env(safe-area-inset-bottom)); max-height: 92vh; overflow-y: auto; animation: up .3s ease; }
+@keyframes up { from { transform: translateY(40px); opacity: 0; } }
+.x { position: absolute; top: 10px; inset-inline-end: 12px; width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--line); background: var(--bg); color: var(--gold2); font-size: 22px; cursor: pointer; }
+.sh-in h3 { font: 500 24px/1.2 var(--serif); text-align: center; margin: 4px 30px 4px; }
+.sh-in .sub { text-align: center; color: var(--muted); font-size: 13px; margin-bottom: 16px; }
+.pick { display: grid; grid-template-columns: 1fr auto 1fr; gap: 10px; align-items: center; direction: ltr; }
+.pick .side { display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; }
+.pick .side span { font-size: 14px; }
+.step { display: flex; align-items: center; gap: 8px; }
+.step button { width: 40px; height: 40px; border-radius: 50%; border: 1px solid #D4A37399; background: none; color: var(--gold2); font-size: 22px; cursor: pointer; }
+.step output { font: 600 40px/1 var(--serif); min-width: 40px; text-align: center; }
+.pick .dash { font: 600 30px var(--serif); color: var(--muted); }
+.sh-in form { display: grid; gap: 10px; margin-top: 18px; }
+.sh-in label { font-size: 13px; color: var(--muted); }
+.sh-in input { width: 100%; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); font: 400 17px var(--sans); direction: ltr; }
+.sh-in .btn { width: 100%; padding: 14px; }
+.note { font-size: 12.5px; color: var(--muted); text-align: center; }
+.ok { color: var(--pitch); text-align: center; font-weight: 500; }
+.err { color: var(--live); text-align: center; font-size: 13.5px; }
+:focus-visible { outline: 2px solid var(--gold2); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .sh-in { animation: none; } }
+</style>
+</head>
+<body class="rtl">
+<header class="wrap">
+  <div class="top">
+    <a class="logo" href="../" aria-label="Amed Cafe"></a>
+    <div class="langs" role="group" aria-label="Language">
+      <button type="button" data-lang="ku" title="بادینی" aria-label="Kurdish Badini"><svg class="flag" viewBox="0 0 300 200" aria-hidden="true"><rect width="300" height="67" fill="#ED2024"/><rect y="67" width="300" height="66" fill="#fff"/><rect y="133" width="300" height="67" fill="#278E43"/><polygon points="150.0,54.0 154.0,73.3 163.6,56.0 161.7,75.7 175.9,62.0 168.4,80.2 186.0,71.3 173.4,86.5 192.8,83.2 176.3,94.0 195.9,96.6 176.9,102.0 194.8,110.2 175.1,109.9 189.8,123.0 171.1,116.8 181.3,133.7 165.2,122.3 170.0,141.4 158.0,125.8 156.9,145.5 150.0,127.0 143.1,145.5 142.0,125.8 130.0,141.4 134.8,122.3 118.7,133.7 128.9,116.8 110.2,123.0 124.9,109.9 105.2,110.2 123.1,102.0 104.1,96.6 123.7,94.0 107.2,83.2 126.6,86.5 114.0,71.3 131.6,80.2 124.1,62.0 138.3,75.7 136.4,56.0 146.0,73.3" fill="#FEBD11"/><circle cx="150" cy="100" r="25" fill="#FEBD11"/></svg></button>
+      <button type="button" data-lang="ar" title="العربية" aria-label="Arabic"><svg class="flag" viewBox="0 0 300 200" aria-hidden="true"><rect width="300" height="67" fill="#CE1126"/><rect y="67" width="300" height="66" fill="#fff"/><rect y="133" width="300" height="67" fill="#000"/><text x="150" y="113" text-anchor="middle" font-size="40" font-weight="700" fill="#007A3D" font-family="Noto Sans Arabic, sans-serif">الله أكبر</text></svg></button>
+      <button type="button" data-lang="en" title="English" aria-label="English"><svg class="flag" viewBox="0 0 60 40" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="60" height="40" fill="#012169"/><path d="M0,0 L60,40 M60,0 L0,40" stroke="#fff" stroke-width="8"/><path d="M0,0 L60,40 M60,0 L0,40" stroke="#C8102E" stroke-width="3"/><path d="M30,0 v40 M0,20 h60" stroke="#fff" stroke-width="12"/><path d="M30,0 v40 M0,20 h60" stroke="#C8102E" stroke-width="7"/></svg></button>
+      <button type="button" data-lang="de" title="Deutsch" aria-label="German"><svg class="flag" viewBox="0 0 5 3" preserveAspectRatio="none" aria-hidden="true"><rect width="5" height="1" fill="#000"/><rect y="1" width="5" height="1" fill="#DD0000"/><rect y="2" width="5" height="1" fill="#FFCE00"/></svg></button>
+    </div>
+  </div>
+</header>
+<main class="wrap">
+  <section class="intro">
+    <div class="kicker" data-t="kick"></div>
+    <h1 data-t="title"></h1>
+    <p class="lead" data-t="lead"></p>
+    <ul class="rules"><li data-t="r1"></li><li data-t="r2"></li><li data-t="r3"></li></ul>
+  </section>
+  <div class="demo" id="demo" hidden data-t="demo"></div>
+  <div class="me" id="me"></div>
+  <div class="chips" id="chips" role="group"></div>
+  <div id="list"></div>
+  <p class="foot" data-t="foot"></p>
+</main>
+
+<div class="sheet" id="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="shT">
+  <div class="sh-in">
+    <button type="button" class="x" id="shX" aria-label="Close">×</button>
+    <div id="shBody"></div>
+  </div>
+</div>
+<script>
+(() => {
+  "use strict";
+  // PREVIEW: example data, nothing is saved. When the database rules are live, matches come from Firestore "matches"
+  // and guesses are written to "predictions/<matchId>_<cardKey>" (see README "Predict the match").
+  const DEMO = true;
+  const U = (y, mo, d, h, mi) => Date.UTC(y, mo - 1, d, h - 3, mi); // Baghdad local time -> ms
+  const S = (sec) => sec * 1000;
+  const LG = "https://media.api-sports.io/football/teams/";
+  const M = [
+    { id: "d1", league: "Bundesliga", home: "Bremen", away: "Gladbach", kickoff: U(2026, 11, 27, 22, 30), status: "FT", homeGoals: 3, awayGoals: 3 },
+    { id: "d2", league: "Premier League", home: "Nottm Forest", away: "Chelsea", kickoff: U(2026, 11, 27, 23, 0), status: "FT", homeGoals: 3, awayGoals: 2, homeLogo: LG + "65.png", awayLogo: LG + "49.png" },
+    { id: "d3", league: "La Liga", home: "Levante", away: "Racing", kickoff: U(2026, 11, 27, 23, 0), status: "FT", homeGoals: 1, awayGoals: 3, homeLogo: LG + "539.png" },
+    { id: "d4", league: "La Liga", home: "Betis", away: "Rayo", kickoff: U(2026, 11, 28, 16, 0), status: "FT", homeGoals: 0, awayGoals: 1, awayLogo: LG + "728.png" },
+    { id: "a1557480", league: "Premier League", home: "Everton", away: "Liverpool", kickoff: S(1795953600), status: "NS", homeLogo: LG + "45.png", awayLogo: LG + "40.png" },
+    { id: "a1570472", league: "La Liga", home: "Valencia", away: "Osasuna", kickoff: S(1795957200), status: "NS", homeLogo: LG + "532.png", awayLogo: LG + "727.png" },
+    { id: "a1570465", league: "La Liga", home: "Deportivo", away: "Barcelona", kickoff: S(1795965300), status: "NS", homeLogo: LG + "544.png", awayLogo: LG + "529.png" },
+    { id: "a1557477", league: "Premier League", home: "Arsenal", away: "Man City", kickoff: S(1795969800), status: "NS", homeLogo: LG + "42.png", awayLogo: LG + "50.png" },
+    { id: "a1570464", league: "La Liga", home: "Celta Vigo", away: "Villarreal", kickoff: S(1795973400), status: "NS", homeLogo: LG + "538.png", awayLogo: LG + "533.png" },
+    { id: "a1570471", league: "La Liga", home: "Real Sociedad", away: "Sevilla", kickoff: S(1795982400), status: "NS", homeLogo: LG + "548.png", awayLogo: LG + "536.png" },
+    { id: "a1570467", league: "La Liga", home: "Espanyol", away: "Getafe", kickoff: S(1796068800), status: "NS", homeLogo: LG + "540.png", awayLogo: LG + "546.png" },
+    { id: "a1570561", league: "La Liga", home: "Real Sociedad", away: "Real Madrid", kickoff: S(1796234400), status: "NS", homeLogo: LG + "548.png", awayLogo: LG + "541.png" },
+    { id: "a1557490", league: "Premier League", home: "Chelsea", away: "Crystal Palace", kickoff: S(1796239800), status: "NS", homeLogo: LG + "49.png", awayLogo: LG + "52.png" },
+    { id: "a1557495", league: "Premier League", home: "Newcastle", away: "Man United", kickoff: S(1796242500), status: "NS", homeLogo: LG + "34.png", awayLogo: LG + "33.png" },
+    { id: "a1570555", league: "La Liga", home: "Barcelona", away: "Atlético Madrid", kickoff: S(1796243400), status: "NS", homeLogo: LG + "529.png", awayLogo: LG + "530.png" },
+    { id: "a1557500", league: "Premier League", home: "Chelsea", away: "Liverpool", kickoff: S(1796473800), status: "NS", homeLogo: LG + "49.png", awayLogo: LG + "40.png" },
+    { id: "a1570474", league: "La Liga", home: "Athletic Club", away: "Real Madrid", kickoff: S(1796570100), status: "NS", homeLogo: LG + "531.png", awayLogo: LG + "541.png" },
+    { id: "a1557506", league: "Premier League", home: "Tottenham", away: "Arsenal", kickoff: S(1796574600), status: "NS", homeLogo: LG + "47.png", awayLogo: LG + "42.png" },
+  ];
+  // Example guesses of the example member (so every state is visible in the preview).
+  const G = { d1: { home: 3, away: 3 }, d2: { home: 1, away: 1 }, a1557477: { home: 2, away: 1 } };
+  let ME = null; // { name, code } once signed in with the Amed card
+
+  const T = {
+    en: { kick: "Match day at Amed", title: "Predict the match", lead: "Guess the exact final score before kickoff. Right guess: your bill on match day is 100% on us.",
+      r1: "Exact score", r2: "Before kickoff", r3: "For Amed card members", demo: "Preview with real matches: nothing is saved, and any phone number with a 4-digit PIN signs you in as an example member.",
+      signTxt: "Sign in with your Amed card to predict", signBtn: "Sign in", signedAs: "Signed in as {n}", card: "Card {c}", notYou: "Not you?",
+      all: "All", results: "Results", today: "Today", tomorrow: "Tomorrow", later: "Later this week", showAll: "Show all {n} matches",
+      predict: "Predict", change: "Change", yourGuess: "Your guess", noGuess: "No guess", open: "Open until kickoff", closes: "Closes in {t}",
+      locked: "Locked · match started", live: "Live", ft: "Final", post: "Postponed", canc: "Cancelled",
+      wonToday: "You won! 🎉 Show your Amed card at the counter today: your bill is on us.", wonPast: "You guessed it! 🎉 The free bill was for match day ({d}).", lost: "Not this time. Try the next match!",
+      shTitle: "{h} vs {a}", shSub: "{d} · {t} · one guess, change it until kickoff", save: "Save my guess", saved: "Saved ✓ You can change it until kickoff.",
+      phone: "Phone number", pin: "4-digit PIN", signIn: "Sign in", noCard: "No card yet? Ask at the counter, it's free.", badSign: "Check the phone number and the 4-digit PIN.",
+      tooLate: "Too late: this match has started.", empty: "No matches in this list right now.", h: "{h} h {m} min", m: "{m} min",
+      foot: "One guess per match, change it until kickoff. The free bill is for your visit on the match day, until closing. Kickoff times are Duhok time." },
+    ar: { kick: "يوم المباراة في Amed", title: "توقّع النتيجة", lead: "توقّع النتيجة النهائية الصحيحة قبل بداية المباراة. إذا أصبت، فاتورتك يوم المباراة علينا 100%.",
+      r1: "النتيجة الصحيحة", r2: "قبل البداية", r3: "لأعضاء بطاقة Amed", demo: "معاينة بمباريات حقيقية: لا يتم حفظ أي شيء، وأي رقم هاتف مع رمز من 4 أرقام يدخلك كعضو تجريبي.",
+      signTxt: "سجّل الدخول ببطاقة Amed للتوقّع", signBtn: "دخول", signedAs: "مسجّل باسم {n}", card: "البطاقة {c}", notYou: "لست أنت؟",
+      all: "الكل", results: "النتائج", today: "اليوم", tomorrow: "غداً", later: "لاحقاً هذا الأسبوع", showAll: "عرض كل المباريات ({n})",
+      predict: "توقّع", change: "تغيير", yourGuess: "توقعك", noGuess: "بدون توقّع", open: "مفتوح حتى البداية", closes: "يُغلق بعد {t}",
+      locked: "مغلق · بدأت المباراة", live: "مباشر", ft: "النهائية", post: "مؤجلة", canc: "ملغاة",
+      wonToday: "ربحت! 🎉 أظهر بطاقة Amed عند الكاونتر اليوم: فاتورتك علينا.", wonPast: "توقّعت صح! 🎉 الفاتورة المجانية كانت ليوم المباراة ({d}).", lost: "ليس هذه المرة. جرّب المباراة القادمة!",
+      shTitle: "{h} ضد {a}", shSub: "{d} · {t} · توقّع واحد، يمكنك تغييره حتى البداية", save: "احفظ توقعي", saved: "تم الحفظ ✓ يمكنك تغييره حتى بداية المباراة.",
+      phone: "رقم الهاتف", pin: "الرمز السري (4 أرقام)", signIn: "دخول", noCard: "ما عندك بطاقة؟ اطلبها عند الكاونتر، مجاناً.", badSign: "تحقّق من رقم الهاتف والرمز المكوّن من 4 أرقام.",
+      tooLate: "متأخر: المباراة بدأت.", empty: "لا توجد مباريات في هذه القائمة الآن.", h: "{h} س {m} د", m: "{m} د",
+      foot: "توقّع واحد لكل مباراة، ويمكنك تغييره حتى البداية. الفاتورة المجانية لزيارتك يوم المباراة حتى الإغلاق. أوقات المباريات بتوقيت دهوك." },
+    ku: { kick: "رۆژا یاریێ ل Amed", title: "ئەنجامێ پێشبینی بکە", lead: "ئەنجامێ دروست یێ داوی بەری دەستپێکرنا یاریێ پێشبینی بکە. ئەگەر راست بیت، حسابا تە ل رۆژا یاریێ 100% ل سەر مەیە.",
+      r1: "ئەنجامێ دروست", r2: "بەری دەستپێکرنێ", r3: "بۆ ئەندامێن کارتا Amed", demo: "پێشاندان ب یاریێن راستەقینە: چ تشت ناهێتە پاشەکەفتکرن، و هەر ژمارەکا تەلەفۆنێ دگەل PIN یا 4 ژمارە تە وەک ئەندامەکێ نموونە دبەتە ژوور.",
+      signTxt: "ب کارتا Amed بچۆ ژوور دا پێشبینی بکەی", signBtn: "بچۆ ژوور", signedAs: "تو ب ناڤێ {n} چوویە ژوور", card: "کارت {c}", notYou: "تو نینی؟",
+      all: "هەمی", results: "ئەنجام", today: "ئەڤرۆ", tomorrow: "سبەی", later: "پاشتر ل ڤێ هەفتیێ", showAll: "هەمی یاریان نیشان بدە ({n})",
+      predict: "پێشبینی بکە", change: "بگوهۆڕە", yourGuess: "پێشبینیا تە", noGuess: "بێ پێشبینی", open: "ڤەکریە هەتا دەستپێکرنێ", closes: "دهێتە گرتن پشتی {t}",
+      locked: "گرتیە · یاری دەستپێکر", live: "راستەوخۆ", ft: "ئەنجامێ داوی", post: "پاشکەفت", canc: "هاتە هەلوەشاندن",
+      wonToday: "تە بردەڤە! 🎉 ئەڤرۆ کارتا Amed ل کاونتەری نیشان بدە: حسابا تە ل سەر مەیە.", wonPast: "تە راست پێشبینی کر! 🎉 حسابا بێ بەرامبەر بۆ رۆژا یاریێ بوو ({d}).", lost: "ئەڤجارە نە. یاریا بهێت تاقی بکە!",
+      shTitle: "{h} بەرامبەر {a}", shSub: "{d} · {t} · یەک پێشبینی، دشێی هەتا دەستپێکرنێ بگوهۆڕی", save: "پێشبینیا من پاشەکەفت بکە", saved: "هاتە پاشەکەفتکرن ✓ دشێی هەتا دەستپێکرنێ بگوهۆڕی.",
+      phone: "ژمارا تەلەفۆنێ", pin: "PIN (4 ژمارە)", signIn: "بچۆ ژوور", noCard: "هێشتا کارت نینە؟ ل کاونتەری بخوازە، بێ بەرامبەرە.", badSign: "ژمارا تەلەفۆنێ و PIN یا 4 ژمارە کونترۆل بکە.",
+      tooLate: "درەنگە: یاری دەستپێکر.", empty: "نوکە چ یاری د ڤێ لیستێ دا نینن.", h: "{h} دەمژمێر {m} خولەک", m: "{m} خولەک",
+      foot: "یەک پێشبینی بۆ هەر یاریەکێ، دشێی هەتا دەستپێکرنێ بگوهۆڕی. حسابا بێ بەرامبەر بۆ سەرەدانا تە ل رۆژا یاریێ یە هەتا گرتنێ. دەمێن یاریان ب دەمێ دهۆکێ نە." },
+    de: { kick: "Spieltag bei Amed", title: "Tippen Sie das Spiel", lead: "Tippen Sie das genaue Endergebnis vor dem Anpfiff. Richtig getippt: Ihre Rechnung am Spieltag geht zu 100 % auf uns.",
+      r1: "Genaues Ergebnis", r2: "Vor dem Anpfiff", r3: "Für Mitglieder der Amed-Karte", demo: "Vorschau mit echten Spielen: Es wird nichts gespeichert; jede Telefonnummer mit 4-stelliger PIN meldet Sie als Beispielmitglied an.",
+      signTxt: "Melden Sie sich mit Ihrer Amed-Karte an, um zu tippen", signBtn: "Anmelden", signedAs: "Angemeldet als {n}", card: "Karte {c}", notYou: "Nicht Sie?",
+      all: "Alle", results: "Ergebnisse", today: "Heute", tomorrow: "Morgen", later: "Später diese Woche", showAll: "Alle {n} Spiele anzeigen",
+      predict: "Tippen", change: "Ändern", yourGuess: "Ihr Tipp", noGuess: "Kein Tipp", open: "Offen bis zum Anpfiff", closes: "Schließt in {t}",
+      locked: "Gesperrt · Spiel läuft", live: "Live", ft: "Endstand", post: "Verschoben", canc: "Abgesagt",
+      wonToday: "Gewonnen! 🎉 Zeigen Sie heute Ihre Amed-Karte an der Theke: Ihre Rechnung geht auf uns.", wonPast: "Richtig getippt! 🎉 Die Gratis-Rechnung galt am Spieltag ({d}).", lost: "Diesmal nicht. Versuchen Sie es beim nächsten Spiel!",
+      shTitle: "{h} gegen {a}", shSub: "{d} · {t} · ein Tipp, änderbar bis zum Anpfiff", save: "Tipp speichern", saved: "Gespeichert ✓ Sie können ihn bis zum Anpfiff ändern.",
+      phone: "Telefonnummer", pin: "4-stellige PIN", signIn: "Anmelden", noCard: "Noch keine Karte? Fragen Sie an der Theke, sie ist kostenlos.", badSign: "Bitte prüfen Sie Telefonnummer und 4-stellige PIN.",
+      tooLate: "Zu spät: Das Spiel hat begonnen.", empty: "Zurzeit keine Spiele in dieser Liste.", h: "{h} Std. {m} Min.", m: "{m} Min.",
+      foot: "Ein Tipp pro Spiel, änderbar bis zum Anpfiff. Die Gratis-Rechnung gilt für Ihren Besuch am Spieltag bis Ladenschluss. Anstoßzeiten in Duhok-Zeit." },
+  };
+  const RTL = { ar: 1, ku: 1 };
+  const KU_D = ["یەکشەمبی", "دووشەمبی", "سێشەمبی", "چارشەمبی", "پێنجشەمبی", "ئەینی", "شەمبی"];
+  let lang = "ku", league = "", showAllLater = false;
+  const $ = (id) => document.getElementById(id);
+  const tr = (k, v = {}) => String((T[lang] && T[lang][k]) ?? T.en[k] ?? "").replace(/\{(\w+)\}/g, (m, x) => (x in v ? v[x] : m));
+  const el = (tag, props = {}, ...kids) => { const e = document.createElement(tag); for (const [k, v] of Object.entries(props)) { if (k === "class") e.className = v; else if (k === "text") e.textContent = v; else if (k.startsWith("on")) e.addEventListener(k.slice(2), v); else e.setAttribute(k, v); } for (const k of kids) if (k != null) e.append(k); return e; };
+  const DAY = 86400000, OFF = 3 * 3600000;
+  const dayNo = (ms) => Math.floor((ms + OFF) / DAY);            // Baghdad calendar day
+  const fmtTime = (ms) => new Intl.DateTimeFormat(lang === "en" ? "en-US" : "en-GB", { timeZone: "Asia/Baghdad", hour: "numeric", minute: "2-digit", hour12: lang === "en" }).format(ms);
+  const fmtDate = (ms) => {
+    if (lang === "ku") { const d = new Date(ms + OFF); return KU_D[d.getUTCDay()] + " " + d.getUTCDate() + "/" + (d.getUTCMonth() + 1); }
+    return new Intl.DateTimeFormat({ en: "en-GB", ar: "ar-IQ-u-nu-latn", de: "de-DE" }[lang], { timeZone: "Asia/Baghdad", weekday: "long", day: "numeric", month: "long" }).format(ms);
+  };
+  const left = (ms) => { const mins = Math.max(1, Math.round(ms / 60000)); const h = Math.floor(mins / 60); return h ? tr("h", { h, m: mins % 60 }) : tr("m", { m: mins }); };
+  const state = (m, now) => m.status === "FT" ? "ft" : m.status === "PST" ? "post" : m.status === "CANC" ? "canc" : (m.status === "LIVE" || now >= m.kickoff) ? "locked" : "open";
+  const initials = (n) => n.split(/\s+/).map((w) => w[0]).join("").slice(0, 3).toUpperCase();
+  function crest(name, url) {
+    const c = el("span", { class: "crest", "aria-hidden": "true", text: initials(name) });
+    if (url) { const im = new Image(); im.onload = () => { c.textContent = ""; c.style.backgroundImage = "url(" + url + ")"; }; im.src = url; }
+    return c;
+  }
+  function card(m, now) {
+    const s = state(m, now), g = G[m.id];
+    const won = s === "ft" && g && g.home === m.homeGoals && g.away === m.awayGoals;
+    const mid = el("div", { class: "mid" });
+    if (s === "ft" || (s === "locked" && m.homeGoals != null)) mid.append(el("div", { class: "sc", text: m.homeGoals + " – " + m.awayGoals }), el("span", { class: "st" + (s === "locked" ? " live" : ""), text: s === "ft" ? tr("ft") : tr("live") }));
+    else mid.append(el("div", { class: "t", text: fmtTime(m.kickoff) }), el("span", { class: "st" + (s === "open" ? " open" : s === "locked" ? " live" : ""), text: s === "open" ? (m.kickoff - now < 6 * 3600000 ? tr("closes", { t: left(m.kickoff - now) }) : tr("open")) : tr(s === "locked" ? "locked" : s) }));
+    const act = el("div", { class: "act" });
+    const guessTxt = g ? el("span", { class: "g" }, tr("yourGuess") + ": ", el("b", { text: g.home + "–" + g.away })) : el("span", { class: "g", text: s === "open" ? "" : tr("noGuess") });
+    if (s === "open") act.append(guessTxt, el("button", { type: "button", class: "btn sm" + (g ? " sec" : ""), text: g ? tr("change") : tr("predict"), onclick: () => openSheet(m) }));
+    else if (s === "ft" && g) {
+      const today = now < (dayNo(m.kickoff) + 1) * DAY - OFF + 3600000 + DAY * 0; // until 01:00 after the match day
+      act.append(guessTxt, el("span", { class: won ? "win" : "g", text: won ? (now < dayNo(m.kickoff) * DAY - OFF + DAY + 3600000 ? tr("wonToday") : tr("wonPast", { d: fmtDate(m.kickoff) })) : tr("lost") }));
+    } else act.append(guessTxt);
+    return el("div", { class: "m" + (won ? " won" : "") },
+      el("div", { class: "tm" }, crest(m.home, m.homeLogo), el("span", { text: m.home })), mid,
+      el("div", { class: "tm" }, crest(m.away, m.awayLogo), el("span", { text: m.away })), act);
+  }
+  function render() {
+    const now = Date.now(), today = dayNo(now);
+    // signed-in bar
+    const me = $("me"); me.textContent = "";
+    if (ME) me.append(el("div", {}, el("b", { text: tr("signedAs", { n: ME.name }) }), el("small", { text: tr("card", { c: ME.code }) })), el("button", { type: "button", class: "lnk", text: tr("notYou"), onclick: () => { ME = null; render(); } }));
+    else me.append(el("span", { text: tr("signTxt") }), el("button", { type: "button", class: "btn sm", text: tr("signBtn"), onclick: () => openSheet(null) }));
+    // league chips
+    const leagues = [...new Set(M.map((m) => m.league))];
+    const ch = $("chips"); ch.textContent = ""; ch.setAttribute("aria-label", "League");
+    for (const l of ["", ...leagues]) ch.append(el("button", { type: "button", "aria-pressed": String(l === league), text: l || tr("all"), onclick: () => { league = l; render(); } }));
+    const ms = M.filter((m) => !league || m.league === league).sort((a, b) => a.kickoff - b.kickoff);
+    const list = $("list"); list.textContent = "";
+    const section = (title, items, sub, limit) => {
+      if (!items.length) return;
+      list.append(el("h2", {}, title, sub ? el("small", { text: sub }) : null));
+      let lastL = null; const shown = limit ? items.slice(0, limit) : items;
+      for (const m of shown) { if (m.league !== lastL && !league) { list.append(el("div", { class: "lg", text: m.league })); lastL = m.league; } list.append(card(m, now)); }
+      if (limit && items.length > limit) list.append(el("button", { type: "button", class: "btn sec more", text: tr("showAll", { n: items.length }), onclick: () => { showAllLater = true; render(); } }));
+    };
+    const res = ms.filter((m) => m.status === "FT" && dayNo(m.kickoff) >= today - 2).reverse();
+    const upcoming = ms.filter((m) => m.status !== "FT");
+    const byDay = (d) => upcoming.filter((m) => dayNo(m.kickoff) === d).sort((a, b) => a.league.localeCompare(b.league) || a.kickoff - b.kickoff);
+    section(tr("today"), byDay(today), fmtDate(now));
+    section(tr("tomorrow"), byDay(today + 1), fmtDate(now + DAY));
+    const later = upcoming.filter((m) => dayNo(m.kickoff) > today + 1 && dayNo(m.kickoff) <= today + 7);
+    section(tr("later"), later, "", showAllLater ? 0 : 6);
+    section(tr("results"), res, "");
+    const late = upcoming.filter((m) => dayNo(m.kickoff) < today);
+    if (!list.children.length) list.append(el("p", { class: "empty", text: tr("empty") }));
+  }
+  // Bottom sheet: sign in with the Amed card, then pick the score.
+  let lastFocus = null;
+  function closeSheet() { $("sheet").hidden = true; document.body.style.overflow = ""; if (lastFocus) lastFocus.focus(); }
+  function openSheet(m) {
+    lastFocus = document.activeElement; $("sheet").hidden = false; document.body.style.overflow = "hidden";
+    const b = $("shBody"); b.textContent = "";
+    if (!ME) {
+      const phone = el("input", { id: "pPhone", type: "tel", inputmode: "tel", autocomplete: "tel", placeholder: "0750 123 4567" });
+      const pin = el("input", { id: "pPin", type: "password", inputmode: "numeric", maxlength: "4", autocomplete: "off", placeholder: "••••" });
+      const err = el("p", { class: "err", role: "alert" });
+      b.append(el("h3", { id: "shT", text: tr("signTxt") }), el("form", { onsubmit: (e) => {
+        e.preventDefault();
+        const ph = phone.value.replace(/\D/g, ""), p = pin.value;
+        if (ph.length < 7 || !/^\d{4}$/.test(p)) { err.textContent = tr("badSign"); return; }
+        // PREVIEW: example member. Live: card key = PBKDF2(PIN, "amed-cafe:" + phone) as on /card/, then read cards/<key> for name and code.
+        ME = { name: "Rayan", code: "AMD7Q2" }; render(); if (m) openSheet(m); else closeSheet();
+      } }, el("label", { for: "pPhone", text: tr("phone") }), phone, el("label", { for: "pPin", text: tr("pin") }), pin, err, el("button", { type: "submit", class: "btn", text: tr("signIn") }), el("p", { class: "note", text: tr("noCard") })));
+      setTimeout(() => phone.focus(), 50); return;
+    }
+    const g = G[m.id] || { home: 0, away: 0 }; let h = g.home, a = g.away;
+    const oh = el("output", { text: h }), oa = el("output", { text: a });
+    const stepper = (get, set, out) => el("div", { class: "step" },
+      el("button", { type: "button", "aria-label": "−", text: "−", onclick: () => { set(Math.max(0, get() - 1)); out.textContent = get(); } }), out,
+      el("button", { type: "button", "aria-label": "+", text: "+", onclick: () => { set(Math.min(20, get() + 1)); out.textContent = get(); } }));
+    const msg = el("p", { role: "status" });
+    b.append(el("h3", { id: "shT", text: tr("shTitle", { h: m.home, a: m.away }) }), el("p", { class: "sub", text: tr("shSub", { d: fmtDate(m.kickoff), t: fmtTime(m.kickoff) }) }),
+      el("div", { class: "pick" },
+        el("div", { class: "side" }, crest(m.home, m.homeLogo), el("span", { text: m.home }), stepper(() => h, (v) => (h = v), oh)),
+        el("div", { class: "dash", text: "–" }),
+        el("div", { class: "side" }, crest(m.away, m.awayLogo), el("span", { text: m.away }), stepper(() => a, (v) => (a = v), oa))),
+      el("form", { onsubmit: (e) => {
+        e.preventDefault();
+        if (Date.now() >= m.kickoff) { msg.className = "err"; msg.textContent = tr("tooLate"); return; }
+        G[m.id] = { home: h, away: a }; msg.className = "ok"; msg.textContent = tr("saved"); render(); setTimeout(closeSheet, 1400);
+      } }, el("button", { type: "submit", class: "btn", text: tr("save") }), msg));
+  }
+  $("shX").addEventListener("click", closeSheet);
+  $("sheet").addEventListener("click", (e) => { if (e.target.id === "sheet") closeSheet(); });
+  addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("sheet").hidden) closeSheet(); });
+
+  function setLang(l) {
+    lang = T[l] ? l : "ku";
+    document.documentElement.lang = lang === "ku" ? "ckb" : lang; document.documentElement.dir = RTL[lang] ? "rtl" : "ltr";
+    document.body.classList.toggle("rtl", !!RTL[lang]);
+    for (const b of document.querySelectorAll(".langs button")) b.setAttribute("aria-pressed", String(b.dataset.lang === lang));
+    for (const n of document.querySelectorAll("[data-t]")) n.textContent = tr(n.dataset.t);
+    try { localStorage.setItem("amed-lang", lang); } catch (_) {}
+    render();
+  }
+  for (const b of document.querySelectorAll(".langs button")) b.addEventListener("click", () => { setLang(b.dataset.lang); history.replaceState(null, "", "#" + lang); });
+  $("demo").hidden = !DEMO;
+  let start = (location.hash || "").replace("#", "");
+  if (!T[start]) { try { start = localStorage.getItem("amed-lang") || ""; } catch (_) { start = ""; } }
+  if (!T[start]) { const nl = (navigator.language || "").toLowerCase(); start = nl.startsWith("ar") ? "ar" : nl.startsWith("en") ? "en" : nl.startsWith("de") ? "de" : "ku"; }
+  setLang(start);
+  setInterval(render, 60000);
+})();
+</script>
+</body>
+</html>
