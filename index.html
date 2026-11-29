@@ -857,10 +857,12 @@ footer > :not(.fx) { position: relative; z-index: 1; }
     stage.addEventListener("mousedown", (e) => { if (e.button || e.target.closest("button")) return; e.preventDefault(); start(e.clientX, e.clientY); });
     addEventListener("mousemove", (e) => { if (x0 != null) move(e.clientX, e.clientY, e); });
     addEventListener("mouseup", end);
-    let wheelX = 0, wheelT = 0;
+    // Trackpad: one swipe = one flavour. After a change, the trackpad's glide keeps sending events; wait until it has been quiet for 250 ms.
+    let wheelX = 0, wheelLock = false, quiet = 0;
     stage.addEventListener("wheel", (e) => { if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return; e.preventDefault(); lastTouch = Date.now();
-      if (Date.now() - wheelT > 400) wheelX = 0; wheelT = Date.now(); wheelX += e.deltaX;
-      if (Math.abs(wheelX) > 60 && !busy) { go(wheelX > 0 ? 1 : -1); wheelX = 0; wheelT = Date.now() + 500; } }, { passive: false });
+      clearTimeout(quiet); quiet = setTimeout(() => { wheelLock = false; wheelX = 0; }, 250);
+      if (wheelLock) return; wheelX += e.deltaX;
+      if (Math.abs(wheelX) > 50) { wheelLock = true; go(wheelX > 0 ? 1 : -1); wheelX = 0; } }, { passive: false });
     stage.addEventListener("pointermove", (e) => { if (REDUCED || x0 != null || e.pointerType !== "mouse") return; const r = stage.getBoundingClientRect(), px = (e.clientX - r.left) / r.width - .5, py = (e.clientY - r.top) / r.height - .5;
       for (const f of layer.children) f.style.translate = `${-px * 26 * f.dataset.d}px ${-py * 18 * f.dataset.d}px`; });
     // Auto-play: next flavour every 4.5 s while the stage is on screen; waits 10 s after someone swipes, and stops when the mouse is over it.
