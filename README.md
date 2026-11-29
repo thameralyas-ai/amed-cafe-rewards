@@ -78,6 +78,9 @@ A small Cloudflare Web Analytics script (no cookies) is at the end of the homepa
 - **Menu language before the first paint.** A small script at the top of `menu/index.html` picks English or German layout before anything is drawn, using the same rule as the main script.
 - **Menu for Google.** `tools/menu_jsonld.py` (run by `tools/build_menu.py`) writes the drinks and prices as structured data (schema.org Menu) into `menu/index.html` between the `menu-jsonld` markers. Menu and card pages have a canonical link.
 - Measured with Lighthouse (mobile, simulated slow phone) on a local copy, before → after: homepage performance 48–53 → 72, layout shift 0.34 → 0.05; menu 51–59 → 76, layout shift 1.01 → about 0.02 in a slow-phone test; card layout shift 0.59 → 0.01; page weight halved on the homepage and menu.
+## Reviews wall: pausing
+
+The "What our guests say" wall pauses while the mouse is over it on a computer, while a finger holds it on a phone, and while a review has keyboard focus. Phones do not use the hover pause: a tap would leave it stuck in "hover" and the wall would stay paused.
 
 ## Security
 
