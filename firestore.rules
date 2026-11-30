@@ -176,6 +176,93 @@ service cloud.firestore {
       allow write: if isReader() || isOwner();
     }
 
+    // ---------- Predict the match ----------
+    // Bot account for the automatic fixtures/scores job (GitHub Actions), like reports@ for the backup.
+    function isBot() {
+      return signedIn() && request.auth.token.email == 'matches@amedcaferest.com'
+        && request.auth.token.firebase.sign_in_provider == 'password';
+    }
+    function matchOk(d) {
+      return d.home is string && d.home.size() >= 1 && d.home.size() <= 60
+        && d.away is string && d.away.size() >= 1 && d.away.size() <= 60
+        && d.league is string && d.league.size() <= 60
+        && d.kickoff is int
+        && d.status in ['NS', 'LIVE', 'FT', 'PST', 'CANC']
+        && optInt(d, 'homeGoals', 0, 30) && optInt(d, 'awayGoals', 0, 30)
+        && (d.status != 'FT' || (d.homeGoals is int && d.awayGoals is int))
+        && d.source in ['auto', 'staff']
+        && optStr(d, 'apiId', 40) && optStr(d, 'homeLogo', 300) && optStr(d, 'awayLogo', 300)
+        && (!('manual' in d) || d.manual is bool)
+        && d.updatedAt == request.time;
+    }
+    match /matches/{id} {
+      allow get, list: if true;
+      // manual: true = staff corrected it; the automatic feed may then no longer change this match.
+      allow create: if id.matches('^[A-Za-z0-9-]{1,40}$') && matchOk(request.resource.data)
+        && (isStaff() || (isBot() && !('manual' in request.resource.data)));
+      allow update: if id.matches('^[A-Za-z0-9-]{1,40}$') && matchOk(request.resource.data)
+        && (isStaff() || (isBot() && resource.data.get('manual', false) != true && !('manual' in request.resource.data)));
+      allow delete: if isOwner();
+    }
+    // One guess per member per match: predictions/{matchId}_{cardKey}. Readable by exact id only (like cards).
+    match /predictions/{pid} {
+      function mid() { return pid.split('_')[0]; }
+      function key() { return pid.split('_')[1]; }
+      function matchDoc() { return get(/databases/$(database)/documents/matches/$(mid())).data; }
+      function cardPath() { return /databases/$(database)/documents/cards/$(key()); }
+      // Baghdad (UTC+3) calendar day of the kickoff, as a day number, and the member's list of matches for that day.
+      function dayPath(k) { return /databases/$(database)/documents/pdays/$(string(int(math.floor((k + 10800000) / 86400000))) + '_' + key()); }
+      // 01:00 Baghdad (UTC+3) on the night after the match day, in ms.
+      function deadline(k) { return math.floor((k + 10800000) / 86400000) * 86400000 - 10800000 + 90000000; }
+      function guessOk() {
+        let d = request.resource.data;
+        return pid.matches('^[A-Za-z0-9-]{1,40}_[0-9a-f]{32}$')
+          && exists(cardPath())
+          && exists(/databases/$(database)/documents/matches/$(mid()))
+          && matchDoc().status == 'NS'
+          && request.time.toMillis() >= matchDoc().kickoff - 3600000 && request.time.toMillis() < matchDoc().kickoff
+          && d.keys().hasOnly(['match', 'home', 'away', 'code', 'name', 'table', 'at'])
+          && d.table is int && d.table >= 1 && d.table <= 16
+          && getAfter(dayPath(matchDoc().kickoff)).data.matches.hasAny([mid()])
+          && d.match == mid()
+          && d.home is int && d.home >= 0 && d.home <= 20
+          && d.away is int && d.away >= 0 && d.away <= 20
+          && d.code == get(cardPath()).data.code
+          && d.name is string && d.name.size() <= 24
+          && d.at == request.time;
+      }
+      function redeemOk() {
+        let d = request.resource.data;
+        let m = matchDoc();
+        return isStaff() && resource.data.get('redeemed', false) != true
+          && m.status == 'FT' && resource.data.home == m.homeGoals && resource.data.away == m.awayGoals
+          && request.time.toMillis() < deadline(m.kickoff)
+          && d.diff(resource.data).affectedKeys().hasOnly(['redeemed', 'redeemedBy', 'redeemedByName', 'redeemedAt'])
+          && d.redeemed == true && d.redeemedAt == request.time
+          && d.redeemedBy is string && d.redeemedByName is string;
+      }
+      allow get: if pid.matches('^[A-Za-z0-9-]{1,40}_[0-9a-f]{32}$');
+      allow list: if isStaff() || isReader();
+      allow create: if guessOk();
+      allow update: if (resource.data.get('redeemed', false) != true && guessOk()) || redeemOk();
+      allow delete: if false;
+    }
+
+    // Max 2 matches per member per Baghdad day: pdays/{dayNumber}_{cardKey} { matches: [ids], at }.
+    // Written in the same batch as a member's first guess for a match; entries can be added (up to 2), never removed.
+    match /pdays/{pd} {
+      allow get: if pd.matches('^[0-9]{5,6}_[0-9a-f]{32}$');
+      allow list: if isStaff() || isReader();
+      allow create, update: if pd.matches('^[0-9]{5,6}_[0-9a-f]{32}$')
+        && exists(/databases/$(database)/documents/cards/$(pd.split('_')[1]))
+        && request.resource.data.keys().hasOnly(['matches', 'at'])
+        && request.resource.data.matches is list
+        && request.resource.data.matches.size() >= 1 && request.resource.data.matches.size() <= 2
+        && (resource == null || request.resource.data.matches.hasAll(resource.data.matches))
+        && request.resource.data.at == request.time;
+      allow delete: if false;
+    }
+
     // =================================================================================================
     // STAFF ONLY
     // =================================================================================================
