@@ -310,6 +310,9 @@ input:focus, textarea:focus, select:focus { border-color: var(--accent); outline
 .placeholder { display: grid; place-items: center; text-align: center; min-height: 340px; color: var(--muted); gap: 6px; }
 .placeholder strong { color: var(--ink); font-family: var(--f-display); font-weight: 400; font-size: 1.4rem; }
 .back { display: none; border: 0; background: none; color: var(--accent); font-weight: 600; padding: 4px 0 12px; }
+.back .bk-next { display: none; }
+body.counter .back .bk-list { display: none; }
+body.counter .back .bk-next { display: inline; }
 .ptabs { display: flex; gap: 6px; margin-bottom: 12px; flex-wrap: wrap; }
 .ptabs button { border: 1px solid var(--line); background: var(--surface); border-radius: 99px; padding: 6px 14px; font-weight: 600; min-height: 38px; display: inline-flex; gap: 6px; align-items: center; }
 .ptabs button[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
@@ -440,7 +443,7 @@ body.counter .card-head h2 { font-size: 2.4rem; }
   .layout { grid-template-columns: minmax(0,1fr); }
   body.has-sel .listPane { display: none; }
   body:not(.has-sel) .cardPane { display: none; }
-  .back { display: inline-block; }
+  .back { display: block; position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; width: calc(100% + 32px); margin: -16px -16px 12px; padding: 14px 16px; min-height: 52px; text-align: start; font-size: 1.05rem; background: var(--surface); border-bottom: 1px solid var(--line); cursor: pointer; }
   .meta { grid-template-columns: repeat(2, minmax(0,1fr)); }
   .kpis { grid-template-columns: repeat(2, minmax(0,1fr)); }
   .grid2 { grid-template-columns: minmax(0,1fr); }
@@ -564,7 +567,7 @@ body.counter .card-head h2 { font-size: 2.4rem; }
       </div>
 
       <div id="cardView" hidden>
-        <button class="back" id="btnBack" type="button">← Next customer</button>
+        <button class="back" id="btnBack" type="button"><span class="bk-list">← Back to members</span><span class="bk-next">← Next customer</span></button>
         <div class="quick" id="quick" role="group" aria-label="Quick stamp" hidden></div>
         <div class="ptabs" id="ptabs" role="group" aria-label="Card"></div>
         <article class="card">
@@ -1185,7 +1188,7 @@ body.counter .card-head h2 { font-size: 2.4rem; }
       "No birthdays this week.": "لا توجد أعياد ميلاد هذا الأسبوع.", "No rewards waiting right now.": "لا توجد مكافآت بانتظار الاستلام حالياً.", "No rewards about to expire.": "لا توجد مكافآت على وشك الانتهاء.",
       "Everyone has visited recently.": "الجميع زارونا مؤخراً.", "No upcoming events. Add one in Settings → Events.": "لا توجد فعاليات قادمة. أضف واحدة من الإعدادات ← الفعاليات.",
       "Find a customer": "ابحث عن زبون", "Search by phone number or scan their QR code, then stamp their card.": "ابحث برقم الهاتف أو امسح رمز QR ثم اختم بطاقته.",
-      "← Next customer": "→ الزبون التالي", "Add stamp": "أضف ختماً", "Undo last": "تراجع عن الأخير", "Message this customer": "راسل هذا الزبون",
+      "← Next customer": "→ الزبون التالي", "← Back to members": "→ العودة إلى الأعضاء", "Add stamp": "أضف ختماً", "Undo last": "تراجع عن الأخير", "Message this customer": "راسل هذا الزبون",
       "Welcome": "ترحيب", "Reward waiting": "مكافأة بالانتظار", "Expiring": "ستنتهي", "Come back": "عُد إلينا", "Ask for rating": "اطلب تقييماً", "Google review": "تقييم Google", "Birthday": "عيد الميلاد", "Event": "فعالية",
       "Open in WhatsApp": "افتح في واتساب", "Copy message": "انسخ الرسالة", "Mark as contacted": "تم التواصل",
       "WhatsApp opens with the message ready. Check it and press send.": "يفتح واتساب والرسالة جاهزة. راجعها واضغط إرسال.", "Add your country code in Settings to open WhatsApp.": "أضف رمز الدولة في الإعدادات لفتح واتساب.",
@@ -1290,7 +1293,7 @@ body.counter .card-head h2 { font-size: 2.4rem; }
       "No birthdays this week.": "ئەڤ حەفتیە چ رۆژبوون نینن.", "No rewards waiting right now.": "نوکە چ خەلات ل هیڤیێ نینن.", "No rewards about to expire.": "چ خەلات نێزیکی ب دووماهی هاتنێ نینن.",
       "Everyone has visited recently.": "هەمیان ڤێ دووماهیێ سەرەدان کریە.", "No upcoming events. Add one in Settings → Events.": "چ بۆنە نینن. ژ رێکخستن ← بۆنە ئێکێ زێدە بکە.",
       "Find a customer": "کڕیارەکی ببینە", "Search by phone number or scan their QR code, then stamp their card.": "ب ژمارا مۆبایلێ بگەڕە یان کۆدێ QR بخوینە، پاشان مۆرێ ل کارتێ بدە.",
-      "← Next customer": "→ کڕیارێ دی", "Add stamp": "مۆرەکێ زێدە بکە", "Undo last": "دووماهیکێ ڤەگەڕینە", "Message this customer": "نامەیەکێ بۆ ڤی کڕیاری بهنێرە",
+      "← Next customer": "→ کڕیارێ دی", "← Back to members": "→ زڤڕین بۆ ئەندامان", "Add stamp": "مۆرەکێ زێدە بکە", "Undo last": "دووماهیکێ ڤەگەڕینە", "Message this customer": "نامەیەکێ بۆ ڤی کڕیاری بهنێرە",
       "Welcome": "خێرهاتن", "Reward waiting": "خەلات ل هیڤیێ", "Expiring": "ب دووماهی دهێت", "Come back": "ڤەگەڕە", "Ask for rating": "داخوازا هەلسەنگاندنێ", "Google review": "هەلسەنگاندنا Google", "Birthday": "رۆژبوون", "Event": "بۆنە",
       "Open in WhatsApp": "د واتسئاپێ دا ڤەکە", "Copy message": "نامێ کۆپی بکە", "Mark as contacted": "پەیوەندی هاتە کرن",
       "WhatsApp opens with the message ready. Check it and press send.": "واتسئاپ ب نامەیا ئامادە ڤەدبیت. بپشکنە و بهنێرە.", "Add your country code in Settings to open WhatsApp.": "کۆدێ وەلاتی د رێکخستنێ دا زێدە بکە دا واتسئاپ ڤەبیت.",
@@ -2042,9 +2045,12 @@ body.counter .card-head h2 { font-size: 2.4rem; }
   }
   function closeNew() { $("newForm").hidden = true; }
 
+  const onePane = () => !!state.counter || window.matchMedia("(max-width: 860px)").matches;
   function select(id) {
     if (state.selected !== id) state.msgKindPinned = false;
     state.selected = id; $("manage").open = false; $("btnDeleteYes").hidden = true;
+    // One-pane screens (phone-size or Counter mode): make the device's Back button return to the member list.
+    try { if (onePane() && !(history.state && history.state.amedMember)) history.pushState({ amedMember: true }, ""); } catch (_) {}
     const c = state.customers.get(id);
     if (c) {
       const mine = enrolled(c);
@@ -2080,7 +2086,9 @@ body.counter .card-head h2 { font-size: 2.4rem; }
   $("btnNew").addEventListener("click", () => openNew(digits(state.query).length >= 6 ? state.query.trim() : ""));
   $("btnCancelNew").addEventListener("click", closeNew);
   $("newForm").addEventListener("submit", createMember);
-  $("btnBack").addEventListener("click", () => { state.selected = null; render(); if (state.counter) { $("q").value = ""; state.query = ""; $("q").focus(); } });
+  function backToList() { state.selected = null; render(); if (state.counter) { $("q").value = ""; state.query = ""; $("q").focus(); } window.scrollTo(0, 0); }
+  $("btnBack").addEventListener("click", () => { if (history.state && history.state.amedMember) history.back(); else backToList(); });
+  window.addEventListener("popstate", () => { if (state.selected) backToList(); });
   $("btnStamp1").addEventListener("click", () => addStamps({ [state.program]: 1 }));
   $("btnStamp2").addEventListener("click", () => addStamps({ [state.program]: 2 }));
   $("btnStamp3").addEventListener("click", () => addStamps({ [state.program]: 3 }));
