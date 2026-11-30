@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- Security rule (SEC-10): the browser only runs scripts and contacts servers listed here. Add a host here if a new outside service is used. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self'; connect-src 'self' https://firestore.googleapis.com https://cloudflareinsights.com; frame-src https://www.google.com https://maps.google.com; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <title>Amed Cafe · Menu</title>
 <meta name="description" content="The Amed Cafe menu: coffee, drinks and shisha, with prices in IQD.">
 <meta property="og:title" content="Amed Cafe · Menu">
