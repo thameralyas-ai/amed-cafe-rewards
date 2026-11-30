@@ -157,6 +157,24 @@ a.btn:not(.wa) { color: var(--ink); }
 #matchDlg .mttable { color: var(--accent); }
 #matchDlg .mtnone { margin: 0; color: var(--muted); }
 #matchDlg .mtgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+#matchDlg .tmfield { display: grid; gap: 6px; }
+#matchDlg .tmlab { font-size: .75rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+#matchDlg .tmbtn { display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 6px 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); font: inherit; font-weight: 600; text-align: start; cursor: pointer; }
+#matchDlg .tmbtn[aria-expanded="true"] { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-soft); }
+#matchDlg .tmname { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#matchDlg .tmcaret { color: var(--muted); }
+#matchDlg .tmlogo, #matchDlg .tmini { flex: 0 0 auto; width: 32px; height: 32px; border-radius: 50%; object-fit: contain; background: #fff; }
+#matchDlg .tmini { display: inline-grid; place-items: center; background: var(--accent-soft); color: var(--accent); font-size: .78rem; font-weight: 800; }
+#matchDlg .tmother { display: flex; align-items: center; gap: 8px; }
+#matchDlg .tmother input { flex: 1; min-width: 0; }
+#matchDlg .linkbtn { justify-self: start; border: 0; background: none; padding: 4px 0; color: var(--accent); font: inherit; font-size: .9rem; font-weight: 600; text-decoration: underline; cursor: pointer; }
+#matchDlg .tmpanel { border: 1px solid var(--accent); border-radius: 14px; padding: 10px; display: grid; gap: 8px; background: var(--surface); }
+#matchDlg .tmsearch { min-height: 48px; font-size: 1.05rem; }
+#matchDlg .tmlist { max-height: 340px; overflow-y: auto; display: grid; gap: 4px; }
+#matchDlg .tmlist h4 { margin: 8px 4px 2px; font-size: .8rem; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+#matchDlg .tmrow { display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 6px 10px; border-radius: 10px; border: 0; background: var(--bg); color: var(--ink); font: inherit; font-weight: 600; text-align: start; cursor: pointer; }
+#matchDlg .tmrow.on { outline: 2px solid var(--accent); }
+#matchDlg .tmotherbtn { margin-top: 6px; background: transparent; border: 1px dashed var(--line); }
 @media (max-width: 560px) { #matchDlg .mtall li { grid-template-columns: 1fr auto; } #matchDlg .mtwhen { grid-column: 1 / -1; } }
 #giftDlg .modal { max-width: 620px; display: grid; gap: 10px; }
 #giftDlg h3 { margin: 8px 0 0; font-size: 1rem; }
@@ -1399,7 +1417,7 @@ body.counter .card-head h2 { font-size: 2.4rem; }
     "⚽ Matches": "⚽ المباريات", "Predict the match": "توقّع المباراة", "Today's winners": "فائزو اليوم", "Matches": "المباريات", "Loading…": "جارٍ التحميل…",
     "Members who guessed the exact final score get their bill free today, until 01:00. Each one can be given once.": "الأعضاء الذين توقعوا النتيجة النهائية بالضبط يحصلون على فاتورتهم مجاناً اليوم حتى الساعة 01:00. تُعطى مرة واحدة فقط لكل واحد.",
     "No finished matches today yet. Winners show here after the final score is in.": "لا توجد مباريات منتهية اليوم بعد. يظهر الفائزون هنا بعد إدخال النتيجة النهائية.",
-    "{n} guesses": "{n} توقعات", "1 guess": "توقع واحد", "Table {n}": "طاولة {n}", "Nobody guessed this score.": "لم يتوقع أحد هذه النتيجة.", "Bill given {when} by {name}": "أُعطيت الفاتورة {when} بواسطة {name}",
+    "{n} guesses": "{n} توقعات", "1 guess": "توقع واحد", "Choose a team…": "اختر فريقاً…", "Search a team…": "ابحث عن فريق…", "Team name": "اسم الفريق", "Choose from the list": "اختر من القائمة", "Other team… (Iraqi, local, national)": "فريق آخر… (عراقي، محلي، منتخب)", "No team found. Use “Other team…” below.": "لم يُعثر على الفريق. استخدم «فريق آخر…» في الأسفل.", "Table {n}": "طاولة {n}", "Nobody guessed this score.": "لم يتوقع أحد هذه النتيجة.", "Bill given {when} by {name}": "أُعطيت الفاتورة {when} بواسطة {name}",
     "Free bill": "الفاتورة مجاناً", "Ask a manager to give the bill.": "اطلب من المدير إعطاء الفاتورة.", "Add a match": "أضف مباراة", "Refresh": "تحديث",
     "No matches in the coming days yet.": "لا توجد مباريات في الأيام القادمة بعد.", "Not started": "لم تبدأ", "Playing now": "تُلعب الآن", "Finished": "انتهت",
     "Postponed": "أُجّلت", "Cancelled": "أُلغيت", "edited by staff": "عدّلها الفريق", "Correct": "تصحيح", "Edit": "تعديل", "Edit match": "تعديل المباراة",
@@ -1416,7 +1434,7 @@ body.counter .card-head h2 { font-size: 2.4rem; }
     "⚽ Matches": "⚽ یاری", "Predict the match": "پێشبینیا یاریێ", "Today's winners": "سەرکەفتیێن ئەڤرۆ", "Matches": "یاری", "Loading…": "بار دبیت…",
     "Members who guessed the exact final score get their bill free today, until 01:00. Each one can be given once.": "ئەندامێن ئەنجاما دووماهیێ ب دروستی پێشبینی کرین، ئەڤرۆ حسابێ وان بێ بەرامبەرە هەتا دەمژمێر 01:00. بۆ هەر ئێکێ تنێ ئێک جار.",
     "No finished matches today yet. Winners show here after the final score is in.": "هێشتا چ یاری ئەڤرۆ ب دووماهی نەهاتینە. سەرکەفتی ل ڤێرێ دیار دبن پشتی ئەنجاما دووماهیێ دهێتە نڤیسین.",
-    "{n} guesses": "{n} پێشبینی", "1 guess": "1 پێشبینی", "Table {n}": "مێزا {n}", "Nobody guessed this score.": "کەسێ ئەڤ ئەنجامە پێشبینی نەکریە.", "Bill given {when} by {name}": "حساب هاتە دان {when} ژلایێ {name} ڤە",
+    "{n} guesses": "{n} پێشبینی", "1 guess": "1 پێشبینی", "Choose a team…": "تیپەکێ هەلبژێرە…", "Search a team…": "ل تیپەکێ بگەڕێ…", "Team name": "ناڤێ تیپێ", "Choose from the list": "ژ لیستێ هەلبژێرە", "Other team… (Iraqi, local, national)": "تیپەکا دی… (عێراقی، ناڤخۆیی، هەلبژارتی)", "No team found. Use “Other team…” below.": "چ تیپ نەهاتە دیتن. «تیپەکا دی…» ل خوارێ بکاربینە.", "Table {n}": "مێزا {n}", "Nobody guessed this score.": "کەسێ ئەڤ ئەنجامە پێشبینی نەکریە.", "Bill given {when} by {name}": "حساب هاتە دان {when} ژلایێ {name} ڤە",
     "Free bill": "حسابێ بێ بەرامبەر", "Ask a manager to give the bill.": "ژ مەنیجەری بخوازە حسابی بدەت.", "Add a match": "یاریەکێ زێدە بکە", "Refresh": "نووکرن",
     "No matches in the coming days yet.": "هێشتا چ یاری د ڕۆژێن بهێن دا نینن.", "Not started": "دەست پێ نەکریە", "Playing now": "نوکە دهێتە کرن", "Finished": "ب دووماهی هات",
     "Postponed": "هاتە پاشخستن", "Cancelled": "هاتە هەلوەشاندن", "edited by staff": "ستافی گوهارتیە", "Correct": "ڕاستکرن", "Edit": "گوهارتن", "Edit match": "گوهارتنا یاریێ",
@@ -3106,17 +3124,84 @@ body.counter .card-head h2 { font-size: 2.4rem; }
   }
   function editMatch(m) {
     const k = m ? m.kickoff : Math.ceil((Date.now() + H3) / 3600000) * 3600000 - H3 + 3600000;
-    mt.edit = { m, home: m ? m.home : "", away: m ? m.away : "", league: m ? m.league : "", date: bDay(k), time: bTime(k), status: m ? m.status : "NS",
+    mt.edit = { m, home: m ? m.home : "", away: m ? m.away : "", league: m ? m.league : "", homeLogo: (m && m.homeLogo) || "", awayLogo: (m && m.awayLogo) || "",
+      homeOther: !!(m && !m.homeLogo), awayOther: !!(m && !m.awayLogo), pick: null, q: "", date: bDay(k), time: bTime(k), status: m ? m.status : "NS",
       hg: m && Number.isInteger(m.homeGoals) ? String(m.homeGoals) : "", ag: m && Number.isInteger(m.awayGoals) ? String(m.awayGoals) : "", err: "", warned: false };
     renderMatches();
+  }
+  /* Team picker: every team from the matches (logo + league), searchable, plus "Other team…" for local / national teams. */
+  let teamsP = null;
+  const BIG = ["Premier League", "La Liga", "Serie A", "Bundesliga", "Ligue 1", "Champions League", "Europa League"];
+  const loadTeams = () => (teamsP = teamsP || AmedMatches.all().then((list) => {
+    const by = new Map();   // name -> { name, logo, leagues: {league: n} }
+    for (const m of list) for (const side of ["home", "away"]) {
+      const n = String(m[side] || "").trim(); if (!n) continue;
+      const x = by.get(n) || { name: n, logo: "", leagues: {} }; by.set(n, x);
+      const lg = m[side + "Logo"]; if (lg && !x.logo && /^https:\/\//.test(lg)) x.logo = lg;
+      if (m.source === "auto" && m.league) x.leagues[m.league] = (x.leagues[m.league] || 0) + (/champions|europa|conference|cup/i.test(m.league) ? 0.1 : 1);
+    }
+    return [...by.values()].filter((x) => Object.keys(x.leagues).length).map((x) => ({ name: x.name, logo: x.logo, league: Object.entries(x.leagues).sort((a, b) => b[1] - a[1])[0][0] }));
+  }).catch((e) => { teamsP = null; throw e; }));
+  const initials = (n) => String(n || "?").trim().split(/\s+/).slice(0, 2).map((w) => w[0] || "").join("").toUpperCase() || "?";
+  function teamBadge(name, logo) {
+    const ini = el("span", { class: "tmini", "aria-hidden": "true", text: initials(name) });
+    if (!logo) return ini;
+    const img = el("img", { class: "tmlogo", src: logo, alt: "", loading: "lazy", referrerpolicy: "no-referrer" });
+    img.addEventListener("error", () => img.replaceWith(ini));
+    return img;
+  }
+  function teamField(side) {
+    const e = mt.edit, wrap = el("div", { class: "f tmfield" }, el("span", { class: "tmlab", text: t(side === "home" ? "Home team" : "Away team") }));
+    if (e[side + "Other"]) {
+      const i = el("input", { type: "text", maxlength: "60", autocomplete: "off", id: side === "home" ? "mtHome" : "mtAway", placeholder: t("Team name") }); i.value = e[side];
+      const ini = teamBadge(e[side] || "?", "");
+      i.addEventListener("input", () => { e[side] = i.value; e.warned = false; ini.textContent = initials(i.value); });
+      wrap.append(el("span", { class: "tmother" }, ini, i), el("button", { type: "button", class: "linkbtn", text: t("Choose from the list"), onclick: () => { e[side + "Other"] = false; e.pick = side; renderMatches(); } }));
+      return wrap;
+    }
+    const btn = el("button", { type: "button", class: "tmbtn", id: side === "home" ? "mtHomeBtn" : "mtAwayBtn", "aria-expanded": String(e.pick === side), onclick: () => { e.pick = e.pick === side ? null : side; e.q = ""; renderMatches(); } },
+      e[side] ? teamBadge(e[side], e[side + "Logo"]) : null, el("span", { class: "tmname", text: e[side] || t("Choose a team…") }), el("span", { class: "tmcaret", "aria-hidden": "true", text: "▾" }));
+    wrap.append(btn);
+    return wrap;
+  }
+  function teamPanel() {
+    const e = mt.edit, side = e.pick, panel = el("div", { class: "tmpanel", role: "dialog", "aria-label": t(side === "home" ? "Home team" : "Away team") });
+    const q = el("input", { type: "search", class: "tmsearch", placeholder: t("Search a team…"), autocomplete: "off", id: "mtTeamQ" }); q.value = e.q || "";
+    const list = el("div", { class: "tmlist" });
+    const choose = (tm) => {
+      e[side] = tm.name; e[side + "Logo"] = tm.logo || ""; e[side + "Other"] = false; e.pick = null; e.warned = false;
+      if (!e.league.trim()) e.league = tm.league;
+      renderMatches();
+    };
+    const fill = () => {
+      list.textContent = "";
+      if (!e.teams) { list.append(el("p", { class: "mtnone", text: e.teamsErr || t("Loading…") })); }
+      else {
+        const needle = (e.q || "").trim().toLowerCase();
+        const hits = e.teams.filter((x) => !needle || x.name.toLowerCase().includes(needle));
+        const groups = {}; for (const x of hits) (groups[x.league] = groups[x.league] || []).push(x);
+        const order = Object.keys(groups).sort((a, b) => ((BIG.indexOf(a) + 1) || 99) - ((BIG.indexOf(b) + 1) || 99) || a.localeCompare(b));
+        for (const lg of order) {
+          list.append(el("h4", { text: lg }));
+          for (const x of groups[lg].sort((a, b) => a.name.localeCompare(b.name))) list.append(el("button", { type: "button", class: "tmrow" + (x.name === e[side] ? " on" : ""), onclick: () => choose(x) }, teamBadge(x.name, x.logo), el("span", { text: x.name })));
+        }
+        if (!hits.length) list.append(el("p", { class: "mtnone", text: t("No team found. Use “Other team…” below.") }));
+      }
+      list.append(el("button", { type: "button", class: "tmrow tmotherbtn", onclick: () => { e[side + "Other"] = true; e[side + "Logo"] = ""; if (e.q && !e[side]) e[side] = e.q; e.pick = null; renderMatches(); setTimeout(() => { const i = $(side === "home" ? "mtHome" : "mtAway"); if (i) i.focus(); }, 0); } },
+        el("span", { class: "tmini", "aria-hidden": "true", text: "+" }), el("span", { text: t("Other team… (Iraqi, local, national)") })));
+    };
+    q.addEventListener("input", () => { e.q = q.value; fill(); });
+    panel.append(q, list); fill();
+    if (!e.teams && !e.teamsLoading) { e.teamsLoading = true; loadTeams().then((x) => { e.teams = x; }).catch((x) => { e.teamsErr = giftErrText(x); }).finally(() => { e.teamsLoading = false; if (mt && mt.edit === e && e.pick) fill(); }); }
+    setTimeout(() => { try { q.focus({ preventScroll: true }); } catch (_) {} }, 0);
+    return panel;
   }
   function renderMatchEdit(box, close) {
     const e = mt.edit, m = e.m;
     box.append(el("h3", { text: m ? t("Edit match") : t("Add a match") }));
     const inp = (k, attrs) => { const i = el("input", Object.assign({ autocomplete: "off" }, attrs)); i.value = e[k]; i.addEventListener("input", () => { e[k] = i.value; e.warned = false; }); return i; };
-    box.append(el("div", { class: "mtgrid" },
-      el("label", { class: "f" }, t("Home team"), inp("home", { type: "text", maxlength: "60", id: "mtHome" })),
-      el("label", { class: "f" }, t("Away team"), inp("away", { type: "text", maxlength: "60", id: "mtAway" }))));
+    box.append(el("div", { class: "mtgrid" }, teamField("home"), teamField("away")));
+    if (e.pick) box.append(teamPanel());
     box.append(el("label", { class: "f" }, t("League or label (optional)"), inp("league", { type: "text", maxlength: "60", placeholder: t("e.g. Iraqi league, Friendly") })));
     box.append(el("div", { class: "mtgrid" },
       el("label", { class: "f" }, t("Date"), inp("date", { type: "date", id: "mtDate" })),
@@ -3145,6 +3230,7 @@ body.counter .card-head h2 { font-size: 2.4rem; }
     const data = m ? { ...m } : { source: "staff" };
     for (const k of ["id", "updatedAt", "homeGoals", "awayGoals"]) delete data[k];
     Object.assign(data, { home, away, league, kickoff, status: e.status, manual: true });
+    for (const side of ["home", "away"]) { const lg = e[side + "Other"] ? "" : e[side + "Logo"]; if (lg && /^https:\/\//.test(lg) && lg.length <= 300) data[side + "Logo"] = lg; else delete data[side + "Logo"]; }
     if (scored && goalsOk(hg, e.hg) && goalsOk(ag, e.ag)) { data.homeGoals = hg; data.awayGoals = ag; }
     // Changing a finished score after free bills were given: warn once (the bills already given stay given).
     const given = m ? guessesOf(m.id).filter((g) => g.redeemed).length : 0;

@@ -112,6 +112,7 @@
       return out;
     },
     save: (id, data) => { if (!/^[A-Za-z0-9-]{1,40}$/.test(id)) return Promise.reject(giftErr("bad_code")); return live(() => FB.setDoc(FB.doc(fs, "matches/" + id), { ...data, updatedAt: FB.serverTimestamp() })); },
+    all: () => fresh(FB.query(FB.collection(fs, "matches"), FB.orderBy("kickoff", "desc"), FB.limit(1000))),   // for the team picker
     redeem: (pid, by, byName) => live(() => FB.updateDoc(FB.doc(fs, "predictions/" + pid), { redeemed: true, redeemedBy: by, redeemedByName: byName, redeemedAt: FB.serverTimestamp() })),
   };
   async function readLocal(path) {
