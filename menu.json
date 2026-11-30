@@ -1305,6 +1305,7 @@
   {
    "id": "match",
    "img": "media/offers/match.webp",
+   "link": "predict",
    "title": {
     "en": "Predict the match",
     "ar": "توقّع النتيجة",

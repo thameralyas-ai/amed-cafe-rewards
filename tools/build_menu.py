@@ -175,7 +175,7 @@ OFFERS=[
  {"id":"gift","img":"media/offers/gift.webp","link":"gift",
   "title":T3("Send a gift","أرسل هدية","دیاریەکێ بهنێرە"),
   "text":T3("Gift any drink or shisha to a friend: pay at the counter and we send it on WhatsApp","أهدِ أي مشروب أو أركيلة لصديق: ادفع عند الكاونتر ونرسلها على واتساب","هەر ڤەخوارنەک یان نێرگەلەک بکە دیاری بۆ هەڤالەکی: ل کاونتەری پارەیێ بدە و ئەم ب واتسئەپێ دهنێرین")},
- {"id":"match","img":"media/offers/match.webp",
+ {"id":"match","img":"media/offers/match.webp","link":"predict",
   "title":T3("Predict the match","توقّع النتيجة","ئەنجامێ پێشبینی بکە"),
   "text":T3("Predict the exact result of any match before it starts, and your bill is 100% on us","توقّع النتيجة الصحيحة لأي مباراة قبل بدايتها، وفاتورتك علينا 100%","ئەنجامێ دروست یێ هەر یاریەکێ بەری دەستپێکرنا وێ پێشبینی بکە، و حسابا تە 100% ل سەر مەیە")},
 ]

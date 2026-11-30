@@ -96,6 +96,10 @@ Until the end of 15 January 2027 (Baghdad time; `HERO_VIDEO_UNTIL` in `index.htm
 
 The cafe's email is **info@amedcaferest.com**. It is not a mailbox: Namecheap's free email forwarding (Domain List → amedcaferest.com → Advanced DNS → Mail Settings: Email Forwarding; Domain tab → Redirect Email) sends it to Thamir's Gmail, and Gmail sends as info@ through smtp.gmail.com with an App password. The SPF TXT record includes both Namecheap forwarding and Google. On the site: `CONTACT.email` in `index.html` (the "Find us" details, translation key `emailL`), the footer, and `"email"` in the homepage structured data. Do not change the A/CNAME records in Advanced DNS: they keep the website online.
 
+## Predict the match (`predict/`)
+
+Members guess the exact final score of a football match at Amed Cafe; a right guess = their bill on match day is on us. Rules (Thamir): a match opens for guesses 1 hour before kickoff and locks at kickoff; the member taps their table number (1–16); at most 2 matches per member per day; one guess per match, changeable until kickoff. The page signs in like `/card/` (phone + 4-digit PIN → card key; shares the `amed-session` and the guessing brake). Data (rules and the free ESPN matches feed: main session; winners and the free bill: staff page): `matches/{id}` (read), `predictions/{matchId}_{cardKey}` = `{match, home, away, code, name, table, at}`, and `pdays/{dayN}_{cardKey}` = `{matches: [≤2 ids], at}` written in the same batch (dayN = days since 1970-01-01, Baghdad time). The database itself refuses late guesses, a missing table and a third match. `/predict/?demo` shows example data (nothing saved); on localhost `?emu` uses the Firestore emulator. Linked from the "Predict the match" offer on the homepage and the menu (`"link": "predict"` in `tools/build_menu.py`).
+
 ## Security
 
 See `SECURITY.md` for the threat model, `firestore.rules` (the real access control, tested by `tests/firestore.rules.test.mjs`), session storage, App Check and the verification checklist. `js/guard.js` (right-click / DevTools deterrent on `/card/` and `/staff/`) is a UX deterrent only, not a security control.
