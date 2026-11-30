@@ -101,6 +101,19 @@
     redeem: (code, by, byName) => live(() => FB.updateDoc(giftRef(code), { status: "redeemed", redeemedAt: FB.serverTimestamp(), redeemedBy: by, redeemedByName: byName })),
     void: (code, by) => live(() => FB.updateDoc(giftRef(code), { status: "void", voidAt: FB.serverTimestamp(), voidBy: by })),
   };
+
+  /* ---------- "Predict the match": matches/<id> and predictions/<matchId>_<cardKey>; online only, like gifts ---------- */
+  const fresh = (q) => live(() => FB.getDocs(q)).then((s) => { if (s.metadata.fromCache) throw giftErr("offline"); return s.docs.map((d) => { const x = d.data(); for (const k of ["updatedAt", "at", "redeemedAt"]) if (x[k]) x[k] = millis(x[k]); return { id: d.id, ...x }; }); });
+  window.AmedMatches = {
+    newId: () => "s" + [...crypto.getRandomValues(new Uint8Array(12))].map((x) => GIFT_ABC[x & 31]).join("").toLowerCase(),
+    list: (fromMs) => fresh(FB.query(FB.collection(fs, "matches"), FB.where("kickoff", ">=", fromMs), FB.orderBy("kickoff"), FB.limit(300))),
+    async guesses(ids) {   // all guesses for these matches ("in" takes at most 30 values per query)
+      const out = []; for (let i = 0; i < ids.length; i += 30) out.push(...await fresh(FB.query(FB.collection(fs, "predictions"), FB.where("match", "in", ids.slice(i, i + 30)))));
+      return out;
+    },
+    save: (id, data) => { if (!/^[A-Za-z0-9-]{1,40}$/.test(id)) return Promise.reject(giftErr("bad_code")); return live(() => FB.setDoc(FB.doc(fs, "matches/" + id), { ...data, updatedAt: FB.serverTimestamp() })); },
+    redeem: (pid, by, byName) => live(() => FB.updateDoc(FB.doc(fs, "predictions/" + pid), { redeemed: true, redeemedBy: by, redeemedByName: byName, redeemedAt: FB.serverTimestamp() })),
+  };
   async function readLocal(path) {
     const r = FB.doc(fs, path);
     try { const s = await FB.getDocFromCache(r); if (s.exists()) return s.data(); } catch (_) {}
