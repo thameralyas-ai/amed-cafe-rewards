@@ -31,7 +31,7 @@ beforeEach(async () => {
     await setDoc(doc(d, "settings/card"), { programs: [] });
     await setDoc(doc(d, "private/owner"), { ok: true });
     await setDoc(doc(d, "gifts/" + GIFT), { status: "active", schema: 1, items: [{ name: "Latte", qty: 1 }], from: "A" });
-    await setDoc(doc(d, "reports/amed-13653d65c4d1ffb3da62d21cf7d6dc16"), { text: "summary" });
+    await setDoc(doc(d, "reports/test-report-0000"), { text: "summary" });
   });
 });
 const anon = () => env.unauthenticatedContext().firestore();
@@ -54,7 +54,7 @@ test("public/meta is readable by everyone", () => assertSucceeds(getDoc(doc(anon
 test("public/meta is not writable by strangers", () => assertFails(setDoc(doc(stranger(), "public/meta"), meta())));
 test("gift page can get one gift", () => assertSucceeds(getDoc(doc(anon(), "gifts/" + GIFT))));
 test("gifts can't be listed anonymously", () => assertFails(getDocs(collection(anon(), "gifts"))));
-test("nightly summary report can be fetched by id", () => assertSucceeds(getDoc(doc(anon(), "reports/amed-13653d65c4d1ffb3da62d21cf7d6dc16"))));
+test("nightly summary report can be fetched by id", () => assertSucceeds(getDoc(doc(anon(), "reports/test-report-0000"))));
 test("reports can't be listed", () => assertFails(getDocs(collection(anon(), "reports"))));
 test("nightly job (reader) reads members, activity, settings, invites, gifts and writes the report", async () => {
   const r = reader();
@@ -63,7 +63,7 @@ test("nightly job (reader) reads members, activity, settings, invites, gifts and
   await assertSucceeds(getDoc(doc(r, "settings/card")));
   await assertSucceeds(getDocs(collection(r, "invites")));
   await assertSucceeds(getDocs(collection(r, "gifts")));
-  await assertSucceeds(setDoc(doc(r, "reports/amed-13653d65c4d1ffb3da62d21cf7d6dc16"), { text: "new", day: "2026-11-27", t: 1 }));
+  await assertSucceeds(setDoc(doc(r, "reports/test-report-0000"), { text: "new", day: "2026-11-27", t: 1 }));
 });
 test("reader can't write members or cards; reader e-mail via Google isn't the reader", async () => {
   await assertFails(updateDoc(doc(reader(), "customers/07501112222"), { visits: 4 }));
