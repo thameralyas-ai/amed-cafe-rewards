@@ -155,6 +155,9 @@ a.btn:not(.wa) { color: var(--ink); }
 #matchDlg .mtst.st-FT { background: var(--accent-soft); }
 #matchDlg .mtdone { color: var(--good); font-weight: 700; }
 #matchDlg .mttable { color: var(--accent); }
+#matchDlg .mtguess { font-variant-numeric: tabular-nums; font-size: 1.05rem; }
+#matchDlg .mtlist li.right { background: var(--accent-soft); }
+#matchDlg .mtlist li.right .mtguess { color: var(--good); }
 #matchDlg .mtnone { margin: 0; color: var(--muted); }
 #matchDlg .mtgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 #matchDlg .tmfield { display: grid; gap: 6px; }
@@ -1417,7 +1420,7 @@ body.counter .card-head h2 { font-size: 2.4rem; }
     "⚽ Matches": "⚽ المباريات", "Predict the match": "توقّع المباراة", "Today's winners": "فائزو اليوم", "Matches": "المباريات", "Loading…": "جارٍ التحميل…",
     "Members who guessed the exact final score get their bill free today, until 01:00. Each one can be given once.": "الأعضاء الذين توقعوا النتيجة النهائية بالضبط يحصلون على فاتورتهم مجاناً اليوم حتى الساعة 01:00. تُعطى مرة واحدة فقط لكل واحد.",
     "No finished matches today yet. Winners show here after the final score is in.": "لا توجد مباريات منتهية اليوم بعد. يظهر الفائزون هنا بعد إدخال النتيجة النهائية.",
-    "{n} guesses": "{n} توقعات", "1 guess": "توقع واحد", "Choose a team…": "اختر فريقاً…", "Search a team…": "ابحث عن فريق…", "Team name": "اسم الفريق", "Choose from the list": "اختر من القائمة", "Other team… (Iraqi, local, national)": "فريق آخر… (عراقي، محلي، منتخب)", "No team found. Use “Other team…” below.": "لم يُعثر على الفريق. استخدم «فريق آخر…» في الأسفل.", "Table {n}": "طاولة {n}", "Nobody guessed this score.": "لم يتوقع أحد هذه النتيجة.", "Bill given {when} by {name}": "أُعطيت الفاتورة {when} بواسطة {name}",
+    "{n} guesses": "{n} توقعات", "1 guess": "توقع واحد", "Today's predictions": "توقعات اليوم", "New prediction": "توقع جديد", "Prediction changed": "تغيّر التوقع", "Every guess for today's matches, live. {n} in total.": "كل توقعات مباريات اليوم، مباشرة. المجموع {n}.", "No guesses yet today. They appear here as soon as a customer saves one.": "لا توجد توقعات اليوم بعد. تظهر هنا فور أن يحفظ زبون توقعه.", "Choose a team…": "اختر فريقاً…", "Search a team…": "ابحث عن فريق…", "Team name": "اسم الفريق", "Choose from the list": "اختر من القائمة", "Other team… (Iraqi, local, national)": "فريق آخر… (عراقي، محلي، منتخب)", "No team found. Use “Other team…” below.": "لم يُعثر على الفريق. استخدم «فريق آخر…» في الأسفل.", "Table {n}": "طاولة {n}", "Nobody guessed this score.": "لم يتوقع أحد هذه النتيجة.", "Bill given {when} by {name}": "أُعطيت الفاتورة {when} بواسطة {name}",
     "Free bill": "الفاتورة مجاناً", "Ask a manager to give the bill.": "اطلب من المدير إعطاء الفاتورة.", "Add a match": "أضف مباراة", "Refresh": "تحديث",
     "No matches in the coming days yet.": "لا توجد مباريات في الأيام القادمة بعد.", "Not started": "لم تبدأ", "Playing now": "تُلعب الآن", "Finished": "انتهت",
     "Postponed": "أُجّلت", "Cancelled": "أُلغيت", "edited by staff": "عدّلها الفريق", "Correct": "تصحيح", "Edit": "تعديل", "Edit match": "تعديل المباراة",
@@ -1434,7 +1437,7 @@ body.counter .card-head h2 { font-size: 2.4rem; }
     "⚽ Matches": "⚽ یاری", "Predict the match": "پێشبینیا یاریێ", "Today's winners": "سەرکەفتیێن ئەڤرۆ", "Matches": "یاری", "Loading…": "بار دبیت…",
     "Members who guessed the exact final score get their bill free today, until 01:00. Each one can be given once.": "ئەندامێن ئەنجاما دووماهیێ ب دروستی پێشبینی کرین، ئەڤرۆ حسابێ وان بێ بەرامبەرە هەتا دەمژمێر 01:00. بۆ هەر ئێکێ تنێ ئێک جار.",
     "No finished matches today yet. Winners show here after the final score is in.": "هێشتا چ یاری ئەڤرۆ ب دووماهی نەهاتینە. سەرکەفتی ل ڤێرێ دیار دبن پشتی ئەنجاما دووماهیێ دهێتە نڤیسین.",
-    "{n} guesses": "{n} پێشبینی", "1 guess": "1 پێشبینی", "Choose a team…": "تیپەکێ هەلبژێرە…", "Search a team…": "ل تیپەکێ بگەڕێ…", "Team name": "ناڤێ تیپێ", "Choose from the list": "ژ لیستێ هەلبژێرە", "Other team… (Iraqi, local, national)": "تیپەکا دی… (عێراقی، ناڤخۆیی، هەلبژارتی)", "No team found. Use “Other team…” below.": "چ تیپ نەهاتە دیتن. «تیپەکا دی…» ل خوارێ بکاربینە.", "Table {n}": "مێزا {n}", "Nobody guessed this score.": "کەسێ ئەڤ ئەنجامە پێشبینی نەکریە.", "Bill given {when} by {name}": "حساب هاتە دان {when} ژلایێ {name} ڤە",
+    "{n} guesses": "{n} پێشبینی", "1 guess": "1 پێشبینی", "Today's predictions": "پێشبینیێن ئەڤرۆ", "New prediction": "پێشبینیەکا نوو", "Prediction changed": "پێشبینی هاتە گوهارتن", "Every guess for today's matches, live. {n} in total.": "هەمی پێشبینیێن یاریێن ئەڤرۆ، ڕاستەوخۆ. کۆ {n}.", "No guesses yet today. They appear here as soon as a customer saves one.": "هێشتا چ پێشبینی ئەڤرۆ نینن. هەر کو کڕیارەک پێشبینیەکێ پاشەکەفت دکەت ل ڤێرێ دیار دبیت.", "Choose a team…": "تیپەکێ هەلبژێرە…", "Search a team…": "ل تیپەکێ بگەڕێ…", "Team name": "ناڤێ تیپێ", "Choose from the list": "ژ لیستێ هەلبژێرە", "Other team… (Iraqi, local, national)": "تیپەکا دی… (عێراقی، ناڤخۆیی، هەلبژارتی)", "No team found. Use “Other team…” below.": "چ تیپ نەهاتە دیتن. «تیپەکا دی…» ل خوارێ بکاربینە.", "Table {n}": "مێزا {n}", "Nobody guessed this score.": "کەسێ ئەڤ ئەنجامە پێشبینی نەکریە.", "Bill given {when} by {name}": "حساب هاتە دان {when} ژلایێ {name} ڤە",
     "Free bill": "حسابێ بێ بەرامبەر", "Ask a manager to give the bill.": "ژ مەنیجەری بخوازە حسابی بدەت.", "Add a match": "یاریەکێ زێدە بکە", "Refresh": "نووکرن",
     "No matches in the coming days yet.": "هێشتا چ یاری د ڕۆژێن بهێن دا نینن.", "Not started": "دەست پێ نەکریە", "Playing now": "نوکە دهێتە کرن", "Finished": "ب دووماهی هات",
     "Postponed": "هاتە پاشخستن", "Cancelled": "هاتە هەلوەشاندن", "edited by staff": "ستافی گوهارتیە", "Correct": "ڕاستکرن", "Edit": "گوهارتن", "Edit match": "گوهارتنا یاریێ",
@@ -1784,7 +1787,7 @@ body.counter .card-head h2 { font-size: 2.4rem; }
     if (!$("manage").open) { renderPick("editProgs", mine.map((q) => q.id)); $("editLang").value = c.lang || "en"; $("editBday").value = c.birthday ? "2000-" + c.birthday : ""; }
   }
 
-  function render() { const fu = followUps(); renderStats(fu); renderOfferBar(); renderOffline(); renderTabs(); renderList(); renderFollow(fu); renderCard(); translateDOM(document.querySelector(".app")); }
+  function render() { try { if (typeof ensureLiveGuesses === "function") ensureLiveGuesses(); } catch (_) {} const fu = followUps(); renderStats(fu); renderOfferBar(); renderOffline(); renderTabs(); renderList(); renderFollow(fu); renderCard(); translateDOM(document.querySelector(".app")); }
 
   function renderPick(boxId, selected) {
     const box = $(boxId); box.querySelectorAll("label").forEach((l) => l.remove());
@@ -3077,11 +3080,12 @@ body.counter .card-head h2 { font-size: 2.4rem; }
     box.append(el("h2", { id: "mtTitle", text: "⚽ " + t("Predict the match") }));
     if (m0.edit) { renderMatchEdit(box, close); return; }
     const tabs = el("div", { class: "tabs", role: "group", "aria-label": t("Predict the match") });
-    for (const [id, lab] of [["win", "Today's winners"], ["list", "Matches"]]) tabs.append(el("button", { type: "button", "aria-pressed": String(m0.tab === id), text: t(lab), onclick: () => { m0.tab = id; renderMatches(); } }));
+    for (const [id, lab] of [["win", "Today's winners"], ["pred", "Today's predictions"], ["list", "Matches"]]) tabs.append(el("button", { type: "button", "aria-pressed": String(m0.tab === id), text: t(lab), onclick: () => { m0.tab = id; renderMatches(); } }));
     box.append(tabs);
     if (m0.loading) { box.append(el("p", { class: "lead", text: t("Loading…") }), el("div", { class: "row" }, close)); return; }
     if (m0.err) { box.append(el("p", { class: "err", role: "alert", text: m0.err }), el("div", { class: "row" }, el("button", { type: "button", class: "btn primary", text: t("Try again"), onclick: loadMatches }), close)); return; }
     if (m0.msg) box.append(el("p", { class: "err", role: "alert", text: m0.msg }));
+    if (m0.tab === "pred") { renderTodayGuesses(box); box.append(el("div", { class: "row" }, close)); return; }
     if (m0.tab === "win") {
       const now = Date.now(), open = m0.list.filter((m) => m.status === "FT" && now < billUntil(m.kickoff)).sort((a, b) => b.kickoff - a.kickoff);
       box.append(el("p", { class: "lead", text: t("Members who guessed the exact final score get their bill free today, until 01:00. Each one can be given once.") }));
@@ -3258,6 +3262,72 @@ body.counter .card-head h2 { font-size: 2.4rem; }
     const cu = [...state.customers.values()].find((c) => c.code === g.code);
     logActivity([{ k: "matchbill", t: Date.now(), m: m.id, c: cu ? cu.id : "", code: g.code, name: (cu && cu.name) || g.name || "", what: m.home + " " + m.homeGoals + "–" + m.awayGoals + " " + m.away }]);
     toast(t("Free bill given to {name}.", { name: (cu && cu.name) || g.name || g.code }), 4000); renderMatches();
+  }
+  /* Live guesses: a toast + short sound when a customer saves or changes a guess, and the "Today's predictions" tab. */
+  const lg = { day: "", unsub: null, list: [], byId: new Map(), matches: new Map(), err: "", ready: false };
+  const bStart = (ms) => Math.floor((ms + H3) / DAY) * DAY - H3;   // 00:00 Baghdad of that day
+  async function matchFor(id) {
+    if (lg.matches.has(id)) return lg.matches.get(id);
+    const inList = mt && mt.list.find((m) => m.id === id); if (inList) { lg.matches.set(id, inList); return inList; }
+    try { const m = await AmedMatches.get(id); if (m) lg.matches.set(id, m); return m; } catch (_) { return null; }
+  }
+  let beepCtx = null;
+  function beep() {
+    try {
+      beepCtx = beepCtx || new (window.AudioContext || window.webkitAudioContext)();
+      const o = beepCtx.createOscillator(), g = beepCtx.createGain(), now = beepCtx.currentTime;
+      o.type = "sine"; o.frequency.setValueAtTime(880, now); o.frequency.setValueAtTime(1320, now + 0.12);
+      g.gain.setValueAtTime(0.0001, now); g.gain.exponentialRampToValueAtTime(0.25, now + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, now + 0.32);
+      o.connect(g); g.connect(beepCtx.destination); o.start(now); o.stop(now + 0.35);
+    } catch (_) {}
+  }
+  const guessLine = (g, m) => [Number.isInteger(g.table) ? t("Table {n}", { n: g.table }) : "", g.name || "", m ? m.home + " – " + m.away + " " + g.home + "–" + g.away : g.home + "–" + g.away].filter(Boolean).join(" · ");
+  async function onGuesses(list, changes, first, fromCache) {
+    for (const g of list) lg.byId.set(g.id, g);
+    const before = new Map(lg.list.map((g) => [g.id, g]));
+    lg.list = list; lg.ready = true; lg.err = "";
+    if (!first && !fromCache && state.role && !document.hidden) {
+      for (const c of changes) {
+        if (c.type === "removed") continue;
+        const old = before.get(c.doc.id), g = c.doc;
+        if (c.type === "modified" && old && old.home === g.home && old.away === g.away && old.table === g.table) continue;   // e.g. a free bill given: no alert
+        const m = await matchFor(g.match);
+        toast((c.type === "added" ? "🔔 " + t("New prediction") : "✏️ " + t("Prediction changed")) + " · " + guessLine(g, m), 6000);
+        beep();
+      }
+    }
+    if (mt && mt.tab === "pred" && !mt.edit) renderMatches();
+  }
+  function ensureLiveGuesses() {
+    if (!state.role || !window.AmedMatches) return;
+    const day = bDay(Date.now()); if (lg.unsub && lg.day === day) return;
+    if (lg.unsub) { try { lg.unsub(); } catch (_) {} }
+    lg.day = day; lg.list = []; lg.ready = false;
+    lg.unsub = AmedMatches.watchGuesses(bStart(Date.now()), (a, b, c, d) => { onGuesses(a, b, c, d); }, (e) => { lg.err = giftErrText(e); if (mt && mt.tab === "pred") renderMatches(); });
+  }
+  setInterval(ensureLiveGuesses, 60000);   // starts after sign-in, and moves to the new day at midnight Baghdad
+  function renderTodayGuesses(box) {
+    if (lg.err) { box.append(el("p", { class: "err", role: "alert", text: lg.err })); return; }
+    if (!lg.ready) { box.append(el("p", { class: "lead", text: t("Loading…") })); return; }
+    const by = {}; for (const g of lg.list) (by[g.match] = by[g.match] || []).push(g);
+    const ids = Object.keys(by), ms = ids.map((id) => lg.matches.get(id) || (mt.list.find((m) => m.id === id)) || null);
+    const missing = ids.filter((id, i) => !ms[i]); if (missing.length) Promise.all(missing.map(matchFor)).then(() => { if (mt && mt.tab === "pred" && !mt.edit) renderMatches(); });
+    box.append(el("p", { class: "lead", text: t("Every guess for today's matches, live. {n} in total.", { n: lg.list.length }) }));
+    if (!ids.length) { box.append(el("p", { class: "mtnone", text: t("No guesses yet today. They appear here as soon as a customer saves one.") })); return; }
+    const rows = ids.map((id, i) => ({ id, m: ms[i], gs: by[id] })).sort((a, b) => ((a.m && a.m.kickoff) || 0) - ((b.m && b.m.kickoff) || 0));
+    for (const r of rows) {
+      const m = r.m || mt.list.find((x) => x.id === r.id), sec = el("section", { class: "mtwin" });
+      const head = m ? m.home + " " + scoreText(m) + " " + m.away : r.id;
+      sec.append(el("h3", {}, el("span", { text: head }), el("small", { text: [m ? bTime(m.kickoff) : "", m && m.league, t(r.gs.length === 1 ? "1 guess" : "{n} guesses", { n: r.gs.length }), m && m.status !== "NS" ? t(MSTATUS[m.status] || m.status) : ""].filter(Boolean).join(" · ") })));
+      const ul = el("ul", { class: "mtlist" });
+      for (const g of r.gs.sort((a, b) => (a.table || 99) - (b.table || 99) || (a.at || 0) - (b.at || 0))) {
+        const right = m && m.status === "FT" && g.home === m.homeGoals && g.away === m.awayGoals;
+        ul.append(el("li", { class: right ? "right" : "" },
+          el("span", {}, Number.isInteger(g.table) ? el("b", { class: "mttable", text: t("Table {n}", { n: g.table }) + " · " }) : null, el("b", { text: g.name || "—" }), el("small", { text: " · " + (g.code || "") })),
+          el("b", { class: "mtguess", text: (right ? "✓ " : "") + g.home + "–" + g.away })));
+      }
+      sec.append(ul); box.append(sec);
+    }
   }
   $("btnMatches").addEventListener("click", () => openMatches());
   $("matchDlg").addEventListener("click", (e) => { if (e.target === $("matchDlg") && mt && !mt.busy && !mt.edit) matchClose(); });

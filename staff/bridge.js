@@ -112,6 +112,16 @@
       return out;
     },
     save: (id, data) => { if (!/^[A-Za-z0-9-]{1,40}$/.test(id)) return Promise.reject(giftErr("bad_code")); return live(() => FB.setDoc(FB.doc(fs, "matches/" + id), { ...data, updatedAt: FB.serverTimestamp() })); },
+    get: (id) => live(() => FB.getDoc(FB.doc(fs, "matches/" + id))).then((d) => (d.exists() ? { id: d.id, ...d.data() } : null)),
+    // Live: every guess saved since `fromMs` (guesses are only allowed in the hour before kickoff). cb(list, changes, first)
+    watchGuesses(fromMs, cb, onErr) {
+      let first = true;
+      return FB.onSnapshot(FB.query(FB.collection(fs, "predictions"), FB.where("at", ">=", new Date(fromMs))), (s) => {
+        const conv = (d) => { const x = d.data(); for (const k of ["at", "redeemedAt"]) if (x[k]) x[k] = millis(x[k]); return { id: d.id, ...x }; };
+        const changes = s.docChanges().map((c) => ({ type: c.type, doc: conv(c.doc) }));
+        cb(s.docs.map(conv), changes, first, s.metadata.fromCache); first = false;
+      }, (e) => onErr && onErr(wrapErr(e)));
+    },
     all: () => fresh(FB.query(FB.collection(fs, "matches"), FB.orderBy("kickoff", "desc"), FB.limit(1000))),   // for the team picker
     redeem: (pid, by, byName) => live(() => FB.updateDoc(FB.doc(fs, "predictions/" + pid), { redeemed: true, redeemedBy: by, redeemedByName: byName, redeemedAt: FB.serverTimestamp() })),
   };
