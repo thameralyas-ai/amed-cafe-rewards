@@ -142,16 +142,18 @@ h2 small { font: 400 13px var(--sans); color: var(--muted); }
     <div id="shBody"></div>
   </div>
 </div>
+<script src="../vendor/amed-firebase.js"></script>
 <script>
 (() => {
   "use strict";
   // PREVIEW: example data, nothing is saved. When the database rules are live, matches come from Firestore "matches"
   // and guesses are written to "predictions/<matchId>_<cardKey>" (see README "Predict the match").
-  const DEMO = true;
+  // Example data only with ?demo (previews); the real page reads Firestore.
+  const DEMO = /[?&]demo\b/.test(location.search);
   const U = (y, mo, d, h, mi) => Date.UTC(y, mo - 1, d, h - 3, mi); // Baghdad local time -> ms
   const S = (sec) => sec * 1000;
   const LG = "https://media.api-sports.io/football/teams/";
-  const M = [
+  const DEMO_M = [
     { id: "d1", league: "Bundesliga", home: "Bremen", away: "Gladbach", kickoff: U(2026, 11, 27, 22, 30), status: "FT", homeGoals: 3, awayGoals: 3 },
     { id: "d2", league: "Premier League", home: "Nottm Forest", away: "Chelsea", kickoff: U(2026, 11, 27, 23, 0), status: "FT", homeGoals: 3, awayGoals: 2, homeLogo: LG + "65.png", awayLogo: LG + "49.png" },
     { id: "d3", league: "La Liga", home: "Levante", away: "Racing", kickoff: U(2026, 11, 27, 23, 0), status: "FT", homeGoals: 1, awayGoals: 3, homeLogo: LG + "539.png" },
@@ -171,17 +173,85 @@ h2 small { font: 400 13px var(--sans); color: var(--muted); }
     { id: "a1570474", league: "La Liga", home: "Athletic Club", away: "Real Madrid", kickoff: S(1796570100), status: "NS", homeLogo: LG + "531.png", awayLogo: LG + "541.png" },
     { id: "a1557506", league: "Premier League", home: "Tottenham", away: "Arsenal", kickoff: S(1796574600), status: "NS", homeLogo: LG + "47.png", awayLogo: LG + "42.png" },
   ];
+  let M = DEMO ? DEMO_M : [];
   // Example guesses of the example member (so every state is visible in the preview).
-  const G = { d1: { home: 3, away: 3, table: 4 }, d2: { home: 1, away: 1, table: 12 }, d3: { home: 2, away: 2, table: 9 } };
+  const G = DEMO ? {} : {};
+  const DEMO_G = { d1: { home: 3, away: 3, table: 4 }, d2: { home: 1, away: 1, table: 12 }, d3: { home: 2, away: 2, table: 9 } };
+  if (DEMO) Object.assign(G, DEMO_G);
   if (DEMO) { const now = Date.now(); const up = M.filter((m) => m.status === "NS" && m.kickoff > now).sort((x, y) => x.kickoff - y.kickoff); if (up[0]) up[0].kickoff = Math.ceil((now + 45 * 60000) / 300000) * 300000; } // preview: first upcoming match opens now (kickoff in ~45 min)
-  let ME = null; // { name, code } once signed in with the Amed card
+  let ME = null; // { name, code, key }
+  const FB_CFG = { apiKey: "AIzaSyBL1jUUtB8uQ26jTj3aoBjOJrRWHJuErVI", authDomain: "amed-cafe.firebaseapp.com", projectId: "amed-cafe", appId: "1:1005235134584:web:f977d4b29ad2ddcc234d8d" };
+  let FBX = null;
+  // ?emu on localhost = the Firestore emulator (tests only), as on /card/.
+  const EMU = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) && /[?&]emu\b/.test(location.search);
+  function fbx() { if (FBX !== null) return FBX; try { const F = window.AmedFB; const app = F.initializeApp(FB_CFG, "predict"); const fs = F.initializeFirestore(app, {}); if (EMU) F.connectFirestoreEmulator(fs, "127.0.0.1", 8080); FBX = { F, fs }; } catch (_) { FBX = false; } return FBX; }
+  // Card session shared with /card/: only the card key (one-way hash of phone + PIN), never the phone, PIN or name.
+  const SESSION = "amed-session", KEY_RE = /^[0-9a-f]{32}$/, IDLE = 90 * 864e5;
+  function readSession() { try { const s = JSON.parse(localStorage.getItem(SESSION) || "null"); const now = Date.now(); if (s && KEY_RE.test(String(s.k)) && s.s > 0 && s.s <= now + 864e5 && now - s.s <= IDLE) return s; } catch (_) {} return null; }
+  function writeSession(k) { try { const o = readSession(); localStorage.setItem(SESSION, JSON.stringify({ v: 1, k, t: o && o.k === k ? o.t : Date.now(), s: Date.now() })); } catch (_) {} }
+  function clearSession() { try { localStorage.removeItem(SESSION); localStorage.removeItem("amed-live-at"); } catch (_) {} }
+  function norm(raw) {
+    let d = String(raw || "").replace(/[٠-٩]/g, (c) => "٠١٢٣٤٥٦٧٨٩".indexOf(c)).replace(/[۰-۹]/g, (c) => "۰۱۲۳۴۵۶۷۸۹".indexOf(c)).replace(/\D/g, "");
+    if (d.startsWith("00")) d = d.slice(2);
+    if (d.startsWith("964") && d.length > 10) d = d.slice(3);
+    return d.replace(/^0+/, "");
+  }
+  async function hash(d, pin) {
+    const enc = new TextEncoder();
+    const k = await crypto.subtle.importKey("raw", enc.encode(pin), "PBKDF2", false, ["deriveBits"]);
+    const bits = await crypto.subtle.deriveBits({ name: "PBKDF2", hash: "SHA-256", salt: enc.encode("amed-cafe:" + d), iterations: 100000 }, k, 128);
+    return [...new Uint8Array(bits)].map((b) => b.toString(16).padStart(2, "0")).join("");
+  }
+  // Same guessing brake as /card/ (shared counter): after 5 misses, wait 30 s, doubling up to 15 min.
+  const LOCK = "amed-lookup-lock";
+  const lockState = () => { try { const v = JSON.parse(localStorage.getItem(LOCK) || "null"); if (v && Number.isFinite(v.n) && Number.isFinite(v.u)) return v; } catch (_) {} return { n: 0, u: 0 }; };
+  const lockSave = (v) => { try { if (v.n) localStorage.setItem(LOCK, JSON.stringify(v)); else localStorage.removeItem(LOCK); } catch (_) {} };
+  function lockMiss() { const v = lockState(); v.n++; if (v.n >= 5) v.u = Date.now() + Math.min(15 * 60e3, 30e3 * 2 ** (v.n - 5)); lockSave(v); }
+  async function getCard(key) { const x = fbx(); if (!x) throw new Error("db"); const s = await x.F.getDoc(x.F.doc(x.fs, "cards/" + key)); return s.exists() ? s.data() : null; }
+  const meFrom = (key, c) => ({ key, name: String(c.fn || c.name || "").split(" ")[0].slice(0, 24) || "—", code: String(c.code || "") });
+  let loadErr = false, loading = !DEMO;
+  async function loadMatches() {
+    const x = fbx(); if (!x) { loadErr = true; return; }
+    try {
+      const now = Date.now(), F = x.F;
+      const snap = await F.getDocs(F.query(F.collection(x.fs, "matches"), F.where("kickoff", ">=", now - 2 * DAY), F.where("kickoff", "<=", now + 8 * DAY)));
+      M = []; snap.forEach((d) => { const m = d.data(); if (m && m.home && m.away && Number.isFinite(m.kickoff)) M.push(Object.assign({ id: d.id }, m)); });
+      loadErr = false;
+    } catch (_) { loadErr = true; }
+    loading = false;
+  }
+  // The member's own guesses: one exact read per match from 2 days ago until tomorrow (the database refuses listing).
+  async function loadGuesses() {
+    const x = fbx(); if (!x || !ME) return;
+    const today = dayNo(Date.now());
+    const ids = M.filter((m) => dayNo(m.kickoff) >= today - 2 && dayNo(m.kickoff) <= today + 1).map((m) => m.id);
+    await Promise.all(ids.map(async (id) => { try { const s = await x.F.getDoc(x.F.doc(x.fs, "predictions/" + id + "_" + ME.key)); if (s.exists()) { const d = s.data(); G[id] = { home: d.home, away: d.away, table: d.table, redeemed: !!d.redeemed }; } } catch (_) {} }));
+  }
+  async function dayUsed(dn) { // matches this member already predicted on Baghdad day dn
+    if (DEMO) return M.filter((x) => G[x.id] && dayNo(x.kickoff) === dn).map((x) => x.id);
+    const x = fbx(); const s = await x.F.getDoc(x.F.doc(x.fs, "pdays/" + dn + "_" + ME.key));
+    return s.exists() && Array.isArray(s.data().matches) ? s.data().matches : [];
+  }
+  async function saveGuess(m, h, a, table) {
+    if (DEMO) { G[m.id] = { home: h, away: a, table }; return "ok"; }
+    const x = fbx(), F = x.F, dn = dayNo(m.kickoff);
+    let used; try { used = await dayUsed(dn); } catch (_) { return "err"; }
+    if (!used.includes(m.id) && used.length >= MAX_PER_DAY) return "max";
+    try {
+      const b = F.writeBatch(x.fs);
+      b.set(F.doc(x.fs, "pdays/" + dn + "_" + ME.key), { matches: used.includes(m.id) ? used : [...used, m.id], at: F.serverTimestamp() });
+      b.set(F.doc(x.fs, "predictions/" + m.id + "_" + ME.key), { match: m.id, home: h, away: a, code: ME.code, name: ME.name, table, at: F.serverTimestamp() });
+      await b.commit();
+      G[m.id] = { home: h, away: a, table }; return "ok";
+    } catch (_) { return Date.now() >= m.kickoff ? "late" : "err"; }
+  } // { name, code } once signed in with the Amed card
 
   const T = {
     en: { kick: "Match day at Amed Cafe", title: "Predict the match", lead: "At Amed Cafe, guess the exact final score before kickoff. Right guess: your bill today is 100% on us.",
       r1: "Exact score", r2: "Opens 1 hour before kickoff", r3: "At Amed Cafe: pick your table", r4: "Up to 2 matches a day", demo: "Preview with real matches: nothing is saved, and any phone number with a 4-digit PIN signs you in as an example member.",
       signTxt: "Sign in with your Amed card to predict", signBtn: "Sign in", signedAs: "Signed in as {n}", card: "Card {c}", notYou: "Not you?",
       all: "All", results: "Results", today: "Today", tomorrow: "Tomorrow", later: "Later this week", showAll: "Show all {n} matches",
-      opensAt: "Opens at {t}", opensIn: "Opens in {t}", table: "Your table at Amed Cafe", pickTable: "Tap your table number.", maxDay: "You have already predicted 2 matches today (the most per day).", predict: "Predict", change: "Change", yourGuess: "Your guess", noGuess: "No guess", open: "Open until kickoff", closes: "Closes in {t}",
+      notFound: "No card with this phone number and PIN. Check them, or ask at the counter.", saveErr: "Couldn't save. Check your internet and try again.", loadErr: "Couldn't load the matches. Check your internet and refresh.", waitLock: "Too many tries. Wait {s} seconds.", opensAt: "Opens at {t}", opensIn: "Opens in {t}", table: "Your table at Amed Cafe", pickTable: "Tap your table number.", maxDay: "You have already predicted 2 matches today (the most per day).", predict: "Predict", change: "Change", yourGuess: "Your guess", noGuess: "No guess", open: "Open until kickoff", closes: "Closes in {t}",
       locked: "Locked · match started", live: "Live", ft: "Final", post: "Postponed", canc: "Cancelled",
       wonToday: "You won! 🎉 Show your Amed card at the counter today: your bill is on us.", wonPast: "You guessed it! 🎉 The free bill was for match day ({d}).", lost: "Not this time. Try the next match!",
       shTitle: "{h} vs {a}", shSub: "{d} · {t} · one guess, change it until kickoff", save: "Save my guess", saved: "Saved ✓ You can change it until kickoff.",
@@ -192,7 +262,7 @@ h2 small { font: 400 13px var(--sans); color: var(--muted); }
       r1: "النتيجة الصحيحة", r2: "يفتح قبل ساعة من البداية", r3: "في امد كافى: اختر طاولتك", r4: "حتى مباراتين في اليوم", demo: "معاينة بمباريات حقيقية: لا يتم حفظ أي شيء، وأي رقم هاتف مع رمز من 4 أرقام يدخلك كعضو تجريبي.",
       signTxt: "سجّل الدخول ببطاقة Amed للتوقّع", signBtn: "دخول", signedAs: "مسجّل باسم {n}", card: "البطاقة {c}", notYou: "لست أنت؟",
       all: "الكل", results: "النتائج", today: "اليوم", tomorrow: "غداً", later: "لاحقاً هذا الأسبوع", showAll: "عرض كل المباريات ({n})",
-      opensAt: "يفتح الساعة {t}", opensIn: "يفتح بعد {t}", table: "طاولتك في امد كافى", pickTable: "اختر رقم طاولتك.", maxDay: "لقد توقّعت مباراتين اليوم (الحد الأقصى في اليوم).", predict: "توقّع", change: "تغيير", yourGuess: "توقعك", noGuess: "بدون توقّع", open: "مفتوح حتى البداية", closes: "يُغلق بعد {t}",
+      notFound: "لا توجد بطاقة بهذا الرقم والرمز. تحقّق منهما أو اسأل عند الكاونتر.", saveErr: "تعذّر الحفظ. تحقّق من الإنترنت وحاول مرة أخرى.", loadErr: "تعذّر تحميل المباريات. تحقّق من الإنترنت وحدّث الصفحة.", waitLock: "محاولات كثيرة. انتظر {s} ثانية.", opensAt: "يفتح الساعة {t}", opensIn: "يفتح بعد {t}", table: "طاولتك في امد كافى", pickTable: "اختر رقم طاولتك.", maxDay: "لقد توقّعت مباراتين اليوم (الحد الأقصى في اليوم).", predict: "توقّع", change: "تغيير", yourGuess: "توقعك", noGuess: "بدون توقّع", open: "مفتوح حتى البداية", closes: "يُغلق بعد {t}",
       locked: "مغلق · بدأت المباراة", live: "مباشر", ft: "النهائية", post: "مؤجلة", canc: "ملغاة",
       wonToday: "ربحت! 🎉 أظهر بطاقة Amed عند الكاونتر اليوم: فاتورتك علينا.", wonPast: "توقّعت صح! 🎉 الفاتورة المجانية كانت ليوم المباراة ({d}).", lost: "ليس هذه المرة. جرّب المباراة القادمة!",
       shTitle: "{h} ضد {a}", shSub: "{d} · {t} · توقّع واحد، يمكنك تغييره حتى البداية", save: "احفظ توقعي", saved: "تم الحفظ ✓ يمكنك تغييره حتى بداية المباراة.",
@@ -203,7 +273,7 @@ h2 small { font: 400 13px var(--sans); color: var(--muted); }
       r1: "ئەنجامێ دروست", r2: "دەمژمێرەک بەری دەستپێکرنێ ڤەدبیت", r3: "ل ئامەد کافێ: مێزا خۆ هەلبژێرە", r4: "هەتا 2 یاریان د رۆژێ دا", demo: "پێشاندان ب یاریێن راستەقینە: چ تشت ناهێتە پاشەکەفتکرن، و هەر ژمارەکا تەلەفۆنێ دگەل PIN یا 4 ژمارە تە وەک ئەندامەکێ نموونە دبەتە ژوور.",
       signTxt: "ب کارتا Amed بچۆ ژوور دا پێشبینی بکەی", signBtn: "بچۆ ژوور", signedAs: "تو ب ناڤێ {n} چوویە ژوور", card: "کارت {c}", notYou: "تو نینی؟",
       all: "هەمی", results: "ئەنجام", today: "ئەڤرۆ", tomorrow: "سبەی", later: "پاشتر ل ڤێ هەفتیێ", showAll: "هەمی یاریان نیشان بدە ({n})",
-      opensAt: "ڤەدبیت ل {t}", opensIn: "ڤەدبیت پشتی {t}", table: "مێزا تە ل ئامەد کافێ", pickTable: "ژمارا مێزا خۆ هەلبژێرە.", maxDay: "تە ئەڤرۆ پێشبینیا 2 یاریان کریە (زۆرترین د رۆژێ دا).", predict: "پێشبینی بکە", change: "بگوهۆڕە", yourGuess: "پێشبینیا تە", noGuess: "بێ پێشبینی", open: "ڤەکریە هەتا دەستپێکرنێ", closes: "دهێتە گرتن پشتی {t}",
+      notFound: "چ کارت ب ڤێ ژمارێ و PIN نینە. کونترۆل بکە، یان ل کاونتەری پسیار بکە.", saveErr: "پاشەکەفتکرن سەرنەکەفت. ئینتەرنێتا خۆ کونترۆل بکە و دووبارە تاقی بکە.", loadErr: "یاری نەهاتنە بارکرن. ئینتەرنێتا خۆ کونترۆل بکە و پەڕێ نوو بکە.", waitLock: "گەلەک جاران هاتە تاقیکرن. {s} چرکەیان چاڤەڕێ بە.", opensAt: "ڤەدبیت ل {t}", opensIn: "ڤەدبیت پشتی {t}", table: "مێزا تە ل ئامەد کافێ", pickTable: "ژمارا مێزا خۆ هەلبژێرە.", maxDay: "تە ئەڤرۆ پێشبینیا 2 یاریان کریە (زۆرترین د رۆژێ دا).", predict: "پێشبینی بکە", change: "بگوهۆڕە", yourGuess: "پێشبینیا تە", noGuess: "بێ پێشبینی", open: "ڤەکریە هەتا دەستپێکرنێ", closes: "دهێتە گرتن پشتی {t}",
       locked: "گرتیە · یاری دەستپێکر", live: "راستەوخۆ", ft: "ئەنجامێ داوی", post: "پاشکەفت", canc: "هاتە هەلوەشاندن",
       wonToday: "تە بردەڤە! 🎉 ئەڤرۆ کارتا Amed ل کاونتەری نیشان بدە: حسابا تە ل سەر مەیە.", wonPast: "تە راست پێشبینی کر! 🎉 حسابا بێ بەرامبەر بۆ رۆژا یاریێ بوو ({d}).", lost: "ئەڤجارە نە. یاریا بهێت تاقی بکە!",
       shTitle: "{h} بەرامبەر {a}", shSub: "{d} · {t} · یەک پێشبینی، دشێی هەتا دەستپێکرنێ بگوهۆڕی", save: "پێشبینیا من پاشەکەفت بکە", saved: "هاتە پاشەکەفتکرن ✓ دشێی هەتا دەستپێکرنێ بگوهۆڕی.",
@@ -214,7 +284,7 @@ h2 small { font: 400 13px var(--sans); color: var(--muted); }
       r1: "Genaues Ergebnis", r2: "Öffnet 1 Stunde vor Anpfiff", r3: "Im Amed Cafe: Tisch wählen", r4: "Bis zu 2 Spiele pro Tag", demo: "Vorschau mit echten Spielen: Es wird nichts gespeichert; jede Telefonnummer mit 4-stelliger PIN meldet Sie als Beispielmitglied an.",
       signTxt: "Melden Sie sich mit Ihrer Amed-Karte an, um zu tippen", signBtn: "Anmelden", signedAs: "Angemeldet als {n}", card: "Karte {c}", notYou: "Nicht Sie?",
       all: "Alle", results: "Ergebnisse", today: "Heute", tomorrow: "Morgen", later: "Später diese Woche", showAll: "Alle {n} Spiele anzeigen",
-      opensAt: "Öffnet um {t}", opensIn: "Öffnet in {t}", table: "Ihr Tisch im Amed Cafe", pickTable: "Tippen Sie Ihre Tischnummer an.", maxDay: "Sie haben heute bereits 2 Spiele getippt (das Maximum pro Tag).", predict: "Tippen", change: "Ändern", yourGuess: "Ihr Tipp", noGuess: "Kein Tipp", open: "Offen bis zum Anpfiff", closes: "Schließt in {t}",
+      notFound: "Keine Karte mit dieser Telefonnummer und PIN. Bitte prüfen oder an der Theke fragen.", saveErr: "Speichern fehlgeschlagen. Bitte Internet prüfen und erneut versuchen.", loadErr: "Spiele konnten nicht geladen werden. Bitte Internet prüfen und neu laden.", waitLock: "Zu viele Versuche. Bitte {s} Sekunden warten.", opensAt: "Öffnet um {t}", opensIn: "Öffnet in {t}", table: "Ihr Tisch im Amed Cafe", pickTable: "Tippen Sie Ihre Tischnummer an.", maxDay: "Sie haben heute bereits 2 Spiele getippt (das Maximum pro Tag).", predict: "Tippen", change: "Ändern", yourGuess: "Ihr Tipp", noGuess: "Kein Tipp", open: "Offen bis zum Anpfiff", closes: "Schließt in {t}",
       locked: "Gesperrt · Spiel läuft", live: "Live", ft: "Endstand", post: "Verschoben", canc: "Abgesagt",
       wonToday: "Gewonnen! 🎉 Zeigen Sie heute Ihre Amed-Karte an der Theke: Ihre Rechnung geht auf uns.", wonPast: "Richtig getippt! 🎉 Die Gratis-Rechnung galt am Spieltag ({d}).", lost: "Diesmal nicht. Versuchen Sie es beim nächsten Spiel!",
       shTitle: "{h} gegen {a}", shSub: "{d} · {t} · ein Tipp, änderbar bis zum Anpfiff", save: "Tipp speichern", saved: "Gespeichert ✓ Sie können ihn bis zum Anpfiff ändern.",
@@ -268,7 +338,7 @@ h2 small { font: 400 13px var(--sans); color: var(--muted); }
     const now = Date.now(), today = dayNo(now);
     // signed-in bar
     const me = $("me"); me.textContent = "";
-    if (ME) me.append(el("div", {}, el("b", { text: tr("signedAs", { n: ME.name }) }), el("small", { text: tr("card", { c: ME.code }) })), el("button", { type: "button", class: "lnk", text: tr("notYou"), onclick: () => { ME = null; render(); } }));
+    if (ME) me.append(el("div", {}, el("b", { text: tr("signedAs", { n: ME.name }) }), el("small", { text: tr("card", { c: ME.code }) })), el("button", { type: "button", class: "lnk", text: tr("notYou"), onclick: () => { ME = null; if (!DEMO) clearSession(); for (const k of Object.keys(G)) delete G[k]; render(); } }));
     else me.append(el("span", { text: tr("signTxt") }), el("button", { type: "button", class: "btn sm", text: tr("signBtn"), onclick: () => openSheet(null) }));
     // league chips
     const leagues = [...new Set(M.map((m) => m.league))];
@@ -292,7 +362,7 @@ h2 small { font: 400 13px var(--sans); color: var(--muted); }
     section(tr("later"), later, "", showAllLater ? 0 : 6);
     section(tr("results"), res, "");
     const late = upcoming.filter((m) => dayNo(m.kickoff) < today);
-    if (!list.children.length) list.append(el("p", { class: "empty", text: tr("empty") }));
+    if (!list.children.length) list.append(el("p", { class: "empty", text: loading ? "…" : tr(loadErr ? "loadErr" : "empty") }));
   }
   // Bottom sheet: sign in with the Amed card, then pick the score.
   let lastFocus = null;
@@ -304,16 +374,19 @@ h2 small { font: 400 13px var(--sans); color: var(--muted); }
       const phone = el("input", { id: "pPhone", type: "tel", inputmode: "tel", autocomplete: "tel", placeholder: "0750 123 4567" });
       const pin = el("input", { id: "pPin", type: "password", inputmode: "numeric", maxlength: "4", autocomplete: "off", placeholder: "••••" });
       const err = el("p", { class: "err", role: "alert" });
-      b.append(el("h3", { id: "shT", text: tr("signTxt") }), el("form", { onsubmit: (e) => {
+      b.append(el("h3", { id: "shT", text: tr("signTxt") }), el("form", { onsubmit: async (e) => {
         e.preventDefault();
-        const ph = phone.value.replace(/\D/g, ""), p = pin.value;
+        const ph = norm(phone.value), p = norm("1" + pin.value).slice(1);
         if (ph.length < 7 || !/^\d{4}$/.test(p)) { err.textContent = tr("badSign"); return; }
-        // PREVIEW: example member. Live: card key = PBKDF2(PIN, "amed-cafe:" + phone) as on /card/, then read cards/<key> for name and code.
-        ME = { name: "Rayan", code: "AMD7Q2" }; render(); if (m) openSheet(m); else closeSheet();
+        if (DEMO) { ME = { name: "Rayan", code: "AMD7Q2", key: "0".repeat(32) }; render(); if (m) openSheet(m); else closeSheet(); return; }
+        const lk = lockState(); if (lk.u > Date.now()) { err.textContent = tr("waitLock", { s: Math.ceil((lk.u - Date.now()) / 1000) }); return; }
+        let key, c; try { key = await hash(ph, p); c = await getCard(key); } catch (_) { err.textContent = tr("saveErr"); return; }
+        if (!c) { lockMiss(); err.textContent = tr("notFound"); return; }
+        lockSave({ n: 0, u: 0 }); ME = meFrom(key, c); writeSession(key); await loadGuesses(); render(); if (m) openSheet(m); else closeSheet();
       } }, el("label", { for: "pPhone", text: tr("phone") }), phone, el("label", { for: "pPin", text: tr("pin") }), pin, err, el("button", { type: "submit", class: "btn", text: tr("signIn") }), el("p", { class: "note", text: tr("noCard") })));
       setTimeout(() => phone.focus(), 50); return;
     }
-    if (!G[m.id] && guessesOnDay(dayNo(m.kickoff), m.id) >= MAX_PER_DAY) { b.append(el("h3", { id: "shT", text: tr("shTitle", { h: m.home, a: m.away }) }), el("p", { class: "err", text: tr("maxDay") })); return; }
+    if (!G[m.id] && DEMO && guessesOnDay(dayNo(m.kickoff), m.id) >= MAX_PER_DAY) { b.append(el("h3", { id: "shT", text: tr("shTitle", { h: m.home, a: m.away }) }), el("p", { class: "err", text: tr("maxDay") })); return; }
     const g = G[m.id] || { home: 0, away: 0 }; let h = g.home, a = g.away, table = g.table || 0;
     const tables = el("div", { class: "tables", role: "group", "aria-labelledby": "tblL" });
     for (let n = 1; n <= 16; n++) tables.append(el("button", { type: "button", "aria-pressed": String(n === table), text: n, onclick: (e) => { table = n; for (const x of tables.children) x.setAttribute("aria-pressed", String(x === e.currentTarget)); const st = document.querySelector("#shBody p[role=status]"); if (st && st.className === "err") st.textContent = ""; } }));
@@ -328,11 +401,13 @@ h2 small { font: 400 13px var(--sans); color: var(--muted); }
         el("div", { class: "dash", text: "–" }),
         el("div", { class: "side" }, crest(m.away, m.awayLogo), el("span", { text: m.away }), stepper(() => a, (v) => (a = v), oa))),
       el("p", { class: "tl", id: "tblL", text: tr("table") }), tables,
-      el("form", { onsubmit: (e) => {
+      el("form", { onsubmit: async (e) => {
         e.preventDefault();
         if (Date.now() >= m.kickoff) { msg.className = "err"; msg.textContent = tr("tooLate"); return; }
         if (!table) { msg.className = "err"; msg.textContent = tr("pickTable"); return; }
-        G[m.id] = { home: h, away: a, table }; msg.className = "ok"; msg.textContent = tr("saved"); render(); setTimeout(closeSheet, 1400);
+        const r = await saveGuess(m, h, a, table);
+        if (r !== "ok") { msg.className = "err"; msg.textContent = tr(r === "max" ? "maxDay" : r === "late" ? "tooLate" : "saveErr"); return; }
+        msg.className = "ok"; msg.textContent = tr("saved"); render(); setTimeout(closeSheet, 1400);
       } }, el("button", { type: "submit", class: "btn", text: tr("save") }), msg));
   }
   $("shX").addEventListener("click", closeSheet);
@@ -354,7 +429,16 @@ h2 small { font: 400 13px var(--sans); color: var(--muted); }
   if (!T[start]) { try { start = localStorage.getItem("amed-lang") || ""; } catch (_) { start = ""; } }
   if (!T[start]) { const nl = (navigator.language || "").toLowerCase(); start = nl.startsWith("ar") ? "ar" : nl.startsWith("en") ? "en" : nl.startsWith("de") ? "de" : "ku"; }
   setLang(start);
-  setInterval(render, 60000);
+  (async () => {
+    if (!DEMO) {
+      await loadMatches();
+      const s = readSession();
+      if (s) { try { const c = await getCard(s.k); if (c) { ME = meFrom(s.k, c); writeSession(s.k); await loadGuesses(); } else clearSession(); } catch (_) {} }
+      render();
+      setInterval(async () => { await loadMatches(); render(); }, 5 * 60000); // new matches and final scores
+    }
+    setInterval(render, 60000);
+  })();
 })();
 </script>
 </body>
