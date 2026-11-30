@@ -100,6 +100,10 @@ The cafe's email is **info@amedcaferest.com**. It is not a mailbox: Namecheap's 
 
 Members guess the exact final score of a football match at Amed Cafe; a right guess = their bill on match day is on us. Rules (Thamir): a match opens for guesses 1 hour before kickoff and locks at kickoff; the member taps their table number (1–16); at most 2 matches per member per day; one guess per match, changeable until kickoff. The page signs in like `/card/` (phone + 4-digit PIN → card key; shares the `amed-session` and the guessing brake). Data (rules and the free ESPN matches feed: main session; winners and the free bill: staff page): `matches/{id}` (read), `predictions/{matchId}_{cardKey}` = `{match, home, away, code, name, table, at}`, and `pdays/{dayN}_{cardKey}` = `{matches: [≤2 ids], at}` written in the same batch (dayN = days since 1970-01-01, Baghdad time). The database itself refuses late guesses, a missing table and a third match. `/predict/?demo` shows example data (nothing saved); on localhost `?emu` uses the Firestore emulator. Linked from the "Predict the match" offer on the homepage and the menu (`"link": "predict"` in `tools/build_menu.py`).
 
+## Security rule on website pages (Content-Security-Policy)
+
+`index.html`, `menu/index.html`, `gift/index.html` and `predict/index.html` carry a `<meta http-equiv="Content-Security-Policy">` tag: the browser only runs scripts from this site and Cloudflare's visitor counter, and only talks to this site, Firestore and Cloudflare; Google Maps may be framed; fonts from Google Fonts. Images may come from any https address (team logos, maps). If a page starts using a new outside service, add its host to the tag on that page, or the browser will silently block it. (Response headers such as frame-ancestors cannot be set on GitHub Pages.)
+
 ## Security
 
 See `SECURITY.md` for the threat model, `firestore.rules` (the real access control, tested by `tests/firestore.rules.test.mjs`), session storage, App Check and the verification checklist. `js/guard.js` (right-click / DevTools deterrent on `/card/` and `/staff/`) is a UX deterrent only, not a security control.
