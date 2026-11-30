@@ -137,7 +137,7 @@ section { scroll-margin-top: 64px; padding-top: 22px; }
 .asw .fl i { display: block; animation: aswBob var(--d, 6s) ease-in-out infinite alternate; }
 @keyframes aswBob { from { transform: translate(-6px, -16px) rotate(var(--r0, -6deg)); } to { transform: translate(6px, 16px) rotate(var(--r1, 6deg)); } }
 .asw .fruit i { width: var(--s); height: var(--s); border-radius: 50%; background: #fff center / cover no-repeat; box-shadow: 0 12px 26px rgba(0,0,0,.28), inset 0 0 0 3px rgba(255,255,255,.7); }
-.asw .ice i { width: var(--s); opacity: .92; } .asw .ice img { display: block; width: 100%; }
+.asw .ice i { width: var(--s); opacity: .92; } .asw .ice img { display: block; width: 100%; height: auto; }
 .asw .nav { position: absolute; z-index: 5; top: 50%; margin-top: -22px; width: 44px; height: 44px; border-radius: 50%; border: 1px solid rgba(255,255,255,.5); background: rgba(0,0,0,.18); color: #fff; font-size: 22px; line-height: 1; display: grid; place-items: center; cursor: pointer; }
 .asw .prev { inset-inline-start: 12px; } .asw .next { inset-inline-end: 12px; }
 .rtl .asw .nav span { display: inline-block; transform: scaleX(-1); }
@@ -243,7 +243,8 @@ footer a { color: var(--gold2); text-decoration: underline; text-decoration-thic
   const el = (tag, props = {}, ...kids) => { const e = document.createElement(tag); for (const [k, v] of Object.entries(props)) { if (k === "class") e.className = v; else if (k === "text") e.textContent = v; else e.setAttribute(k, v); } for (const k of kids) if (k != null) e.append(k); return e; };
   document.addEventListener("touchstart", () => {}, { passive: true }); // lets iPhone show the menu-item tap effect (:active)
   // Shisha photo gets rising smoke (see .smoke in the CSS).
-  const shot = (c, src) => { const img = el("img", { src, alt: "", loading: "lazy" }), ph = /\.(jpe?g|webp)$/i.test(src); // a real photo (not a cut-out)
+  const SHOT_SIZE = { "shisha-photo": [540, 1080] }; // known photo sizes, so the page keeps their space while they load
+  const shot = (c, src) => { const sz = SHOT_SIZE[(src.split("/").pop() || "").replace(/\.\w+$/, "")]; const img = el("img", sz ? { src, alt: "", loading: "lazy", width: String(sz[0]), height: String(sz[1]) } : { src, alt: "", loading: "lazy" }), ph = /\.(jpe?g|webp)$/i.test(src); // a real photo (not a cut-out)
     const sm = el("span", ph && c.smoke ? { class: "smoke", "aria-hidden": "true", style: `left:${c.smoke[0]}%;top:${c.smoke[1]}%` } : { class: "smoke", "aria-hidden": "true" }, el("i"), el("i"), el("i"), el("i"));
     return el("div", { class: "shot" + (ph ? " ph" : "") }, c.id === "shisha" ? el("span", { class: "smoke-wrap" }, img, sm) : img); };
   // "From our bar" gallery: tapping a photo opens its menu section.
@@ -307,7 +308,7 @@ footer a { color: var(--gold2); text-decoration: underline; text-decoration-thic
       for (const o of [...layer.children]) { if (!anim) { o.remove(); continue; }
         o.animate([{ opacity: 1 }, { transform: `translate(${-dir * 260 * o.dataset.d}px, 0) scale(.8)`, opacity: 0 }], { duration: 450, easing: "cubic-bezier(.5,0,.9,.5)", fill: "forwards" }).onfinish = () => o.remove(); }
       ASW_SPOTS.forEach((p, k) => {
-        const i = el("i", p.ice ? {} : { style: `background-image:url(${ASW_P + f.img})` }, p.ice ? el("img", { src: ASW_P + p.ice, alt: "" }) : null);
+        const i = el("i", p.ice ? {} : { style: `background-image:url(${ASW_P + f.img})` }, p.ice ? el("img", { src: ASW_P + p.ice, alt: "", width: /ice-1/.test(p.ice) ? "100" : "144", height: "91" }) : null);
         i.style.cssText += `--s:${p.s}px;--d:${2.6 + k * .7}s;--r0:${-12 + k * 4}deg;--r1:${8 - k * 3}deg`;
         const w = el("div", { class: "fl " + (p.ice ? "ice" : "fruit"), "aria-hidden": "true", "data-d": p.d }, i);
         w.style.cssText = `left:calc(${p.x}% - ${p.s / 2}px);top:${p.y}px;z-index:${p.d > .8 ? 3 : 1}` + (p.d < .55 ? ";filter:blur(1.5px)" : "");

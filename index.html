@@ -315,7 +315,7 @@ section { padding: 56px 0 0; scroll-margin-top: 10px; }
 .asw .fl i { display: block; animation: aswBob var(--d, 6s) ease-in-out infinite alternate; }
 @keyframes aswBob { from { transform: translate(-6px, -16px) rotate(var(--r0, -6deg)); } to { transform: translate(6px, 16px) rotate(var(--r1, 6deg)); } }
 .asw .fruit i { width: var(--s); height: var(--s); border-radius: 50%; background: #fff center / cover no-repeat; box-shadow: 0 12px 26px rgba(0,0,0,.28), inset 0 0 0 3px rgba(255,255,255,.7); }
-.asw .ice i { width: var(--s); opacity: .92; } .asw .ice img { display: block; width: 100%; }
+.asw .ice i { width: var(--s); opacity: .92; } .asw .ice img { display: block; width: 100%; height: auto; }
 .asw .nav { position: absolute; z-index: 5; top: 50%; margin-top: -22px; width: 44px; height: 44px; border-radius: 50%; border: 1px solid rgba(255,255,255,.5); background: rgba(0,0,0,.18); color: #fff; font-size: 22px; line-height: 1; display: grid; place-items: center; cursor: pointer; }
 .asw .prev { inset-inline-start: 12px; } .asw .next { inset-inline-end: 12px; }
 .rtl .asw .nav span { display: inline-block; transform: scaleX(-1); }
@@ -845,7 +845,7 @@ footer > :not(.fx) { position: relative; z-index: 1; }
       for (const o of [...layer.children]) { if (!anim) { o.remove(); continue; }
         o.animate([{ opacity: 1 }, { transform: `translate(${-dir * 260 * o.dataset.d}px, 0) scale(.8)`, opacity: 0 }], { duration: 450, easing: "cubic-bezier(.5,0,.9,.5)", fill: "forwards" }).onfinish = () => o.remove(); }
       ASW_SPOTS.forEach((p, k) => {
-        const i = el("i", p.ice ? {} : { style: `background-image:url(${f.img})` }, p.ice ? el("img", { src: p.ice, alt: "" }) : null);
+        const i = el("i", p.ice ? {} : { style: `background-image:url(${f.img})` }, p.ice ? el("img", { src: p.ice, alt: "", width: /ice-1/.test(p.ice) ? "100" : "144", height: "91" }) : null);
         i.style.cssText += `--s:${p.s}px;--d:${2.6 + k * .7}s;--r0:${-12 + k * 4}deg;--r1:${8 - k * 3}deg`;
         const w = el("div", { class: "fl " + (p.ice ? "ice" : "fruit"), "aria-hidden": "true", "data-d": p.d }, i);
         w.style.cssText = `left:calc(${p.x}% - ${p.s / 2}px);top:${p.y}px;z-index:${p.d > .8 ? 3 : 1}` + (p.d < .55 ? ";filter:blur(1.5px)" : "");
