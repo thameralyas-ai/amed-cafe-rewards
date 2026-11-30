@@ -47,6 +47,11 @@ h1 { font: 500 44px/1.1 var(--serif); margin: 6px 0 8px; text-wrap: balance; }
 .lead { color: var(--muted); max-width: 46ch; margin: 0 auto; text-wrap: balance; }
 .rules { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 14px; }
 .rules li { font-size: 13px; padding: 5px 12px; border-radius: 99px; border: 1px solid #D4A37355; color: var(--gold2); }
+/* No page jumping: the frame stays invisible until the texts are filled in (shown anyway after 8 s), and the
+   match list keeps its space while the matches load. */
+body:not(.filled) main { visibility: hidden; animation: amedShow 0s 8s forwards; }
+@keyframes amedShow { to { visibility: visible; } }
+body.loading #list { min-height: 110vh; }
 .demo { margin: 10px 0; padding: 10px 14px; border-radius: 12px; background: #8FBF6A1F; border: 1px dashed #8FBF6A88; color: #CFE6BC; font-size: 13.5px; text-align: center; }
 .me { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin: 14px 0 6px; padding: 12px 14px; border-radius: 14px; background: var(--surface); border: 1px solid var(--line); }
 .me b { font-weight: 500; } .me small { color: var(--muted); display: block; font-size: 12.5px; }
@@ -130,6 +135,10 @@ h2 small { font: 400 13px var(--sans); color: var(--muted); }
 </style>
 </head>
 <body class="rtl">
+<script>/* Pick the language before the first paint (same rule as below), so the page does not jump from Kurdish layout to English/German. */
+(function () { var L = ["ku", "ar", "en", "de"], s = location.hash.replace("#", ""); if (L.indexOf(s) < 0) { try { s = localStorage.getItem("amed-lang") || ""; } catch (e) { s = ""; } }
+  if (L.indexOf(s) < 0) { var n = (navigator.language || "").toLowerCase(); s = n.indexOf("ar") === 0 ? "ar" : n.indexOf("en") === 0 ? "en" : n.indexOf("de") === 0 ? "de" : "ku"; }
+  if (s === "en" || s === "de") { document.body.classList.remove("rtl"); document.documentElement.dir = "ltr"; document.documentElement.lang = s; } })();</script>
 <header class="wrap">
   <div class="top">
     <a class="logo" href="../" aria-label="Amed Cafe"></a>
@@ -496,12 +505,14 @@ h2 small { font: 400 13px var(--sans); color: var(--muted); }
   if (!T[start]) { try { start = localStorage.getItem("amed-lang") || ""; } catch (_) { start = ""; } }
   if (!T[start]) { const nl = (navigator.language || "").toLowerCase(); start = nl.startsWith("ar") ? "ar" : nl.startsWith("en") ? "en" : nl.startsWith("de") ? "de" : "ku"; }
   setLang(start);
+  document.body.classList.add("filled");
+  if (!DEMO) document.body.classList.add("loading");
   (async () => {
     if (!DEMO) {
       await loadMatches();
       const s = readSession();
       if (s) { try { const c = await getCard(s.k); if (c) { ME = meFrom(s.k, c); writeSession(s.k); await Promise.all([loadGuesses(), loadUsed()]); } else clearSession(); } catch (_) {} }
-      render();
+      render(); document.body.classList.remove("loading");
       setInterval(async () => { await loadMatches(); render(); }, 5 * 60000); // new matches and final scores
     }
     setInterval(render, 60000);
