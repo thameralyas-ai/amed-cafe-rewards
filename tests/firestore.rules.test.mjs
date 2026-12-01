@@ -105,6 +105,11 @@ test("negative / non-integer stamps are refused", async () => {
   await assertFails(setDoc(doc(staff(), "cards/" + KEY), card({ admin: true })));
 });
 test("bad PIN shapes are refused on members", () => assertFails(updateDoc(doc(staff(), "customers/07501112222"), { pin: "12" })));
+test("6-digit PINs are accepted on members", () => assertSucceeds(updateDoc(doc(staff(), "customers/07501112222"), { pin: "123456" })));
+test("5-digit and 7-digit PINs are refused", async () => {
+  await assertFails(updateDoc(doc(staff(), "customers/07501112222"), { pin: "12345" }));
+  await assertFails(updateDoc(doc(staff(), "customers/07501112222"), { pin: "1234567" }));
+});
 test("owner can correct larger numbers", () => assertSucceeds(updateDoc(doc(owner(), "customers/07501112222"), { visits: 400 })));
 test("staff can't change settings; owner can", async () => {
   await assertFails(setDoc(doc(staff(), "settings/card"), { programs: [] }));
