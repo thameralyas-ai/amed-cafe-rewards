@@ -145,7 +145,7 @@
   }
   const keyCache = new Map();
   async function cardKey(id, pin) {
-    pin = String(pin || "").replace(/\D/g, ""); if (pin.length !== 4) return null;
+    pin = String(pin || "").replace(/\D/g, ""); if (pin.length !== 4 && pin.length !== 6) return null;   // old members 4 digits, new ones 6
     const ck = id + "|" + pin + "|" + ((settings && settings.countryCode) || ""); if (keyCache.has(ck)) return keyCache.get(ck);
     const enc = new TextEncoder(), k = await crypto.subtle.importKey("raw", enc.encode(pin), "PBKDF2", false, ["deriveBits"]);
     const key = hex(await crypto.subtle.deriveBits({ name: "PBKDF2", hash: "SHA-256", salt: enc.encode("amed-cafe:" + normPhone(id)), iterations: 100000 }, k, 128));
