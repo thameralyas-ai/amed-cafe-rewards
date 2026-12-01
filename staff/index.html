@@ -856,7 +856,7 @@ body.counter .card-head h2 { font-size: 2.4rem; }
 <script src="../js/guard.js"></script>
 <script src="../vendor/amed-firebase.js"></script>
 <script src="bridge.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="../vendor/qrcode.min.js"></script>
 <script>
 (() => {
   const $ = (id) => document.getElementById(id);
@@ -2815,7 +2815,7 @@ body.counter .card-head h2 { font-size: 2.4rem; }
   window.addEventListener("hashchange", handleHash);
 
   /* ---------- Scan button: read a customer's QR with the tablet camera ---------- */
-  const QR_LIB = "https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js";
+  const QR_LIB = "../vendor/jsQR.js";   // our own copy of jsQR 1.4.0 (no outside CDN)
   const SCANNER_URL = "https://amedcaferest.com/scan/", SCANNER_ORIGIN = "https://amedcaferest.com";
   // A new scanner tab for every opening of this staff tool: a reused old tab would stay linked to the old (closed) staff tool.
   const SCANNER_WIN = "amedScanner_" + Math.random().toString(36).slice(2, 10);
