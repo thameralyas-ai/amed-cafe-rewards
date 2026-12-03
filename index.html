@@ -538,7 +538,7 @@ footer > :not(.fx) { position: relative; z-index: 1; }
   <symbol id="sc" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2.4c3.1 0 5.2 2.3 5.2 5.4v2.2c.5.2 1.2.1 1.8-.2.7-.3 1.3.5.7 1.1-.6.6-1.6.9-2.4 1.1.4 1.8 2.1 3.4 3.9 3.9.5.2.5.9 0 1.1-1 .4-2 .5-2.5.8-.2.4-.1 1.1-.6 1.2-.9.2-1.9-.3-3 .1-1.1.4-1.9 1.6-3.1 1.6s-2-1.2-3.1-1.6c-1.1-.4-2.1.1-3-.1-.5-.1-.4-.8-.6-1.2-.5-.3-1.5-.4-2.5-.8-.5-.2-.5-.9 0-1.1 1.8-.5 3.5-2.1 3.9-3.9-.8-.2-1.8-.5-2.4-1.1-.6-.6 0-1.4.7-1.1.6.3 1.3.4 1.8.2V7.8c0-3.1 2.1-5.4 5.2-5.4Z"/></symbol>
 </svg>
 <div class="hero" id="top">
-  <div class="hvid" aria-hidden="true"><video id="hvid" muted playsinline loop preload="none"></video></div>
+  <div class="hvid" aria-hidden="true"><video id="hvid" muted playsinline loop preload="none" poster="media/hero/drone-tall.webp"></video></div>
   <header><div class="wrap">
     <a class="logo" href="#top" aria-label="Amed Cafe"></a>
     <div class="langs" role="group" aria-label="Language">
@@ -655,7 +655,7 @@ footer > :not(.fx) { position: relative; z-index: 1; }
 </main>
 
 <footer>
-  <div class="fx" aria-hidden="true"><video id="fxv" muted loop playsinline preload="none"></video></div>
+  <div class="fx" aria-hidden="true"><video id="fxv" muted loop playsinline preload="none" poster="media/footer/beans.webp"></video></div>
   <div class="logo"></div>
   <span data-t="tagline"></span>
   <small>© <span id="yr"></span> Amed Cafe · amedcaferest.com · <a href="mailto:info@amedcaferest.com" class="ltr">info@amedcaferest.com</a></small>
@@ -1231,7 +1231,7 @@ footer > :not(.fx) { position: relative; z-index: 1; }
   $("yr").textContent = new Date().getFullYear();
   const FOOT = "beans";
   if ("IntersectionObserver" in window) {
-    const v = $("fxv"); v.muted = true; v.poster = "media/footer/" + FOOT + ".webp";
+    const v = $("fxv"); v.muted = true; v.poster = "media/footer/" + FOOT + ".webp"; // also written in the HTML (poster="…") so Google sees a thumbnail
     new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { if (!v.src) v.src = "media/footer/" + FOOT + ".mp4"; v.play().catch(() => {}); } else v.pause(); }), { rootMargin: "200px" }).observe(v.parentNode.parentNode);
   }
 
