@@ -3347,7 +3347,7 @@ body.counter .card-head h2 { font-size: 2.4rem; }
     const counterMode = !!scan.stream && !$("scanDlg").hidden;
     const done = (o) => { const out = Object.assign({ name: who, note: lastToastText }, o || {}); if (counterMode) counterResult(out); if (reply) { try { reply(out); } catch (_) {} reply = null; } };
     const gcode = giftCodeFrom(text);
-    if (gcode) { closeScan(); openGift(gcode); if (reply) { try { reply({ kind: "gift", name: "🎁", note: t("Gift card: check it on the tablet.") }); } catch (_) {} } return true; }
+    if (gcode) { closeScan(); openGift(gcode); if (reply) { try { reply({ kind: "gift", name: "🎁" }); } catch (_) {} } return true; }
     const code = codeFrom(text || "");
     const say = (m) => { if ($("scanDlg").hidden) toast(m, 5000); else scanMsg(m, true); };
     if (!code) { say(t("This QR code is not an Amed Cafe member card.")); done({ kind: "notmember" }); return false; }
@@ -3424,6 +3424,8 @@ body.counter .card-head h2 { font-size: 2.4rem; }
     if (!d || d.type !== "amed-scan") return;
     const rid = typeof d.rid === "string" ? d.rid.slice(0, 40) : ""; if (!rid || handled.has(rid)) return; handled.add(rid);
     if (d.ping) { reply({ kind: "pong", rid }); return; }
+    if (!$("giftDlg").hidden || !$("approveDlg").hidden) { reply({ kind: "busy", rid }); return; }   // finish the open box on the tablet first
+    if (typeof d.gift === "string") { const g = giftCodeFrom(d.gift); if (g) scanFound(GIFT_LINK + "#" + g, (o) => reply(Object.assign({ rid }, o))); return; }
     if (typeof d.code !== "string") return;
     const code = codeFrom(d.code); if (!code) return;
     const pid = typeof d.p === "string" && /^[a-z]{2,20}$/.test(d.p) ? d.p : "";
