@@ -995,7 +995,9 @@ footer > :not(.fx) { position: relative; z-index: 1; }
         el("p", {}, pick(o.text), o.price ? el("span", { class: "evp" }, " · " + num(o.price) + " " + tr("iqd") + " ", o.was ? el("s", { text: num(o.was) }) : null) : null),
         o.link === "card" ? el("a", { class: "evl", href: "card/", text: tr("myCard") + " ›" }) : o.link === "gift" ? el("a", { class: "evl", href: "gift/#demo", text: tr("gfEx") + " ›" }) : o.link === "predict" ? el("a", { class: "evl", href: "predict/#" + lang, text: tr("predGo") + " ›" }) : null));
     }
-    for (const ev of (DATA && DATA.events) || []) {
+    // Only today's and future events (Duhok time, UTC+3). public/meta can still hold past events until the owner next saves Settings.
+    const today = new Date(Date.now() + 3 * 3600e3).toISOString().slice(0, 10);
+    for (const ev of ((DATA && DATA.events) || []).filter((e) => !e.date || String(e.date) >= today)) {
       const d = new Date(ev.date + "T12:00:00");
       tl.append(el("div", { class: "ev" },
         el("small", { text: [dfmt(d, { weekday: "long", day: "numeric", month: "long" }), ev.from ? ev.from + (ev.to ? "–" + ev.to : "") : ""].filter(Boolean).join(" · ") }),
