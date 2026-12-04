@@ -139,6 +139,17 @@ a.btn:not(.wa) { color: var(--ink); }
 /* staff sign-in (name + PIN) */
 #approveDlg { z-index: 26; }
 #giftDlg { z-index: 25; }
+#adminDlg { z-index: 60; }
+#adminDlg .modal { max-width: 420px; }
+#adminDlg .adform { display: grid; gap: 12px; }
+#adminDlg .adform h2 { margin: 0; }
+#adminDlg input { min-height: 52px; font-size: 1.15rem; padding: 0 14px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); }
+#adminChip { position: fixed; top: calc(10px + env(safe-area-inset-top, 0px)); inset-inline-end: 10px; z-index: 70; display: flex; align-items: center; gap: 8px; padding: 6px 6px 6px 12px; border-radius: 999px; background: var(--warn-soft); color: var(--ink); border: 1px solid var(--line); font: 700 13px/1 Figtree, system-ui, sans-serif; box-shadow: var(--shadow); }
+#adminChip button { border: 0; border-radius: 999px; padding: 6px 12px; background: var(--ink); color: var(--surface); font: inherit; cursor: pointer; }
+.adminbox { display: grid; gap: 10px; }
+.adminbox .adgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
+.adminbox .lead { margin: 0; }
+.adminbox .ok { color: var(--good); font-weight: 700; margin: 0; }
 #matchDlg { z-index: 24; }
 #matchDlg .modal { max-width: 640px; display: grid; gap: 10px; }
 #matchDlg h3 { margin: 6px 0 0; font-size: 1.1rem; display: grid; gap: 2px; text-transform: none; letter-spacing: normal; color: var(--ink); }
@@ -824,6 +835,9 @@ body.counter .card-head h2 { font-size: 2.4rem; }
     <label class="f">Event invitation<textarea id="sMsgEvent"></textarea></label>
     <label class="f">Staff invitation<textarea id="sMsgStaff"></textarea></label>
 
+    <h4>Admin password</h4>
+    <div id="adminBox" class="adminbox"></div>
+
     <p class="err" id="sErr" hidden></p>
     <div class="row">
       <button class="btn primary" type="submit">Save settings</button>
@@ -847,6 +861,7 @@ body.counter .card-head h2 { font-size: 2.4rem; }
     <input id="scanFile" type="file" accept="image/*" capture="environment" hidden>
   </div>
 </div>
+<div class="overlay" id="adminDlg" hidden><div class="modal" role="dialog" aria-modal="true" aria-labelledby="adTitle"></div></div>
 <div class="overlay" id="matchDlg" hidden><div class="modal form" role="dialog" aria-modal="true" aria-labelledby="mtTitle"></div></div>
 <div class="overlay" id="giftDlg" hidden><div class="modal form" role="dialog" aria-modal="true" aria-labelledby="gfTitle"></div></div>
 <div class="overlay" id="approveDlg" hidden><div class="modal" role="dialog" aria-modal="true" aria-labelledby="apTitle"></div></div>
@@ -1453,6 +1468,9 @@ body.counter .card-head h2 { font-size: 2.4rem; }
     "Free bill given to {name}.": "حسابێ بێ بەرامبەر هاتە دان بۆ {name}.", "Tomorrow": "سوبەهی", "Add matches & enter scores": "زێدەکرنا یاریان و نڤیسینا ئەنجامان",
     "{n} free bills given for right guesses in this period.": "{n} حسابێن بێ بەرامبەر بۆ پێشبینیێن دروست د ڤێ ماوەیێ دا.", "No free bills for guesses in this period.": "د ڤێ ماوەیێ دا چ حسابێن بێ بەرامبەر بۆ پێشبینیان نینن.",
   });
+  // Admin password
+  Object.assign(UI.ar, {"Admin password": "كلمة مرور المدير", "Unlock": "فتح", "Enter the admin password to continue.": "أدخل كلمة مرور المدير للمتابعة.", "Wrong admin password": "كلمة مرور المدير خاطئة", "No connection. The admin password needs the internet.": "لا يوجد اتصال. كلمة مرور المدير تحتاج إلى الإنترنت.", "This needs the admin password.": "هذا يحتاج إلى كلمة مرور المدير.", "Admin unlocked": "المدير مفتوح", "Lock": "قفل", "Settings, Staff, removing members and cancelling gifts need the admin password. The database checks it.": "الإعدادات والفريق وحذف الأعضاء وإلغاء الهدايا تحتاج إلى كلمة مرور المدير. قاعدة البيانات تتحقق منها.", "No admin password yet. Set one so Settings, Staff, removing members and cancelling gifts need it.": "لا توجد كلمة مرور للمدير بعد. عيّن واحدة لتصبح الإعدادات والفريق وحذف الأعضاء وإلغاء الهدايا بحاجة إليها.", "New admin password (at least 10 characters)": "كلمة مرور جديدة للمدير (10 أحرف على الأقل)", "Repeat the admin password": "أعد كتابة كلمة مرور المدير", "Change admin password": "تغيير كلمة مرور المدير", "Set admin password": "تعيين كلمة مرور المدير", "Use at least 10 characters.": "استخدم 10 أحرف على الأقل.", "The two passwords don't match.": "كلمتا المرور غير متطابقتين.", "An admin password is already set. Unlock with it first, then use Change.": "كلمة مرور المدير معيّنة بالفعل. افتح بها أولاً ثم استخدم التغيير.", "Admin password saved.": "تم حفظ كلمة مرور المدير.", "The database refused this. Try again.": "رفضت قاعدة البيانات هذا. حاول مرة أخرى."});
+  Object.assign(UI.ku, {"Admin password": "پەیڤا نهێنی یا ڕێڤەبەری", "Unlock": "ڤەکە", "Enter the admin password to continue.": "پەیڤا نهێنی یا ڕێڤەبەری بنڤیسە دا بەردەوام بی.", "Wrong admin password": "پەیڤا نهێنی یا ڕێڤەبەری خەلەتە", "No connection. The admin password needs the internet.": "پەیوەندی نینە. پەیڤا نهێنی یا ڕێڤەبەری پێدڤی ب ئینتەرنێتێ یە.", "This needs the admin password.": "ئەڤە پێدڤی ب پەیڤا نهێنی یا ڕێڤەبەری یە.", "Admin unlocked": "ڕێڤەبەر ڤەکریە", "Lock": "قفل بکە", "Settings, Staff, removing members and cancelling gifts need the admin password. The database checks it.": "ڕێکخستن، ستاف، ژێبرنا ئەندامان و هەلوەشاندنا دیاریان پێدڤی ب پەیڤا نهێنی یا ڕێڤەبەری نە. داتابەیس وێ دپشکنیت.", "No admin password yet. Set one so Settings, Staff, removing members and cancelling gifts need it.": "هێشتا پەیڤا نهێنی یا ڕێڤەبەری نینە. ئێکێ دانە دا ڕێکخستن، ستاف، ژێبرنا ئەندامان و هەلوەشاندنا دیاریان پێدڤی پێ ببن.", "New admin password (at least 10 characters)": "پەیڤا نهێنی یا نوو یا ڕێڤەبەری (کێمتر نە 10 پیت)", "Repeat the admin password": "پەیڤا نهێنی یا ڕێڤەبەری دووبارە بکە", "Change admin password": "گوهارتنا پەیڤا نهێنی یا ڕێڤەبەری", "Set admin password": "دانانا پەیڤا نهێنی یا ڕێڤەبەری", "Use at least 10 characters.": "کێمتر نە 10 پیتان بکاربینە.", "The two passwords don't match.": "هەردوو پەیڤێن نهێنی وەک ئێک نینن.", "An admin password is already set. Unlock with it first, then use Change.": "پەیڤا نهێنی یا ڕێڤەبەری بەری نوکە هاتیە دانان. دەستپێکێ پێ ڤەکە، پاشان گوهارتنێ بکاربینە.", "Admin password saved.": "پەیڤا نهێنی یا ڕێڤەبەری هاتە پاشەکەفتکرن.", "The database refused this. Try again.": "داتابەیسێ ئەڤە ڕەد کر. دووبارە هەول بدە."});
   let uiLang = "en";
   try { uiLang = localStorage.getItem("amed-ui-lang") || "en"; } catch (_) {}
   if (!UI[uiLang] && uiLang !== "en") uiLang = "en";
@@ -2120,9 +2138,81 @@ body.counter .card-head h2 { font-size: 2.4rem; }
   $("fbSave").addEventListener("click", saveRating);
   $("btnDeleteYes").addEventListener("click", async () => {
     const id = state.selected; if (!id || !state.db || !can("deleteMember")) return;
-    try { await state.db.doc("customers/" + id).delete(); state.selected = null; toast("Member removed"); render(); }
+    try { if (!(await adminRun(() => state.db.doc("customers/" + id).delete()))) return; state.selected = null; toast("Member removed"); render(); }
     catch (e) { handleWriteError(e); }
   });
+
+  /* ---------- admin password: owner jobs need it (the database checks it, 10 minutes per unlock) ---------- */
+  const isRefused = (e) => !!e && (e.code === "invalid_argument" || e.code === "permission-denied");
+  let adminAsk = null;
+  function askAdmin(why) {
+    if (adminAsk) return adminAsk.p;
+    let res; const p = new Promise((r) => (res = r)); adminAsk = { p, done: (v) => { $("adminDlg").hidden = true; adminAsk = null; res(v); } };
+    const box = $("adminDlg").querySelector(".modal"); box.textContent = "";
+    const pw = el("input", { type: "password", id: "adminPw", autocomplete: "off", "aria-label": t("Admin password") });
+    const err = el("p", { class: "err", role: "alert" }); err.hidden = true;
+    const ok = el("button", { type: "submit", class: "btn primary", text: t("Unlock") });
+    const form = el("form", { class: "adform" }, el("h2", { id: "adTitle", text: "🔒 " + t("Admin password") }), el("p", { class: "lead", text: why || t("Enter the admin password to continue.") }), pw, err,
+      el("div", { class: "row" }, ok, el("button", { type: "button", class: "btn", text: t("Cancel"), onclick: () => adminAsk && adminAsk.done(false) })));
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault(); if (!pw.value) return; ok.disabled = true; err.hidden = true;
+      try { await AmedAdmin.unlock(pw.value); pw.value = ""; adminAsk && adminAsk.done(true); }
+      catch (x) { err.textContent = isRefused(x) ? t("Wrong admin password") : t("No connection. The admin password needs the internet."); err.hidden = false; pw.select(); }
+      ok.disabled = false;
+    });
+    box.append(form); $("adminDlg").hidden = false; setTimeout(() => pw.focus(), 0);
+    return p;
+  }
+  // Ask first (when a password is set and we're not unlocked). Returns false if the person cancels.
+  async function needAdmin() {
+    if (!state.settings.adminLock || !window.AmedAdmin || AmedAdmin.isUnlocked()) return true;
+    return askAdmin();
+  }
+  // Run an owner-job write; if the database refuses it (locked, or the unlock ran out), ask for the password and try once more.
+  async function adminTry(fn) {
+    try { return await fn(); }
+    catch (e) {
+      if (!isRefused(e) || !window.AmedAdmin) throw e;
+      if (!(await askAdmin(t("This needs the admin password.")))) throw e;
+      return await fn();
+    }
+  }
+  async function adminRun(fn) { if (!(await needAdmin())) return false; await adminTry(fn); return true; }
+  function adminLockNow() { if (window.AmedAdmin && AmedAdmin.isUnlocked()) AmedAdmin.lock(); }
+  function renderAdminChip() {
+    let chip = $("adminChip"); const on = !!(window.AmedAdmin && AmedAdmin.isUnlocked());
+    if (!on) { if (chip) chip.remove(); return; }
+    if (!chip) { chip = el("div", { id: "adminChip", role: "status" }); document.body.append(chip); }
+    chip.textContent = ""; chip.append(el("span", { text: "🔓 " + t("Admin unlocked") }), el("button", { type: "button", text: t("Lock"), onclick: () => { AmedAdmin.lock(); if (!$("settings").hidden) closeSettings(); if (!$("staffDlg").hidden) { $("staffDlg").hidden = true; } } }));
+  }
+  if (window.AmedAdmin) AmedAdmin.onChange(() => { renderAdminChip(); if (!$("settings").hidden) renderAdminBox(); });
+  function renderAdminBox() {
+    const box = $("adminBox"); box.textContent = ""; const set = !!state.settings.adminLock;
+    box.append(el("p", { class: "lead", text: set ? t("Settings, Staff, removing members and cancelling gifts need the admin password. The database checks it.") : t("No admin password yet. Set one so Settings, Staff, removing members and cancelling gifts need it.") }));
+    const a = el("input", { type: "password", id: "adNew1", autocomplete: "new-password" });
+    const b = el("input", { type: "password", id: "adNew2", autocomplete: "new-password" });
+    const msg = el("p", { class: "err", role: "alert" }); msg.hidden = true;
+    const go = el("button", { type: "button", class: "btn", id: "adSave", text: set ? t("Change admin password") : t("Set admin password"), onclick: async () => {
+      const say = (x, good) => { msg.textContent = x; msg.className = good ? "ok" : "err"; msg.hidden = false; };
+      if (a.value.length < 10) return say(t("Use at least 10 characters."));
+      if (a.value !== b.value) return say(t("The two passwords don't match."));
+      go.disabled = true;
+      try {
+        if (set) { await adminTry(() => AmedAdmin.setPassword(a.value)); }
+        else {
+          try { await AmedAdmin.setPassword(a.value); }
+          catch (x) { if (isRefused(x)) { go.disabled = false; return say(t("An admin password is already set. Unlock with it first, then use Change.")); } throw x; }
+          await AmedAdmin.unlock(a.value);
+          const sref = state.db.doc("settings/card"), had = (await sref.get()).exists;
+          await (had ? sref.update({ adminLock: true }) : sref.set({ adminLock: true })); state.settings.adminLock = true;
+        }
+        a.value = ""; b.value = ""; renderAdminBox();
+        const done = $("adminBox").querySelector("[role=alert]"); done.textContent = "✓ " + t("Admin password saved."); done.className = "ok"; done.hidden = false; return;
+      } catch (x) { say(isRefused(x) ? t("The database refused this. Try again.") : t("No connection. The admin password needs the internet.")); }
+      go.disabled = false;
+    } });
+    box.append(el("div", { class: "adgrid" }, el("label", { class: "f" }, t("New admin password (at least 10 characters)"), a), el("label", { class: "f" }, t("Repeat the admin password"), b)), el("div", { class: "row" }, go), msg);
+  }
 
   /* ---------- settings editor ---------- */
   let draft = null, draftLang = "ku";
@@ -2234,9 +2324,9 @@ body.counter .card-head h2 { font-size: 2.4rem; }
     $("sShowPerks").checked = !!s.showPerks;
     $("sOpen").value = s.openFrom || ""; $("sClose").value = s.openTo || ""; $("sCafeWa").value = s.cafeWhatsApp || ""; $("sJoinOn").checked = !!s.joinEnabled;
     showLang("ku", true);
-    $("sErr").hidden = true; $("settings").hidden = false; drawQR();
+    $("sErr").hidden = true; $("settings").hidden = false; drawQR(); renderAdminBox();
   }
-  function closeSettings() { $("settings").hidden = true; }
+  function closeSettings() { $("settings").hidden = true; adminLockNow(); }
   function drawQR() {
     const box = $("qr"), link = $("sLink").value.trim(); box.textContent = "";
     if (!link || typeof QRCode === "undefined") { box.hidden = true; return; }
@@ -2244,7 +2334,7 @@ body.counter .card-head h2 { font-size: 2.4rem; }
     try { new QRCode(box, { text: link, width: 140, height: 140, colorDark: "#1C231E", colorLight: "#FFFFFF", correctLevel: QRCode.CorrectLevel.M }); } catch (_) { box.hidden = true; }
   }
   $("sLink").addEventListener("change", drawQR);
-  $("btnSettings").addEventListener("click", openSettings);
+  $("btnSettings").addEventListener("click", async () => { if (await needAdmin()) openSettings(); });
   $("btnCloseSettings").addEventListener("click", closeSettings);
   $("btnAddProg").addEventListener("click", () => { draft.programs.push({ id: "p" + Date.now().toString(36), name: "Food", target: 7, reward: "free meal", dailyLimit: 2, name_ar: "الطعام", reward_ar: "وجبة مجانية", name_ku: "خوارن", reward_ku: "خوارنەکا بێ بەرامبەر" }); renderDraft(); });
   $("btnAddLvl").addEventListener("click", () => { draft.levels.push({ name: "Platinum", visits: 100, perk: "" }); renderDraft(); });
@@ -2287,8 +2377,9 @@ body.counter .card-head h2 { font-size: 2.4rem; }
       googleReviewLink: $("sReview").value.trim(), currency: $("sCur").value.trim() || "IQD",
       showPerks: $("sShowPerks").checked,
       openFrom: $("sOpen").value, openTo: $("sClose").value, cafeWhatsApp: digits($("sCafeWa").value), joinEnabled: $("sJoinOn").checked,
+      adminLock: !!state.settings.adminLock,
     };
-    try { await state.db.doc("settings/card").set(next); closeSettings(); toast("Settings saved"); }
+    try { await adminTry(() => state.db.doc("settings/card").set(next)); closeSettings(); toast("Settings saved"); }
     catch (x) { fail(x && x.code === "invalid_argument" ? "Only the cafe owner or an Editor can change settings." : "That didn't save. Try again."); }
   });
 
@@ -2308,6 +2399,7 @@ body.counter .card-head h2 { font-size: 2.4rem; }
     for (const k of ["openFrom", "openTo", "cafeWhatsApp"]) if (typeof d[k] === "string") s[k] = d[k];
     if (typeof d.joinEnabled === "boolean") s.joinEnabled = d.joinEnabled;
     s.showPerks = d.showPerks === true;
+    s.adminLock = d.adminLock === true;   // an admin password is set (the database enforces it; this only tells the page to ask)
     const m = structuredClone(MSG);
     if (d.messages) for (const l of ["en", "ar", "ku"]) m[l] = { ...m[l], ...(d.messages[l] || {}) };
     else { if (d.msgWelcome) m.en.welcome = d.msgWelcome; if (d.msgReady) m.en.ready = d.msgReady; if (d.msgAway) m.en.away = d.msgAway; }
@@ -2571,7 +2663,8 @@ body.counter .card-head h2 { font-size: 2.4rem; }
     const { id, ...data } = c;
     try {
       await state.db.doc("customers/" + nid).set({ ...data, previousPhones: [...(c.previousPhones || []), c.id], phoneChangedAt: Date.now() });
-      await state.db.doc("customers/" + c.id).delete();
+      await state.db.doc("customers/" + c.id).update({ movedTo: nid });   // lets the database allow this delete without the admin password
+      await adminTry(() => state.db.doc("customers/" + c.id).delete());   // asks for the admin password only if the database wants it
       logActivity([{ t: Date.now(), c: nid, k: "phone", from: c.id }]);
       $("editPhone").value = ""; state.selected = nid; toast(t("Changes saved")); render();
     } catch (e) { handleWriteError(e); }
@@ -2603,7 +2696,7 @@ body.counter .card-head h2 { font-size: 2.4rem; }
     if (sid) { try { localStorage.removeItem("amed-shift"); } catch (_) {} if (state.uid === "staff_" + sid) { location.reload(); return; } }
     state.shift = null; showLock(true);
   }
-  function shiftSignOut() { try { localStorage.removeItem("amed-shift"); } catch (_) {} location.reload(); }
+  async function shiftSignOut() { try { localStorage.removeItem("amed-shift"); } catch (_) {} try { await Promise.race([window.AmedAdmin ? AmedAdmin.lock() : null, new Promise((r) => setTimeout(r, 1500))]); } catch (_) {} location.reload(); }
   function showLock(on) {
     document.body.classList.toggle("shift-on", !!state.shift); document.body.classList.toggle("shift-boss", !!(state.shift && state.shift.admin));
     let chip = $("shiftChip");
@@ -2632,7 +2725,7 @@ body.counter .card-head h2 { font-size: 2.4rem; }
         if (a.length !== 4) { err.textContent = t("Choose a 4-digit PIN."); return; }
         if (a !== b) { err.textContent = t("The two PINs don't match."); return; }
         save.disabled = true;
-        try { await state.db.doc("invites/" + OWNER_ID).set({ name: n.value.trim() || "Owner", admin: true, pinHash: await pinHash(OWNER_ID, a), revoked: false, createdAt: Date.now() }); localStorage.setItem("amed-shift", OWNER_ID); location.reload(); }
+        try { const ph = await pinHash(OWNER_ID, a); await adminTry(() => state.db.doc("invites/" + OWNER_ID).set({ name: n.value.trim() || "Owner", admin: true, pinHash: ph, revoked: false, createdAt: Date.now() })); localStorage.setItem("amed-shift", OWNER_ID); location.reload(); }
         catch (_) { save.disabled = false; err.textContent = t("That didn't save. Try again."); }
       } });
       card.append(el("h2", { text: t("Set up the owner PIN") }), el("p", { class: "locksub", text: t("Choose a 4-digit PIN for the owner. Staff sign in with their own name and PIN, which you add in Staff.") }),
@@ -2747,10 +2840,10 @@ body.counter .card-head h2 { font-size: 2.4rem; }
       acts.append(el("button", { type: "button", class: "btn sm", text: "Edit / change PIN", onclick: () => {
         editingInv = inv.id; $("invName").value = inv.name || ""; $("invPhone").value = inv.phone || ""; $("invPin").value = ""; $("invPin").placeholder = "Leave empty to keep the PIN"; $("invCap").value = inv.dailyCap || 0;
         $("invPreset").value = "custom"; renderInvPerms(Object.keys(inv.perms || {}).filter((k) => inv.perms[k])); $("invSave").textContent = "Save changes for " + (inv.name || ""); $("invCancel").hidden = false; $("invName").focus(); } }));
-      acts.append(el("button", { type: "button", class: "btn sm", text: inv.revoked ? "Switch back on" : "Switch off", onclick: async () => { try { await state.db.doc("invites/" + inv.id).update({ revoked: !inv.revoked }); toast(inv.revoked ? "Switched back on" : "Switched off: they can't sign in"); } catch (_) { toast("That didn't save. Try again."); } } }));
+      acts.append(el("button", { type: "button", class: "btn sm", text: inv.revoked ? "Switch back on" : "Switch off", onclick: async () => { try { await adminTry(() => state.db.doc("invites/" + inv.id).update({ revoked: !inv.revoked })); toast(inv.revoked ? "Switched back on" : "Switched off: they can't sign in"); } catch (_) { toast("That didn't save. Try again."); } } }));
       const del = el("button", { type: "button", class: "btn sm danger", text: "Remove", onclick: async () => {
         if (del.dataset.sure !== "1") { del.dataset.sure = "1"; del.textContent = "Tap again to remove"; setTimeout(() => { del.dataset.sure = ""; del.textContent = "Remove"; }, 4000); return; }
-        try { await state.db.doc("invites/" + inv.id).delete(); toast((inv.name || "Staff member") + " removed"); } catch (_) { toast("That didn't save. Try again."); } } });
+        try { await adminTry(() => state.db.doc("invites/" + inv.id).delete()); toast((inv.name || "Staff member") + " removed"); } catch (_) { toast("That didn't save. Try again."); } } });
       acts.append(del);
       const perms = PERMS.filter(([k]) => inv.perms && inv.perms[k]).map(([, l]) => l).join(", ") || "Nothing allowed";
       box.append(el("div", { class: "erow inv" + (inv.revoked ? " revoked" : "") },
@@ -2758,8 +2851,8 @@ body.counter .card-head h2 { font-size: 2.4rem; }
         el("div", { class: "perms", text: perms }), acts));
     }
   }
-  $("btnStaff").addEventListener("click", () => { resetInvForm(); $("staffDlg").hidden = false; renderInvList(); });
-  $("btnCloseStaff").addEventListener("click", () => ($("staffDlg").hidden = true));
+  $("btnStaff").addEventListener("click", async () => { if (!(await needAdmin())) return; resetInvForm(); $("staffDlg").hidden = false; renderInvList(); });
+  $("btnCloseStaff").addEventListener("click", () => { $("staffDlg").hidden = true; adminLockNow(); });
   $("staffDlg").addEventListener("click", (e) => { if (e.target === $("staffDlg")) $("staffDlg").hidden = true; });
   $("invPreset").addEventListener("change", () => { const p = $("invPreset").value; if (PRESETS[p]) renderInvPerms(PRESETS[p]); });
   $("invCancel").addEventListener("click", resetInvForm);
@@ -2776,10 +2869,10 @@ body.counter .card-head h2 { font-size: 2.4rem; }
     try {
       if (editingInv) {
         const patch = { name, phone, dailyCap: cap, perms }; if (pin) patch.pinHash = await pinHash(editingInv, pin);
-        await state.db.doc("invites/" + editingInv).update(patch); toast(pin ? "Saved, with the new PIN" : "Staff member updated");
+        await adminTry(() => state.db.doc("invites/" + editingInv).update(patch)); toast(pin ? "Saved, with the new PIN" : "Staff member updated");
       } else {
         let id = staffCode(); while (state.invites.has(id)) id = staffCode();
-        await state.db.doc("invites/" + id).set({ name, phone, dailyCap: cap, perms, revoked: false, pinHash: await pinHash(id, pin), createdAt: Date.now() });
+        const ph = await pinHash(id, pin); await adminTry(() => state.db.doc("invites/" + id).set({ name, phone, dailyCap: cap, perms, revoked: false, pinHash: ph, createdAt: Date.now() }));
         toast(name + " added. They can now sign in on the tablet with their PIN.", 4500);
       }
       resetInvForm();
@@ -2789,7 +2882,7 @@ body.counter .card-head h2 { font-size: 2.4rem; }
     e.preventDefault();
     const err = $("ownErr"), name = $("ownName").value.trim() || "Owner", pin = digits($("ownPin").value); err.hidden = true;
     if (pin && pin.length !== 4) { err.textContent = "The PIN must be exactly 4 digits."; err.hidden = false; return; }
-    try { const patch = { name, admin: true }; if (pin) patch.pinHash = await pinHash(OWNER_ID, pin); await state.db.doc("invites/" + OWNER_ID).update(patch); toast(pin ? "Owner PIN changed" : "Saved"); $("ownPin").value = ""; }
+    try { const patch = { name, admin: true }; if (pin) patch.pinHash = await pinHash(OWNER_ID, pin); await adminTry(() => state.db.doc("invites/" + OWNER_ID).update(patch)); toast(pin ? "Owner PIN changed" : "Saved"); $("ownPin").value = ""; }
     catch (_) { err.textContent = "That didn't save. Try again."; err.hidden = false; }
   });
   $("joinForm").addEventListener("submit", async (e) => {
@@ -3044,7 +3137,7 @@ body.counter .card-head h2 { font-size: 2.4rem; }
   async function voidGift() {
     const g = gift; if (!g || g.busy || !giftBoss()) return;
     g.busy = true; g.msg = ""; renderGift();
-    try { await AmedGifts.void(g.code, giftWho().name || OWNER_ID); }
+    try { if (!(await needAdmin())) { g.busy = false; renderGift(); return; } await adminTry(() => AmedGifts.void(g.code, giftWho().name || OWNER_ID)); }
     catch (e) { g.busy = false; g.confirmVoid = false; try { const now = await AmedGifts.get(g.code); if (now && now.status !== "active") { g.d = now; renderGift(); return; } } catch (_) {} g.msg = giftErrText(e); renderGift(); return; }
     logActivity([{ k: "giftcard", a: "void", t: Date.now(), g: g.code, what: giftItemsText(g.d.items, "en") }]);
     g.busy = false; g.d = { ...g.d, status: "void", voidAt: Date.now() }; renderGift();

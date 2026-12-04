@@ -102,6 +102,42 @@
     void: (code, by) => live(() => FB.updateDoc(giftRef(code), { status: "void", voidAt: FB.serverTimestamp(), voidBy: by })),
   };
 
+  /* ---------- admin password: adminkey/main = { s: salt, h: sha256(s + password) }; typing it writes adminops/<uid>,
+     which unlocks owner jobs for 10 minutes (the database checks it). The password is sent through the REST API, not the
+     SDK, so it never lands in this tablet's offline cache; it is deleted again on lock. ---------- */
+  const ADMIN_MS = 9.5 * 60000;
+  let adminUntil = 0, adminTimer = 0; const adminFns = new Set();
+  const adminEmit = () => { for (const f of adminFns) { try { f(); } catch (_) {} } };
+  const hexOf = (buf) => [...new Uint8Array(buf)].map((x) => x.toString(16).padStart(2, "0")).join("");
+  async function restCommit(writes) {
+    const u = auth.currentUser; if (!u) throw giftErr("unauthenticated");
+    if (navigator.onLine === false) throw giftErr("offline");
+    const db = "projects/" + CONFIG.projectId + "/databases/(default)", base = EMU ? "http://127.0.0.1:8080/v1/" : "https://firestore.googleapis.com/v1/";
+    let r; try { r = await fetch(base + db + "/documents:commit", { method: "POST", keepalive: true, headers: { "content-type": "application/json", Authorization: "Bearer " + (await u.getIdToken()) }, body: JSON.stringify({ writes: writes(db + "/documents/") }) }); }
+    catch (_) { throw giftErr("offline"); }
+    if (!r.ok) throw giftErr(r.status === 403 ? "invalid_argument" : "unavailable");
+  }
+  window.AmedAdmin = {
+    isUnlocked: () => Date.now() < adminUntil,
+    onChange: (f) => adminFns.add(f),
+    async setPassword(pw) {   // first time: create; later (only while unlocked): replace
+      const s = hexOf(crypto.getRandomValues(new Uint8Array(16)));
+      const h = hexOf(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s + pw)));
+      await live(() => FB.setDoc(FB.doc(fs, "adminkey/main"), { s, h }));
+    },
+    async unlock(pw) {
+      const uid = auth.currentUser && auth.currentUser.uid;
+      await restCommit((p) => [{ update: { name: p + "adminops/" + uid, fields: { p: { stringValue: String(pw) } } }, updateTransforms: [{ fieldPath: "at", setToServerValue: "REQUEST_TIME" }] }]);
+      adminUntil = Date.now() + ADMIN_MS; clearTimeout(adminTimer); adminTimer = setTimeout(() => window.AmedAdmin.lock(), ADMIN_MS); adminEmit();
+    },
+    async lock() {
+      const was = adminUntil > 0; adminUntil = 0; clearTimeout(adminTimer); if (was) adminEmit();
+      const uid = auth.currentUser && auth.currentUser.uid; if (!uid) return;
+      try { await restCommit((p) => [{ delete: p + "adminops/" + uid }]); } catch (_) {}
+    },
+  };
+  addEventListener("pagehide", () => { if (adminUntil) window.AmedAdmin.lock(); });
+
   /* ---------- "Predict the match": matches/<id> and predictions/<matchId>_<cardKey>; online only, like gifts ---------- */
   const fresh = (q) => live(() => FB.getDocs(q)).then((s) => { if (s.metadata.fromCache) throw giftErr("offline"); return s.docs.map((d) => { const x = d.data(); for (const k of ["updatedAt", "at", "redeemedAt"]) if (x[k]) x[k] = millis(x[k]); return { id: d.id, ...x }; }); });
   window.AmedMatches = {
@@ -289,6 +325,7 @@
     if (started) return; started = true;
     FB.onSnapshot(FB.doc(fs, SETTINGS), (s) => { if (s.exists()) settings = s.data(); }, () => {});
     resolveReady();
+    setTimeout(() => window.AmedAdmin.lock(), 2500);   // clear any unlock left over from before (e.g. the tablet was switched off)
     if (await ownerCheck()) {
       setTimeout(() => publishMeta().catch(() => {}), 3000);
       let empty = false;   // a new, empty database: offer the import straight away
