@@ -293,7 +293,15 @@ service cloud.firestore {
       allow create: if isStaff() && id.matches('^[0-9]{5,20}$') && validCustomer(request.resource.data);
       allow update: if isStaff() && validCustomer(request.resource.data)
                     && (isOwner() || customerDeltaOk(resource.data, request.resource.data));
-      allow delete: if isStaff() && unlocked();
+      // Deleting a member needs the admin password, except the old number after a phone change: the member
+      // moved to a new number that lists this one in previousPhones and keeps the same member code.
+      allow delete: if isStaff() && (unlocked() || movedOk(id, resource.data));
+    }
+    function movedOk(oldId, d) {
+      return d.get('movedTo', '') is string && d.get('movedTo', '') != ''
+        && exists(/databases/$(database)/documents/customers/$(d.movedTo))
+        && get(/databases/$(database)/documents/customers/$(d.movedTo)).data.get('previousPhones', []).hasAny([oldId])
+        && get(/databases/$(database)/documents/customers/$(d.movedTo)).data.get('code', '') == d.get('code', '-');
     }
     function validCustomer(d) {
       return optStr(d, 'name', 80)
@@ -371,10 +379,13 @@ service cloud.firestore {
     // Unlocking: only with the right password. Never readable. Deleting it locks again.
     match /adminops/{u} {
       allow read: if false;
-      allow create, update: if signedIn() && u == uid() && adminSet()
+      allow create: if signedIn() && u == uid() && adminSet()
         && request.resource.data.keys().hasOnly(['p', 'at'])
         && request.resource.data.p is string && request.resource.data.at == request.time
         && hashing.sha256(get(adminKeyPath()).data.s + request.resource.data.p).toHexString().lower() == get(adminKeyPath()).data.h;
+      // Right after unlocking, the page removes the typed password: only { at } stays (same time).
+      allow update: if signedIn() && u == uid()
+        && request.resource.data.keys().hasOnly(['at']) && request.resource.data.at == resource.data.at;
       allow delete: if signedIn() && u == uid();
     }
 

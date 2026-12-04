@@ -44,8 +44,17 @@ await t("nobody can read an unlock", getDoc(doc(owner, "adminops/own")), false);
 // daily work still fine while locked
 await t("locked: staff still edits a member (stamp/PIN)", updateDoc(doc(staff, "customers/07503334444"), { visits: 2 }), true);
 await t("locked: staff still adds a member", setDoc(doc(staff, "customers/07505556666"), { name: "New", pin: "654321", code: "NEW123", visits: 0, cards: {}, log: [] }), true);
+// phone change while locked: old number deleted only when the member really moved (same code, listed in previousPhones)
+await t("phone change: new number created", setDoc(doc(staff, "customers/07509998888"), { name: "Rawa", pin: "123456", code: "ZZZ999", visits: 1, cards: {}, log: [], previousPhones: ["07503334444"] }), true);
+await t("phone change: old number marked moved", updateDoc(doc(staff, "customers/07503334444"), { movedTo: "07509998888" }), true);
+await t("phone change: old number deleted while locked", deleteDoc(doc(staff, "customers/07503334444")), true);
+await t("fake move (different member code) cannot delete", setDoc(doc(staff, "customers/07501112222"), { name: "Sara", pin: "1234", code: "RWB535", visits: 3, cards: {}, log: [], movedTo: "07509998888" }).then(() => deleteDoc(doc(staff, "customers/07501112222"))), false);
 // unlock
 await t("right password unlocks", setDoc(doc(owner, "adminops/own"), { p: PASS, at: serverTimestamp() }), true);
+await env.withSecurityRulesDisabled(async (c) => { const d = (await getDoc(doc(c.firestore(), "adminops/own"))).data(); globalThis.AT = d.at; });
+await t("the typed password is removed right after", setDoc(doc(owner, "adminops/own"), { at: globalThis.AT }), true);
+await env.withSecurityRulesDisabled(async (c) => { const d = (await getDoc(doc(c.firestore(), "adminops/own"))).data(); if ("p" in d) throw new Error("p still stored"); });
+await t("the unlock time cannot be pushed forward", setDoc(doc(owner, "adminops/own"), { at: Timestamp.fromMillis(Date.now() + 9e9) }), false);
 await t("unlocked: settings change works", setDoc(doc(owner, "settings/card"), { cafe: "Amed Cafe" }), true);
 await t("unlocked: cafe info works", setDoc(doc(owner, "public/meta"), meta), true);
 await t("unlocked: staff management works", setDoc(doc(owner, "invites/AMED-NEWGUY"), { name: "New guy" }), true);
