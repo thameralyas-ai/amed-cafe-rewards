@@ -51,7 +51,7 @@
   const CUST = /^customers\/([^/]+)$/, SETTINGS = "settings/card";
   function docRef(path) {
     const r = FB.doc(fs, path), m = path.match(CUST);
-    const after = (p) => p.then((v) => { if (m) mirror(m[1]); if (path === SETTINGS) publishMeta(); return v; });
+    const after = (p) => p.then((v) => { if (m) mirror(m[1]); if (path === SETTINGS) publishMeta().catch(() => {}); return v; });
     return {
       id: r.id, path,
       get: () => FB.getDoc(r).then(dsnap, (e) => { throw wrapErr(e); }),
@@ -116,6 +116,7 @@
     let r; try { r = await fetch(base + db + "/documents:commit", { method: "POST", keepalive: true, headers: { "content-type": "application/json", Authorization: "Bearer " + (await u.getIdToken()) }, body: JSON.stringify({ writes: writes(db + "/documents/") }) }); }
     catch (_) { throw giftErr("offline"); }
     if (!r.ok) throw giftErr(r.status === 403 ? "invalid_argument" : "unavailable");
+    try { return await r.json(); } catch (_) { return {}; }
   }
   window.AmedAdmin = {
     isUnlocked: () => Date.now() < adminUntil,
@@ -127,7 +128,11 @@
     },
     async unlock(pw) {
       const uid = auth.currentUser && auth.currentUser.uid;
-      await restCommit((p) => [{ update: { name: p + "adminops/" + uid, fields: { p: { stringValue: String(pw) } } }, updateTransforms: [{ fieldPath: "at", setToServerValue: "REQUEST_TIME" }] }]);
+      const res = await restCommit((p) => [{ update: { name: p + "adminops/" + uid, fields: { p: { stringValue: String(pw) } } }, updateTransforms: [{ fieldPath: "at", setToServerValue: "REQUEST_TIME" }] }]);
+      // Second step: rewrite the doc as just { at } (the same time), so the typed password is gone from the database a moment later.
+      const at = res && res.writeResults && res.writeResults[0] && res.writeResults[0].transformResults && res.writeResults[0].transformResults[0] && res.writeResults[0].transformResults[0].timestampValue;
+      try { if (!at) throw giftErr("unavailable"); await restCommit((p) => [{ update: { name: p + "adminops/" + uid, fields: { at: { timestampValue: at } } } }]); }
+      catch (e) { await window.AmedAdmin.lock(); throw e.code === "invalid_argument" ? giftErr("unavailable") : e; }
       adminUntil = Date.now() + ADMIN_MS; clearTimeout(adminTimer); adminTimer = setTimeout(() => window.AmedAdmin.lock(), ADMIN_MS); adminEmit();
     },
     async lock() {
