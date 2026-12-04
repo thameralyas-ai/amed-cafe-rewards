@@ -750,7 +750,9 @@ footer p { margin: 0; }
     for (const l of [...lv].sort((a, b) => a.visits - b.visits)) lb.append(el("div", {}, el("b", { text: lvName(l) }), el("span", { text: (Number(l.stamps) > 0 ? tr("levelRowOr", { n: l.visits, s: l.stamps }) : tr("levelRow", { n: l.visits })) + (lvPerk(l) ? " · " + lvPerk(l) : "") })));
     const ol = $("offerList"); ol.textContent = "";
     const DN = (i) => dfmt(new Date(2024, 0, 7 + i), { weekday: "short" });
-    for (const ev of (DATA && DATA.events) || []) {
+    // Only today's and upcoming events (Duhok date), even if the cafe info wasn't republished since.
+    const todayBg = new Date(Date.now() + 3 * 3600e3).toISOString().slice(0, 10);
+    for (const ev of ((DATA && DATA.events) || []).filter((e) => String(e.date || "") >= todayBg)) {
       const d = new Date(ev.date + "T12:00:00");
       ol.append(el("div", { class: "evt" }, el("div", { class: "when" }, dfmt(d, { day: "numeric" }), el("small", { text: dfmt(d, { month: "short" }) })),
         el("div", {}, el("b", { text: ev.title }), el("span", { text: [dfmt(d, { weekday: "long" }), ev.from ? ev.from + (ev.to ? "–" + ev.to : "") : "", ev.multiplier > 1 ? tr("xStamps", { m: ev.multiplier }) : ""].filter(Boolean).join(" · ") }), ev.details ? el("span", { text: ev.details, style: "display:block" }) : null)));
