@@ -939,7 +939,7 @@ footer p { margin: 0; }
     const L = levelInfo(entry.v || 0, stampsOf(entry)), th = THEMES[L.tier];
     setSignedIn(true); applyPageTheme(L.tier);
     r.append(el("div", { class: "welcome" }, el("h2", { text: entry.fn ? tr("welcomeName", { name: entry.fn }) : tr("welcomeNoName") }), el("p", { text: tr("welcomeSub") })));
-    r.append(el("a", { class: "predict-go", href: "../predict/#" + lang }, el("span", { "aria-hidden": "true", text: "⚽" }), el("span", { dir: "auto", text: tr("predictGo") + (lang === "ar" || lang === "ku" ? " ‹" : " ›") })));
+    r.append(el("a", { class: "predict-go", href: "../predict/#" + lang }, el("span", { "aria-hidden": "true", text: "⚽" }), el("span", { dir: "auto", text: tr("predictGo") + " ›" })));
     const card = el("article", { class: "lc" + (L.tier === "platinum" ? " lc-light" : "") });
     for (const [k, v] of Object.entries({ bg: th.bg, text: th.text, accent: th.accent, muted: th.muted, soft: th.soft, rail: th.rail, border: th.border, dim: th.dim, panel: th.panel, well: th.well, hi: th.hi, on: th.on })) card.style.setProperty("--lc-" + k, v);
     card.style.setProperty("--lc-glow", th.glow);
