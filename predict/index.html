@@ -59,6 +59,7 @@ body.loading #list { min-height: 110vh; }
 .me b { font-weight: 500; } .me small { color: var(--muted); display: block; font-size: 12.5px; }
 .btn { border: 0; cursor: pointer; font-weight: 500; font-size: 13px; letter-spacing: .08em; text-transform: uppercase; padding: 11px 18px; border-radius: 99px; background: linear-gradient(135deg, #E3B27D, #B97F4E); color: #1C120D; }
 .rtl .btn { letter-spacing: 0; font-size: 14px; }
+.btn:disabled { opacity: .6; cursor: progress; }
 .btn.sec { background: none; border: 1px solid #D4A37399; color: var(--gold2); }
 .btn.sm { padding: 8px 14px; font-size: 12px; }
 .lnk { background: none; border: 0; color: var(--muted); text-decoration: underline; cursor: pointer; font-size: 13px; }
@@ -269,10 +270,23 @@ h2 small { font: 400 13px var(--sans); color: var(--muted); }
     const today = dayNo(Date.now()), days = [...new Set(M.map((m) => dayNo(m.kickoff)).filter((d) => d >= today && d <= today + 7))];
     await Promise.all(days.map(async (d) => { try { USED[d] = await dayUsed(d); } catch (_) {} }));
   }
+  // iPhones sometimes keep a stale connection: the guess reaches the database but the "done" answer never comes back.
+  // So never wait forever, and when the answer is slow, ask the database directly through a normal web request.
+  const within = (p, ms) => Promise.race([p, new Promise((_, no) => setTimeout(() => no(new Error("slow")), ms))]);
+  async function restGet(path) {
+    const base = EMU ? "http://127.0.0.1:8080" : "https://firestore.googleapis.com";
+    const r = await within(fetch(base + "/v1/projects/amed-cafe/databases/(default)/documents/" + path + "?key=" + FB_CFG.apiKey, { cache: "no-store" }), 7000);
+    if (r.status === 404) return null;
+    if (!r.ok) throw new Error("rest " + r.status);
+    const f = (await r.json()).fields || {}, v = (x) => x == null ? null : "integerValue" in x ? Number(x.integerValue) : "arrayValue" in x ? (x.arrayValue.values || []).map(v) : x.stringValue ?? x.doubleValue ?? null;
+    return Object.fromEntries(Object.entries(f).map(([k, x]) => [k, v(x)]));
+  }
   async function dayUsed(dn) { // matches this member already predicted on Baghdad day dn
     if (DEMO) return M.filter((x) => G[x.id] && dayNo(x.kickoff) === dn).map((x) => x.id);
-    const x = fbx(); const s = await x.F.getDoc(x.F.doc(x.fs, "pdays/" + dn + "_" + ME.key));
-    return s.exists() && Array.isArray(s.data().matches) ? s.data().matches : [];
+    const x = fbx(); let d;
+    try { const s = await within(x.F.getDoc(x.F.doc(x.fs, "pdays/" + dn + "_" + ME.key)), 6000); d = s.exists() ? s.data() : null; }
+    catch (_) { d = await restGet("pdays/" + dn + "_" + ME.key); }
+    return d && Array.isArray(d.matches) ? d.matches : [];
   }
   async function saveGuess(m, h, a, table) {
     if (DEMO) { G[m.id] = { home: h, away: a, table }; return "ok"; }
@@ -284,7 +298,14 @@ h2 small { font: 400 13px var(--sans); color: var(--muted); }
       const b = F.writeBatch(x.fs);
       b.set(F.doc(x.fs, "pdays/" + dn + "_" + ME.key), { matches: used.includes(m.id) ? used : [...used, m.id], at: F.serverTimestamp() });
       b.set(F.doc(x.fs, "predictions/" + m.id + "_" + ME.key), { match: m.id, home: h, away: a, code: ME.code, name: ME.name, table, at: F.serverTimestamp() });
-      await b.commit();
+      const done = b.commit();
+      try { await within(done, 6000); }
+      catch (e) {
+        if (e.message !== "slow") throw e;
+        // No answer yet: check directly whether the guess is already in the database.
+        const isIn = async () => { try { const d = await restGet("predictions/" + m.id + "_" + ME.key); return !!d && d.home === h && d.away === a && d.table === table; } catch (_) { return false; } };
+        if (!(await isIn())) { try { await within(done, 8000); } catch (e2) { if (e2.message !== "slow" || !(await isIn())) throw e2; } }
+      }
       G[m.id] = { home: h, away: a, table }; USED[dn] = used.includes(m.id) ? used : [...used, m.id]; return "ok";
     } catch (_) { return Date.now() >= m.kickoff ? "late" : "err"; }
   } // { name, code } once signed in with the Amed card
@@ -297,7 +318,7 @@ h2 small { font: 400 13px var(--sans); color: var(--muted); }
       notFound: "No card with this phone number and PIN. Check them, or ask at the counter.", saveErr: "Couldn't save. Check your internet and try again.", loadErr: "Couldn't load the matches. Check your internet and refresh.", waitLock: "Too many tries. Wait {s} seconds.", myToday: "My predictions today", used: "{n} of 2 used", usedHint: "Pick up to 2 matches today. Each opens 1 hour before kickoff.", limit: "Limit reached", limitPop: "You've used your 2 predictions for today. Come back tomorrow!", limitPopDay: "You've used your 2 predictions for {d}.", okBtn: "OK", opensAt: "Opens at {t}", opensIn: "Opens in {t}", table: "Your table at Amed Cafe", pickTable: "Tap your table number.", maxDay: "You have already predicted 2 matches today (the most per day).", predict: "Predict", change: "Change", yourGuess: "Your guess", noGuess: "No guess", open: "Open until kickoff", closes: "Closes in {t}",
       locked: "Locked · match started", live: "Live", ft: "Final", post: "Postponed", canc: "Cancelled",
       wonToday: "You won! 🎉 Show your Amed card at the counter today: your bill is on us.", wonPast: "You guessed it! 🎉 The free bill was for match day ({d}).", lost: "Not this time. Try the next match!",
-      shTitle: "{h} vs {a}", shSub: "{d} · {t} · one guess, change it until kickoff", save: "Save my guess", saved: "Saved ✓ You can change it until kickoff.",
+      shTitle: "{h} vs {a}", shSub: "{d} · {t} · one guess, change it until kickoff", save: "Save my guess", saving: "Saving…", saved: "Saved ✓ You can change it until kickoff.",
       phone: "Phone number", pin: "PIN (4 or 6 digits)", signIn: "Sign in", noCard: "No card yet? Ask at the counter, it's free.", badSign: "Check the phone number and the PIN (4 or 6 digits).",
       tooLate: "Too late: this match has started.", empty: "No matches in this list right now.", h: "{h} h {m} min", m: "{m} min",
       foot: "Guesses open 1 hour before kickoff and close at kickoff, only at Amed Cafe (pick your table). Up to 2 matches a day, one guess per match. The free bill is for your visit on the match day, until closing. Kickoff times are Duhok time." },
@@ -308,7 +329,7 @@ h2 small { font: 400 13px var(--sans); color: var(--muted); }
       notFound: "لا توجد بطاقة بهذا الرقم والرمز. تحقّق منهما أو اسأل عند الكاونتر.", saveErr: "تعذّر الحفظ. تحقّق من الإنترنت وحاول مرة أخرى.", loadErr: "تعذّر تحميل المباريات. تحقّق من الإنترنت وحدّث الصفحة.", waitLock: "محاولات كثيرة. انتظر {s} ثانية.", myToday: "توقعاتي اليوم", used: "استخدمت {n} من 2", usedHint: "اختر حتى مباراتين اليوم. كل مباراة تفتح قبل ساعة من البداية.", limit: "وصلت للحد", limitPop: "استخدمت توقعيك لليوم. ارجع غداً!", limitPopDay: "استخدمت توقعيك ليوم {d}.", okBtn: "حسناً", opensAt: "يفتح الساعة {t}", opensIn: "يفتح بعد {t}", table: "طاولتك في امد كافى", pickTable: "اختر رقم طاولتك.", maxDay: "لقد توقّعت مباراتين اليوم (الحد الأقصى في اليوم).", predict: "توقّع", change: "تغيير", yourGuess: "توقعك", noGuess: "بدون توقّع", open: "مفتوح حتى البداية", closes: "يُغلق بعد {t}",
       locked: "مغلق · بدأت المباراة", live: "مباشر", ft: "النهائية", post: "مؤجلة", canc: "ملغاة",
       wonToday: "ربحت! 🎉 أظهر بطاقة Amed عند الكاونتر اليوم: فاتورتك علينا.", wonPast: "توقّعت صح! 🎉 الفاتورة المجانية كانت ليوم المباراة ({d}).", lost: "ليس هذه المرة. جرّب المباراة القادمة!",
-      shTitle: "{h} ضد {a}", shSub: "{d} · {t} · توقّع واحد، يمكنك تغييره حتى البداية", save: "احفظ توقعي", saved: "تم الحفظ ✓ يمكنك تغييره حتى بداية المباراة.",
+      shTitle: "{h} ضد {a}", shSub: "{d} · {t} · توقّع واحد، يمكنك تغييره حتى البداية", save: "احفظ توقعي", saving: "جارٍ الحفظ…", saved: "تم الحفظ ✓ يمكنك تغييره حتى بداية المباراة.",
       phone: "رقم الهاتف", pin: "الرمز السري (4 أو 6 أرقام)", signIn: "دخول", noCard: "ما عندك بطاقة؟ اطلبها عند الكاونتر، مجاناً.", badSign: "تحقّق من رقم الهاتف والرمز السري (4 أو 6 أرقام).",
       tooLate: "متأخر: المباراة بدأت.", empty: "لا توجد مباريات في هذه القائمة الآن.", h: "{h} س {m} د", m: "{m} د",
       foot: "التوقّع يفتح قبل ساعة من البداية ويُغلق عند البداية، فقط في امد كافى (اختر طاولتك). حتى مباراتين في اليوم، وتوقّع واحد لكل مباراة. الفاتورة المجانية لزيارتك يوم المباراة حتى الإغلاق. أوقات المباريات بتوقيت دهوك." },
@@ -319,7 +340,7 @@ h2 small { font: 400 13px var(--sans); color: var(--muted); }
       notFound: "چ کارت ب ڤێ ژمارێ و PIN نینە. کونترۆل بکە، یان ل کاونتەری پسیار بکە.", saveErr: "پاشەکەفتکرن سەرنەکەفت. ئینتەرنێتا خۆ کونترۆل بکە و دووبارە تاقی بکە.", loadErr: "یاری نەهاتنە بارکرن. ئینتەرنێتا خۆ کونترۆل بکە و پەڕێ نوو بکە.", waitLock: "گەلەک جاران هاتە تاقیکرن. {s} چرکەیان چاڤەڕێ بە.", myToday: "پێشبینیێن من یێن ئەڤرۆ", used: "{n} ژ 2 هاتینە بکارئینان", usedHint: "ئەڤرۆ هەتا 2 یاریان هەلبژێرە. هەر یاریەک دەمژمێرەک بەری دەستپێکرنێ ڤەدبیت.", limit: "گەهشتیە سنوورێ", limitPop: "تە هەردوو پێشبینیێن خۆ یێن ئەڤرۆ بکارئینان. سبەی بزڤڕە!", limitPopDay: "تە هەردوو پێشبینیێن خۆ بۆ {d} بکارئینان.", okBtn: "باشە", opensAt: "ڤەدبیت ل {t}", opensIn: "ڤەدبیت پشتی {t}", table: "مێزا تە ل ئامەد کافێ", pickTable: "ژمارا مێزا خۆ هەلبژێرە.", maxDay: "تە ئەڤرۆ پێشبینیا 2 یاریان کریە (زۆرترین د رۆژێ دا).", predict: "پێشبینی بکە", change: "بگوهۆڕە", yourGuess: "پێشبینیا تە", noGuess: "بێ پێشبینی", open: "ڤەکریە هەتا دەستپێکرنێ", closes: "دهێتە گرتن پشتی {t}",
       locked: "گرتیە · یاری دەستپێکر", live: "راستەوخۆ", ft: "ئەنجامێ داوی", post: "پاشکەفت", canc: "هاتە هەلوەشاندن",
       wonToday: "تە بردەڤە! 🎉 ئەڤرۆ کارتا Amed ل کاونتەری نیشان بدە: حسابا تە ل سەر مەیە.", wonPast: "تە راست پێشبینی کر! 🎉 حسابا بێ بەرامبەر بۆ رۆژا یاریێ بوو ({d}).", lost: "ئەڤجارە نە. یاریا بهێت تاقی بکە!",
-      shTitle: "{h} بەرامبەر {a}", shSub: "{d} · {t} · یەک پێشبینی، دشێی هەتا دەستپێکرنێ بگوهۆڕی", save: "پێشبینیا من پاشەکەفت بکە", saved: "هاتە پاشەکەفتکرن ✓ دشێی هەتا دەستپێکرنێ بگوهۆڕی.",
+      shTitle: "{h} بەرامبەر {a}", shSub: "{d} · {t} · یەک پێشبینی، دشێی هەتا دەستپێکرنێ بگوهۆڕی", save: "پێشبینیا من پاشەکەفت بکە", saving: "دهێتە پاشەکەفتکرن…", saved: "هاتە پاشەکەفتکرن ✓ دشێی هەتا دەستپێکرنێ بگوهۆڕی.",
       phone: "ژمارا تەلەفۆنێ", pin: "PIN (4 یان 6 ژمارە)", signIn: "بچۆ ژوور", noCard: "هێشتا کارت نینە؟ ل کاونتەری بخوازە، بێ بەرامبەرە.", badSign: "ژمارا تەلەفۆنێ و PIN (4 یان 6 ژمارە) کونترۆل بکە.",
       tooLate: "درەنگە: یاری دەستپێکر.", empty: "نوکە چ یاری د ڤێ لیستێ دا نینن.", h: "{h} دەمژمێر {m} خولەک", m: "{m} خولەک",
       foot: "پێشبینی دەمژمێرەک بەری دەستپێکرنێ ڤەدبیت و ل دەستپێکرنێ دهێتە گرتن، تنێ ل ئامەد کافێ (مێزا خۆ هەلبژێرە). هەتا 2 یاریان د رۆژێ دا، یەک پێشبینی بۆ هەر یاریەکێ. حسابا بێ بەرامبەر بۆ سەرەدانا تە ل رۆژا یاریێ یە هەتا گرتنێ. دەمێن یاریان ب دەمێ دهۆکێ نە." },
@@ -330,7 +351,7 @@ h2 small { font: 400 13px var(--sans); color: var(--muted); }
       notFound: "Keine Karte mit dieser Telefonnummer und PIN. Bitte prüfen oder an der Theke fragen.", saveErr: "Speichern fehlgeschlagen. Bitte Internet prüfen und erneut versuchen.", loadErr: "Spiele konnten nicht geladen werden. Bitte Internet prüfen und neu laden.", waitLock: "Zu viele Versuche. Bitte {s} Sekunden warten.", myToday: "Meine Tipps heute", used: "{n} von 2 genutzt", usedHint: "Wählen Sie heute bis zu 2 Spiele. Jedes öffnet 1 Stunde vor dem Anpfiff.", limit: "Limit erreicht", limitPop: "Sie haben Ihre 2 Tipps für heute genutzt. Kommen Sie morgen wieder!", limitPopDay: "Sie haben Ihre 2 Tipps für {d} genutzt.", okBtn: "OK", opensAt: "Öffnet um {t}", opensIn: "Öffnet in {t}", table: "Ihr Tisch im Amed Cafe", pickTable: "Tippen Sie Ihre Tischnummer an.", maxDay: "Sie haben heute bereits 2 Spiele getippt (das Maximum pro Tag).", predict: "Tippen", change: "Ändern", yourGuess: "Ihr Tipp", noGuess: "Kein Tipp", open: "Offen bis zum Anpfiff", closes: "Schließt in {t}",
       locked: "Gesperrt · Spiel läuft", live: "Live", ft: "Endstand", post: "Verschoben", canc: "Abgesagt",
       wonToday: "Gewonnen! 🎉 Zeigen Sie heute Ihre Amed-Karte an der Theke: Ihre Rechnung geht auf uns.", wonPast: "Richtig getippt! 🎉 Die Gratis-Rechnung galt am Spieltag ({d}).", lost: "Diesmal nicht. Versuchen Sie es beim nächsten Spiel!",
-      shTitle: "{h} gegen {a}", shSub: "{d} · {t} · ein Tipp, änderbar bis zum Anpfiff", save: "Tipp speichern", saved: "Gespeichert ✓ Sie können ihn bis zum Anpfiff ändern.",
+      shTitle: "{h} gegen {a}", shSub: "{d} · {t} · ein Tipp, änderbar bis zum Anpfiff", save: "Tipp speichern", saving: "Wird gespeichert…", saved: "Gespeichert ✓ Sie können ihn bis zum Anpfiff ändern.",
       phone: "Telefonnummer", pin: "PIN (4 oder 6 Stellen)", signIn: "Anmelden", noCard: "Noch keine Karte? Fragen Sie an der Theke, sie ist kostenlos.", badSign: "Bitte prüfen Sie Telefonnummer und PIN (4 oder 6 Stellen).",
       tooLate: "Zu spät: Das Spiel hat begonnen.", empty: "Zurzeit keine Spiele in dieser Liste.", h: "{h} Std. {m} Min.", m: "{m} Min.",
       foot: "Tipps öffnen 1 Stunde vor dem Anpfiff und schließen beim Anpfiff, nur im Amed Cafe (Tisch wählen). Bis zu 2 Spiele pro Tag, ein Tipp pro Spiel. Die Gratis-Rechnung gilt für Ihren Besuch am Spieltag bis Ladenschluss. Anstoßzeiten in Duhok-Zeit." },
@@ -482,12 +503,18 @@ h2 small { font: 400 13px var(--sans); color: var(--muted); }
         e.preventDefault();
         if (Date.now() >= m.kickoff) { msg.className = "err"; msg.textContent = tr("tooLate"); return; }
         if (!table) { msg.className = "err"; msg.textContent = tr("pickTable"); return; }
-        const r = await saveGuess(m, h, a, table);
+        const btn = e.currentTarget.querySelector("button[type=submit]");
+        if (btn.disabled) return;
+        btn.disabled = true; btn.textContent = tr("saving"); msg.className = ""; msg.textContent = "";
+        let r; try { r = await saveGuess(m, h, a, table); } catch (_) { r = "err"; }
+        btn.disabled = false; btn.textContent = tr("save");
         if (r !== "ok") { msg.className = "err"; msg.textContent = tr(r === "max" ? "maxDay" : r === "late" ? "tooLate" : "saveErr"); return; }
         msg.className = "ok"; msg.textContent = tr("saved"); render(); setTimeout(closeSheet, 1400);
       } }, el("button", { type: "submit", class: "btn", text: tr("save") }), msg));
   }
   $("shX").addEventListener("click", closeSheet);
+  // Coming back to the page (iPhone apps and tabs are paused in the background): reload my guesses so the marks are right.
+  document.addEventListener("visibilitychange", async () => { if (document.visibilityState !== "visible" || !ME || DEMO) return; try { await Promise.all([loadGuesses(), loadUsed()]); render(); } catch (_) {} });
   const closePop = () => { $("pop").hidden = true; };
   $("popOk").addEventListener("click", closePop);
   $("pop").addEventListener("click", (e) => { if (e.target.id === "pop") closePop(); });
