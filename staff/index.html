@@ -656,9 +656,9 @@ body.counter .card-head h2 { font-size: 2.4rem; }
               <select id="editLang"><option value="ku">Kurdish Badini (بادینی)</option><option value="ar">Arabic (العربية)</option><option value="en">English</option></select>
             </label>
             <label class="f">Birthday<input id="editBday" type="date"></label>
-            <label class="f" for="editPhone">New phone number<span class="phonerow"><select id="editCC" aria-label="Country"></select><input id="editPhone" type="tel" inputmode="tel" autocomplete="off"></span></label>
+            <p class="hint" id="editBdayNote" hidden></p>
+            <label class="f" for="editPhone">Phone number<span class="phonerow"><select id="editCC" aria-label="Country"></select><input id="editPhone" type="tel" inputmode="tel" autocomplete="off"></span></label>
             <div class="dupe" id="editDupe" role="alert" hidden></div>
-            <div class="row"><button class="btn" type="button" id="btnChangePhone">Change number</button></div>
             <label class="check"><input id="editOptIn" type="checkbox"> <span>Agrees to WhatsApp messages</span></label>
             <div class="row">
               <button class="btn" type="submit">Save changes</button>
@@ -1471,6 +1471,8 @@ body.counter .card-head h2 { font-size: 2.4rem; }
   // Admin password
   Object.assign(UI.ar, {"Admin password": "كلمة مرور المدير", "Unlock": "فتح", "Enter the admin password to continue.": "أدخل كلمة مرور المدير للمتابعة.", "Wrong admin password": "كلمة مرور المدير خاطئة", "No connection. The admin password needs the internet.": "لا يوجد اتصال. كلمة مرور المدير تحتاج إلى الإنترنت.", "This needs the admin password.": "هذا يحتاج إلى كلمة مرور المدير.", "Admin unlocked": "المدير مفتوح", "Lock": "قفل", "Settings, Staff, removing members and cancelling gifts need the admin password. The database checks it.": "الإعدادات والفريق وحذف الأعضاء وإلغاء الهدايا تحتاج إلى كلمة مرور المدير. قاعدة البيانات تتحقق منها.", "No admin password yet. Set one so Settings, Staff, removing members and cancelling gifts need it.": "لا توجد كلمة مرور للمدير بعد. عيّن واحدة لتصبح الإعدادات والفريق وحذف الأعضاء وإلغاء الهدايا بحاجة إليها.", "New admin password (at least 10 characters)": "كلمة مرور جديدة للمدير (10 أحرف على الأقل)", "Repeat the admin password": "أعد كتابة كلمة مرور المدير", "Change admin password": "تغيير كلمة مرور المدير", "Set admin password": "تعيين كلمة مرور المدير", "Use at least 10 characters.": "استخدم 10 أحرف على الأقل.", "The two passwords don't match.": "كلمتا المرور غير متطابقتين.", "An admin password is already set. Unlock with it first, then use Change.": "كلمة مرور المدير معيّنة بالفعل. افتح بها أولاً ثم استخدم التغيير.", "Admin password saved.": "تم حفظ كلمة مرور المدير.", "The database refused this. Try again.": "رفضت قاعدة البيانات هذا. حاول مرة أخرى."});
   Object.assign(UI.ku, {"Admin password": "پەیڤا نهێنی یا ڕێڤەبەری", "Unlock": "ڤەکە", "Enter the admin password to continue.": "پەیڤا نهێنی یا ڕێڤەبەری بنڤیسە دا بەردەوام بی.", "Wrong admin password": "پەیڤا نهێنی یا ڕێڤەبەری خەلەتە", "No connection. The admin password needs the internet.": "پەیوەندی نینە. پەیڤا نهێنی یا ڕێڤەبەری پێدڤی ب ئینتەرنێتێ یە.", "This needs the admin password.": "ئەڤە پێدڤی ب پەیڤا نهێنی یا ڕێڤەبەری یە.", "Admin unlocked": "ڕێڤەبەر ڤەکریە", "Lock": "قفل بکە", "Settings, Staff, removing members and cancelling gifts need the admin password. The database checks it.": "ڕێکخستن، ستاف، ژێبرنا ئەندامان و هەلوەشاندنا دیاریان پێدڤی ب پەیڤا نهێنی یا ڕێڤەبەری نە. داتابەیس وێ دپشکنیت.", "No admin password yet. Set one so Settings, Staff, removing members and cancelling gifts need it.": "هێشتا پەیڤا نهێنی یا ڕێڤەبەری نینە. ئێکێ دانە دا ڕێکخستن، ستاف، ژێبرنا ئەندامان و هەلوەشاندنا دیاریان پێدڤی پێ ببن.", "New admin password (at least 10 characters)": "پەیڤا نهێنی یا نوو یا ڕێڤەبەری (کێمتر نە 10 پیت)", "Repeat the admin password": "پەیڤا نهێنی یا ڕێڤەبەری دووبارە بکە", "Change admin password": "گوهارتنا پەیڤا نهێنی یا ڕێڤەبەری", "Set admin password": "دانانا پەیڤا نهێنی یا ڕێڤەبەری", "Use at least 10 characters.": "کێمتر نە 10 پیتان بکاربینە.", "The two passwords don't match.": "هەردوو پەیڤێن نهێنی وەک ئێک نینن.", "An admin password is already set. Unlock with it first, then use Change.": "پەیڤا نهێنی یا ڕێڤەبەری بەری نوکە هاتیە دانان. دەستپێکێ پێ ڤەکە، پاشان گوهارتنێ بکاربینە.", "Admin password saved.": "پەیڤا نهێنی یا ڕێڤەبەری هاتە پاشەکەفتکرن.", "The database refused this. Try again.": "داتابەیسێ ئەڤە ڕەد کر. دووبارە هەول بدە."});
+  Object.assign(UI.ar, {"Saved birthday: {date}. The year isn't saved yet: pick the full date above to add it.": "تاريخ الميلاد المحفوظ: {date}. السنة غير محفوظة بعد: اختر التاريخ الكامل في الأعلى لإضافتها."});
+  Object.assign(UI.ku, {"Saved birthday: {date}. The year isn't saved yet: pick the full date above to add it.": "رۆژبوونا پاشەکەفتکری: {date}. ساڵ هێشتا نەهاتیە پاشەکەفتکرن: رێکەفتا تەمام ل سەری هەلبژێرە دا زێدە ببیت."});
   let uiLang = "en";
   try { uiLang = localStorage.getItem("amed-ui-lang") || "en"; } catch (_) {}
   if (!UI[uiLang] && uiLang !== "en") uiLang = "en";
@@ -1803,9 +1805,8 @@ body.counter .card-head h2 { font-size: 2.4rem; }
     }
     if (document.activeElement !== $("editName")) $("editName").value = c.name || "";
     if (!$("editCC").options.length || state.ccLang !== uiLang) { fillCC($("editCC")); state.ccLang = uiLang; }
-    if (!$("editPhone").value && document.activeElement !== $("editCC")) $("editCC").value = isoFor(homeCC());
     $("editOptIn").checked = c.whatsappOptIn !== false;
-    if (!$("manage").open) { renderPick("editProgs", mine.map((q) => q.id)); $("editLang").value = c.lang || "en"; $("editBday").value = c.birthday ? "2000-" + c.birthday : ""; }
+    if (!$("manage").open) { renderPick("editProgs", mine.map((q) => q.id)); $("editLang").value = c.lang || "en"; fillEditExtras(c); }
   }
 
   function render() { try { if (typeof ensureLiveGuesses === "function") ensureLiveGuesses(); } catch (_) {} const fu = followUps(); renderStats(fu); renderOfferBar(); renderOffline(); renderTabs(); renderList(); renderFollow(fu); renderCard(); translateDOM(document.querySelector(".app")); }
@@ -2032,8 +2033,8 @@ body.counter .card-head h2 { font-size: 2.4rem; }
     const now = Date.now(), lang = $("newLang").value;
     try {
       let code = randomCode(); const codes = new Set([...state.customers.values()].map((c) => c.code)); while (codes.has(code)) code = randomCode();
-      const bd = $("newBday").value; const birthday = /^\d{4}-\d{2}-\d{2}$/.test(bd) ? bd.slice(5) : null;
-      if (!(await writeCustomer(id, { name, whatsappOptIn: $("newOptIn").checked, enrolled: progs, lang, pin: newPin(), code, birthday, cards: {}, joined: now, lastVisit: null, visits: 0, yearVisits: {}, referredBy: referrer ? referrer.id : null, referrals: 0, contacted: null, feedback: [], log: [], addedBy: state.uid || null }, null, "set"))) return;
+      const bp = bdayParts($("newBday").value), birthday = bp ? bp.birthday : null;
+      if (!(await writeCustomer(id, { name, whatsappOptIn: $("newOptIn").checked, enrolled: progs, lang, pin: newPin(), code, birthday, birthYear: bp ? bp.birthYear : null, cards: {}, joined: now, lastVisit: null, visits: 0, yearVisits: {}, referredBy: referrer ? referrer.id : null, referrals: 0, contacted: null, feedback: [], log: [], addedBy: state.uid || null }, null, "set"))) return;
       logActivity([{ t: now, c: id, k: "join" }]);
       closeNew(); state.query = ""; $("q").value = "";
       let msg = t("{name} joined. Send them the welcome message.", { name });
@@ -2116,16 +2117,37 @@ body.counter .card-head h2 { font-size: 2.4rem; }
   for (const b of document.querySelectorAll(".msgbox .seg button")) b.addEventListener("click", () => { state.msgKind = b.dataset.kind; state.msgKindPinned = true; renderCard(); });
   $("mCopy").addEventListener("click", () => copy($("mPreview").textContent, "Message copied"));
   $("mDone").addEventListener("click", () => state.selected && markContacted(state.selected, state.msgKind));
-  $("editForm").addEventListener("submit", (e) => {
+  // The edit form shows the member's current phone number and birthday; "Save changes" saves everything, the number included.
+  const bdayParts = (v) => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(v || ""); if (!m) return null; const y = +m[1]; return { birthday: m[2] + "-" + m[3], birthYear: y >= 1900 && y <= new Date().getFullYear() ? y : null }; };
+  function fillEditExtras(c) {
+    let iso = isoFor(homeCC()), shown = c.id;
+    if (c.id.startsWith("00")) { const d = c.id.slice(2), cc = ccOf(d); if (cc) { iso = isoFor(cc) || iso; shown = d.slice(cc.length); } }
+    else if (!c.id.startsWith("0") && c.id.length >= 11 && ccOf(c.id) && !c.id.startsWith(homeCC())) shown = "+" + c.id;
+    $("editCC").value = iso; $("editPhone").value = shown; $("editPhone").dataset.touched = ""; $("editDupe").hidden = true;
+    const b = /^\d{2}-\d{2}$/.test(c.birthday || "") ? c.birthday : "";
+    $("editBday").value = b && c.birthYear ? c.birthYear + "-" + b : ""; $("editBday").dataset.touched = "";
+    const note = $("editBdayNote"); note.hidden = !(b && !c.birthYear);
+    if (!note.hidden) note.textContent = t("Saved birthday: {date}. The year isn't saved yet: pick the full date above to add it.", { date: b.slice(3) + "/" + b.slice(0, 2) });
+  }
+  for (const id of ["editPhone", "editCC"]) $(id).addEventListener(id === "editCC" ? "change" : "input", () => ($("editPhone").dataset.touched = "1"));
+  $("editBday").addEventListener("input", () => ($("editBday").dataset.touched = "1"));
+  $("editForm").addEventListener("submit", async (e) => {
     e.preventDefault();
-    const name = $("editName").value.trim(); if (!name || !state.selected) return;
+    const c = state.customers.get(state.selected);
+    const name = $("editName").value.trim(); if (!name || !c) return;
     const progs = picked("editProgs");
     if (!progs.length) { toast("Keep at least one card for this customer."); return; }
     if (!can("editMember")) return;
-    const bd = $("editBday").value;
-    writeCustomer(state.selected, { name, enrolled: progs, lang: $("editLang").value, birthday: /^\d{4}-\d{2}-\d{2}$/.test(bd) ? bd.slice(5) : null, whatsappOptIn: $("editOptIn").checked }, "Changes saved");
+    let id = c.id;
+    if ($("editPhone").dataset.touched) {
+      const nid = phoneId($("editPhone").value, ccVal($("editCC")));
+      if (nid !== c.id) { if (!(await changePhone(c))) return; id = state.selected; }
+    }
+    const patch = { name, enrolled: progs, lang: $("editLang").value, whatsappOptIn: $("editOptIn").checked };
+    if ($("editBday").dataset.touched) { const bp = bdayParts($("editBday").value); patch.birthday = bp ? bp.birthday : null; patch.birthYear = bp ? bp.birthYear : null; }
+    if (await writeCustomer(id, patch, "Changes saved")) { const n = state.customers.get(id); if (n && !$("manage").open) fillEditExtras(n); $("editPhone").dataset.touched = ""; $("editBday").dataset.touched = ""; }
   });
-  $("manage").addEventListener("toggle", () => { const c = state.customers.get(state.selected); if ($("manage").open && c) { renderPick("editProgs", enrolled(c).map((p) => p.id)); $("editLang").value = c.lang || "en"; } });
+  $("manage").addEventListener("toggle", () => { const c = state.customers.get(state.selected); if ($("manage").open && c) { renderPick("editProgs", enrolled(c).map((p) => p.id)); $("editLang").value = c.lang || "en"; fillEditExtras(c); } });
   $("btnNewPin").addEventListener("click", async () => {
     const c = state.customers.get(state.selected); if (!c || !can("editMember")) return;
     const pin = newPin(), patch = { pin };
@@ -2652,23 +2674,23 @@ body.counter .card-head h2 { font-size: 2.4rem; }
   $("newCC").addEventListener("change", newDupe); $("editCC").addEventListener("change", editDupe);
   $("newPhone").addEventListener("input", () => { const d = findDupe($("newPhone").value, null, ccVal($("newCC"))); if (d) showDupe(d, "newDupe"); else $("newDupe").hidden = true; });
   $("editPhone").addEventListener("input", () => { const d = findDupe($("editPhone").value, state.selected, ccVal($("editCC"))); if (d) showDupe(d, "editDupe"); else $("editDupe").hidden = true; });
-  $("btnChangePhone").addEventListener("click", async () => {
-    const c = state.customers.get(state.selected); if (!c || !can("editMember") || !state.db) return;
+  async function changePhone(c) {
+    if (!c || !can("editMember") || !state.db) return false;
     const nid = phoneId($("editPhone").value, ccVal($("editCC")));
-    if (!nid && digits($("editPhone").value).length >= 6) { toast(t("Choose the country, or type the number with + and the country code."), 5000); return; }
-    if (nid.replace(/^00/, "").length < 6) { toast("Enter a phone number with at least 6 digits."); return; }
-    if (nid === c.id) return;
-    const dupe = findDupe($("editPhone").value, c.id, ccVal($("editCC"))); if (dupe) { showDupe(dupe, "editDupe"); return; }
-    if (navigator.onLine === false || state.queue.length) { toast("Changing a number needs internet. Try again when you're online."); return; }
+    if (!nid && digits($("editPhone").value).length >= 6) { toast(t("Choose the country, or type the number with + and the country code."), 5000); return false; }
+    if (nid.replace(/^00/, "").length < 6) { toast("Enter a phone number with at least 6 digits."); return false; }
+    if (nid === c.id) return true;
+    const dupe = findDupe($("editPhone").value, c.id, ccVal($("editCC"))); if (dupe) { showDupe(dupe, "editDupe"); return false; }
+    if (navigator.onLine === false || state.queue.length) { toast("Changing a number needs internet. Try again when you're online."); return false; }
     const { id, ...data } = c;
     try {
       await state.db.doc("customers/" + nid).set({ ...data, previousPhones: [...(c.previousPhones || []), c.id], phoneChangedAt: Date.now() });
       await state.db.doc("customers/" + c.id).update({ movedTo: nid });   // lets the database allow this delete without the admin password
       await adminTry(() => state.db.doc("customers/" + c.id).delete());   // asks for the admin password only if the database wants it
       logActivity([{ t: Date.now(), c: nid, k: "phone", from: c.id }]);
-      $("editPhone").value = ""; state.selected = nid; toast(t("Changes saved")); render();
-    } catch (e) { handleWriteError(e); }
-  });
+      state.selected = nid; render(); return true;
+    } catch (e) { handleWriteError(e); return false; }
+  }
   document.querySelectorAll(".uilangs button").forEach((b) => b.addEventListener("click", () => {
     uiLang = b.dataset.lang; try { localStorage.setItem("amed-ui-lang", uiLang); } catch (_) {}
     fillCC($("newCC"));
