@@ -1,0 +1,36 @@
+// Live "free shishas given" counter (public/stats). Run against the emulator: node tests/stats.test.mjs firestore.rules
+import fs from "node:fs"; import crypto from "node:crypto";
+import { initializeTestEnvironment, assertSucceeds, assertFails } from "@firebase/rules-unit-testing";
+import { doc, getDoc, setDoc, updateDoc, increment, serverTimestamp, Timestamp } from "firebase/firestore";
+const env = await initializeTestEnvironment({ projectId: "amed-cafe-stats", firestore: { rules: fs.readFileSync(process.argv[2], "utf8"), host: "127.0.0.1", port: 8080 } });
+await env.clearFirestore();
+const owner = env.authenticatedContext("own", { email: "amedcaferest@gmail.com", email_verified: true }).firestore();
+const staff = env.authenticatedContext("stf").firestore();
+const anon = env.unauthenticatedContext().firestore();
+await env.withSecurityRulesDisabled(async (c) => { const f = c.firestore();
+  await setDoc(doc(f, "invites/AMED-SALEEM1"), { name: "Saleem" }); await setDoc(doc(f, "staffclaims/stf"), { uid: "stf", code: "AMED-SALEEM1", name: "Saleem", t: 1 }); });
+let n = 0, bad = 0; const t = async (name, p, ok) => { n++; try { await (ok ? assertSucceeds(p) : assertFails(p)); console.log("ok  ", name); } catch (e) { bad++; console.log("FAIL", name, String(e.message).slice(0, 140)); } };
+const S = doc(owner, "public/stats"), ss = doc(staff, "public/stats"), sa = doc(anon, "public/stats");
+await t("staff cannot create the counter", setDoc(ss, { freeShisha: 32, updated: serverTimestamp() }), false);
+await t("staff +1 before the counter exists fails (so keep it a separate write)", updateDoc(ss, { freeShisha: increment(1), updated: serverTimestamp() }), false);
+await t("owner sets the starting number (no admin password set yet)", setDoc(S, { freeShisha: 32, updated: serverTimestamp() }), true);
+await t("anyone (website) can read it", getDoc(sa), true);
+await t("visitors cannot change it", updateDoc(sa, { freeShisha: increment(1), updated: serverTimestamp() }), false);
+await t("staff +1 when giving a free shisha", updateDoc(ss, { freeShisha: increment(1), updated: serverTimestamp() }), true);
+await t("staff -1 on undo", updateDoc(ss, { freeShisha: increment(-1), updated: serverTimestamp() }), true);
+await t("staff +5 refused", updateDoc(ss, { freeShisha: increment(5), updated: serverTimestamp() }), false);
+await t("staff setting any number refused", updateDoc(ss, { freeShisha: 999, updated: serverTimestamp() }), false);
+await t("staff fake time refused", updateDoc(ss, { freeShisha: increment(1), updated: Timestamp.fromMillis(1) }), false);
+await t("staff extra field refused", updateDoc(ss, { freeShisha: increment(1), updated: serverTimestamp(), x: 1 }), false);
+await t("cannot go below 0", (async () => { await env.withSecurityRulesDisabled(async (c) => setDoc(doc(c.firestore(), "public/stats"), { freeShisha: 0, updated: Timestamp.now() })); return updateDoc(ss, { freeShisha: increment(-1), updated: serverTimestamp() }); })(), false);
+// admin password set: owner corrections need unlocking, staff +1 still works
+const SALT = "0123456789abcdefSALT", PASS = "Amed-Admin-2026!";
+await env.withSecurityRulesDisabled(async (c) => setDoc(doc(c.firestore(), "adminkey/main"), { s: SALT, h: crypto.createHash("sha256").update(SALT + PASS).digest("hex") }));
+await t("locked: owner correction refused", setDoc(S, { freeShisha: 50, updated: serverTimestamp() }), false);
+await t("locked: owner tablet +1 when giving a reward still works", updateDoc(S, { freeShisha: increment(1), updated: serverTimestamp() }), true);
+await t("locked: staff +1 still works", updateDoc(ss, { freeShisha: increment(1), updated: serverTimestamp() }), true);
+await setDoc(doc(owner, "adminops/own"), { p: PASS, at: serverTimestamp() });
+await t("unlocked: owner sets any number", setDoc(S, { freeShisha: 40, updated: serverTimestamp() }), true);
+await t("meta still owner-only", setDoc(doc(staff, "public/meta"), { cafe: "x" }), false);
+await t("other public docs still refused", setDoc(doc(owner, "public/other"), { freeShisha: 1, updated: serverTimestamp() }), false);
+console.log(`\n${n - bad}/${n} passed`); await env.cleanup(); process.exit(bad ? 1 : 0);
