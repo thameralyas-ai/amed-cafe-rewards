@@ -253,6 +253,18 @@ section { padding: 56px 0 0; scroll-margin-top: 10px; }
 .tiers span { display: block; font-size: 11px; color: var(--muted); line-height: 1.3; margin-top: 3px; }
 .tiers .t1 b { color: #C98F6B; } .tiers .t2 b { color: #D9DEE3; } .tiers .t3 b { color: var(--gold2); } .tiers .t4 b { color: #B9C7D6; }
 .reward .btn { margin: 20px auto 0; max-width: 300px; }
+.fsc { position: relative; overflow: hidden; margin-top: 14px; border: 1px solid #D4A37355; border-radius: 24px; padding: 26px 22px; text-align: center; background: radial-gradient(80% 60% at 50% 0%, #6F4E3744, transparent); }
+.fsc .fscN { font-size: 88px; }
+.fscN { font-family: "Cormorant Garamond", Georgia, serif; font-weight: 600; font-variant-numeric: lining-nums tabular-nums; line-height: 1; color: var(--gold2); direction: ltr; transition: text-shadow 1s; }
+.fsc.done .fscN { text-shadow: 0 0 28px #E3B27D66; }
+.fscL { height: 2px; width: 0; margin: 12px auto 6px; background: linear-gradient(90deg, #D4A37300, var(--gold2), #D4A37300); transition: width 1.6s cubic-bezier(.2,.7,.2,1); }
+.fsc.go .fscL { width: min(280px, 70%); }
+.fsc .fscT { display: block; font-weight: 500; color: var(--ink); font-size: 17px; }
+.fsc .fscS { display: block; color: var(--muted); font-size: 13px; margin-top: 2px; }
+.fsc .shine { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(110deg, transparent 35%, #FFFFFF14 50%, transparent 65%); transform: translateX(-100%); }
+.fsc.done .shine { animation: fscSh 1.4s ease .1s; }
+@keyframes fscSh { to { transform: translateX(100%); } }
+@media (prefers-reduced-motion: reduce) { .fsc *, .fsc .shine { transition: none !important; animation: none !important; } }
 
 /* Events */
 .tl { border-inline-start: 1px solid var(--gold); margin-inline-start: 8px; padding-inline-start: 20px; }
@@ -514,7 +526,7 @@ footer small { display: block; margin-top: 14px; font-size: 12px; opacity: .7; }
 .orn::after { background: var(--leaf); border-radius: 0 100% 0 100%; width: 9px; height: 9px; top: -4px; }
 .badge { background: var(--leaf); }
 #rewards { background: linear-gradient(180deg, transparent, var(--leaf-bg) 18%, var(--leaf-bg) 82%, transparent); margin: 0 -20px; padding-left: 20px; padding-right: 20px; padding-bottom: 40px; }
-.reward { border-color: #9BA67666; background: radial-gradient(80% 60% at 50% 0%, #4D523A66, transparent); }
+.reward, .fsc { border-color: #9BA67666; background: radial-gradient(80% 60% at 50% 0%, #4D523A66, transparent); }
 .mc { background: linear-gradient(180deg, #3A2E26, #2B211B); }
 @media (min-width: 900px) { #rewards { margin: 0; border-radius: 30px; } }
 
@@ -604,6 +616,7 @@ footer > :not(.fx) { position: relative; z-index: 1; }
         <a class="btn pri" href="card/" data-t="checkCard"></a>
       </div>
     </div>
+    <div class="fsc" id="fsc"><i class="shine"></i><div class="fscN">0</div><div class="fscL"></div><span class="fscT" data-t="fscT"></span><span class="fscS" data-t="fscS"></span></div>
   </section>
 
   <div class="split">
@@ -685,7 +698,7 @@ footer > :not(.fx) { position: relative; z-index: 1; }
   const T = {
     en: {
       kicker: "Amed Cafe · Sharya, Duhok", h1a: "Your evening of", words: ["coffee", "shisha", "comfort"], shishas: ["Gold", "Copper", "Silver"], sub: "Slow coffee, smooth shisha and good company — every day until 1 AM.",
-      myCard: "My loyalty card", exploreMenu: "Explore the menu", open: "Open now", closed: "Closed · opens at 9:00 AM", hoursShort: "Every day · 9:00 AM – 1:00 AM",
+      fscT: "free shishas given so far", fscS: "with the Amed Cafe Smart Card", myCard: "My loyalty card", exploreMenu: "Explore the menu", open: "Open now", closed: "Closed · opens at 9:00 AM", hoursShort: "Every day · 9:00 AM – 1:00 AM",
       emailL: "Email", swipeHint: "Swipe, drag or use the arrows to change the flavour", soldOut: "Out of stock", prevF: "Previous flavour", nextF: "Next flavour", navOpen: "Open navigation", navClose: "Close navigation", navMenuSub: "Drinks & shisha, with prices", navCardSub: "Your stamps and rewards", newK: "Just arrived", newT: "Our new products", newBadge: "New", popular: "Best seller", barT: "From our bar", seeMenu: "See in the menu", seeFlyer: "See the flyer", menuK: "The menu", menuT: "Crafted for you", swipe: "Swipe for more · ", iqd: "IQD", menuNote: "Prices in IQD", sampleNote: "Sample menu · the full menu is coming soon",
       rewK: "Amed rewards", rewT: "Buy {n}, the {nth} is free", rewP: "Separate cards for drinks and shisha — just give your phone number at the counter. Free rewards are valid for {d} days.",
       progRow: "Buy {n}, get a {reward}",
@@ -700,7 +713,7 @@ footer > :not(.fx) { position: relative; z-index: 1; }
     },
     ar: {
       kicker: "Amed Cafe · شاريا، دهوك", h1a: "أمسية من", words: ["القهوة", "الأركيلة", "الراحة"], shishas: ["ذهبية", "نحاسية", "فضية"], sub: "قهوة على مهل، أركيلة ناعمة وصحبة طيبة — كل يوم حتى الساعة 1 ليلاً.",
-      myCard: "بطاقة الولاء الخاصة بي", exploreMenu: "تصفّح القائمة", open: "مفتوح الآن", closed: "مغلق · نفتح الساعة 9:00 صباحاً", hoursShort: "كل يوم · 9:00 صباحاً – 1:00 ليلاً",
+      fscT: "أركيلة مجانية قدّمناها حتى الآن", fscS: "مع بطاقة امد كافى الذكية", myCard: "بطاقة الولاء الخاصة بي", exploreMenu: "تصفّح القائمة", open: "مفتوح الآن", closed: "مغلق · نفتح الساعة 9:00 صباحاً", hoursShort: "كل يوم · 9:00 صباحاً – 1:00 ليلاً",
       emailL: "البريد الإلكتروني", swipeHint: "اسحب أو استخدم الأسهم لتغيير النكهة", soldOut: "نفدت الكمية", prevF: "النكهة السابقة", nextF: "النكهة التالية", navOpen: "فتح القائمة الرئيسية", navClose: "إغلاق القائمة الرئيسية", navMenuSub: "المشروبات والأركيلة مع الأسعار", navCardSub: "أختامك ومكافآتك", newK: "وصل حديثاً", newT: "منتجاتنا الجديدة", newBadge: "جديد", popular: "الأكثر طلباً", barT: "من مشروباتنا", seeMenu: "اعرضه في القائمة", seeFlyer: "شاهد الإعلان", menuK: "القائمة", menuT: "حُضّرت لك بعناية", swipe: "اسحب للمزيد · ", iqd: "د.ع", menuNote: "الأسعار بالدينار العراقي", sampleNote: "قائمة تجريبية · القائمة الكاملة قريباً",
       rewK: "مكافآت Amed", rewT: "اشترِ {n} واحصل على ال{nth} مجاناً", rewP: "بطاقتان منفصلتان للمشروبات والأركيلة — فقط أعطِ رقم هاتفك عند الكاونتر. المكافآت المجانية صالحة لمدة {d} يوماً.",
       progRow: "اشترِ {n} واحصل على {reward}",
@@ -715,7 +728,7 @@ footer > :not(.fx) { position: relative; z-index: 1; }
     },
     ku: {
       kicker: "Amed Cafe · شاریا، دهۆک", h1a: "ئێڤارەکا", words: ["قەهوێ", "نێرگەلێ", "ئارامیێ"], shishas: ["زێڕین", "مسین", "زیڤین"], sub: "قەهوەیەکا خۆش، نێرگەلەکا نەرم و هەڤالینیەکا باش — هەمی رۆژ هەتا دەمژمێر 1ێ شەڤێ.",
-      myCard: "کارتا من", exploreMenu: "مێنیوێ ببینە", open: "نوکە ڤەکریە", closed: "گرتیە · دەمژمێر 9:00 سپێدێ ڤەدبیت", hoursShort: "هەمی رۆژ · 9:00 سپێدێ – 1:00 شەڤێ",
+      fscT: "نێرگەلێن بێ بەرامبەر هەتا نوکە هاتینە دان", fscS: "ب کارتا ئامد کافێ یا زیرەک", myCard: "کارتا من", exploreMenu: "مێنیوێ ببینە", open: "نوکە ڤەکریە", closed: "گرتیە · دەمژمێر 9:00 سپێدێ ڤەدبیت", hoursShort: "هەمی رۆژ · 9:00 سپێدێ – 1:00 شەڤێ",
       emailL: "ئیمەیل", swipeHint: "تبلا خۆ بکێشە یان تیران بکاربینە بۆ گوهۆڕینا تامێ", soldOut: "نەمایە", prevF: "تاما بەری", nextF: "تاما پشتی", navOpen: "ڤەکرنا لیستێ", navClose: "گرتنا لیستێ", navMenuSub: "ڤەخوارن و نێرگەلە، دگەل بهایان", navCardSub: "مۆر و خەلاتێن تە", newK: "تازە گەهشتیە", newT: "بەرهەمێن مە یێن نوو", newBadge: "نوو", popular: "پتر دهێتە داخوازکرن", barT: "ژ ڤەخوارنێن مە", seeMenu: "د مێنیوێ دا ببینە", seeFlyer: "پۆستەرێ ببینە", menuK: "مێنیو", menuT: "بۆ تە هاتیە ئامادەکرن", swipe: "بۆ زێدەتر بکێشە · ", iqd: "د.ع", menuNote: "بها ب دینارێن عێراقی", sampleNote: "مێنیوەکێ نموونەیە · مێنیوێ تەمام ب زوویی دێ هێت",
       rewK: "خەلاتێن Amed", rewT: "{n} بکڕە، یا {nth} بێ بەرامبەرە", rewP: "کارتێن جودا بۆ ڤەخوارن و نێرگەلێ — تنێ ژمارا مۆبایلا خۆ ل کاونتەری بدە. خەلاتێن بێ بەرامبەر بۆ ماوێ {d} رۆژان دمینن.",
       progRow: "{n} بکڕە، {reward} وەربگرە",
@@ -730,7 +743,7 @@ footer > :not(.fx) { position: relative; z-index: 1; }
     },
     de: {
       kicker: "Amed Cafe · Sharya, Duhok", h1a: "Ihr Abend mit", words: ["Kaffee", "Shisha", "Gemütlichkeit"], shishas: ["Gold", "Kupfer", "Silber"], sub: "Kaffee in Ruhe genießen, sanfte Shisha und gute Gesellschaft – täglich bis 1 Uhr nachts.",
-      myCard: "Meine Treuekarte", exploreMenu: "Zur Getränkekarte", open: "Jetzt geöffnet", closed: "Geschlossen · öffnet um 9:00 Uhr", hoursShort: "Täglich · 9:00 – 1:00 Uhr",
+      fscT: "Gratis-Shishas bisher verschenkt", fscS: "mit der Amed Cafe Smart Card", myCard: "Meine Treuekarte", exploreMenu: "Zur Getränkekarte", open: "Jetzt geöffnet", closed: "Geschlossen · öffnet um 9:00 Uhr", hoursShort: "Täglich · 9:00 – 1:00 Uhr",
       emailL: "E-Mail", swipeHint: "Wischen, ziehen oder Pfeile nutzen, um die Sorte zu wechseln", soldOut: "Ausverkauft", prevF: "Vorherige Sorte", nextF: "Nächste Sorte", navOpen: "Navigation öffnen", navClose: "Navigation schließen", navMenuSub: "Getränke & Shisha, mit Preisen", navCardSub: "Ihre Stempel und Prämien", newK: "Neu eingetroffen", newT: "Unsere neuen Produkte", newBadge: "Neu", popular: "Bestseller", barT: "Von unserer Bar", seeMenu: "In der Karte ansehen", seeFlyer: "Flyer ansehen", menuK: "Die Karte", menuT: "Mit Sorgfalt für Sie zubereitet", swipe: "Wischen für mehr · ", iqd: "IQD", menuNote: "Preise in IQD", sampleNote: "Beispielkarte · die vollständige Karte folgt in Kürze",
       rewK: "Amed-Prämien", rewT: "Kaufen Sie {n}, das {nth} ist gratis", rewP: "Getrennte Karten für Getränke und Shisha – nennen Sie einfach an der Theke Ihre Telefonnummer. Gratis-Prämien sind {d} Tage gültig.",
       progRow: "{n} kaufen – {reward} erhalten",
@@ -1267,6 +1280,32 @@ footer > :not(.fx) { position: relative; z-index: 1; }
   // Cafe info (reward programs, levels, offers, events): from the loyalty database (Firestore document public/meta,
   // the same one the card page reads), fetched over Firestore's plain web API so the homepage doesn't need the
   // large Firebase library. If that fails, these sections simply stay hidden.
+  // Free shishas given with the Smart Card (Thamir chose sample A: count-up with a gold glow).
+  // Live number: Firestore public/stats.freeShisha, which the staff tablet raises by 1 with each free shisha it gives
+  // (and lowers by 1 on undo). Until that answers (or if it fails), FREE_SHISHA_START is shown.
+  (() => {
+    const FREE_SHISHA_START = 26; // Thamir's count up to the end of November 2026
+    const STATS_URL = "https://firestore.googleapis.com/v1/projects/amed-cafe/databases/(default)/documents/public/stats?key=AIzaSyBL1jUUtB8uQ26jTj3aoBjOJrRWHJuErVI";
+    const box = $("fsc"); if (!box) return;
+    const out = box.querySelector(".fscN");
+    const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let shown = 0, target = FREE_SHISHA_START, seen = false, raf = 0;
+    const run = () => {
+      cancelAnimationFrame(raf); box.classList.add("go");
+      if (still) { shown = target; out.textContent = num(target); box.classList.add("done"); return; }
+      const from = shown, to = target, t0 = performance.now(), ms = Math.min(1800, 600 + Math.abs(to - from) * 60);
+      const step = (t) => { const p = Math.min(1, (t - t0) / ms); shown = Math.round(from + (to - from) * (1 - (1 - p) ** 3)); out.textContent = num(shown);
+        if (p < 1) raf = requestAnimationFrame(step); else { box.classList.remove("done"); void box.offsetWidth; box.classList.add("done"); } };
+      raf = requestAnimationFrame(step);
+    };
+    out.textContent = num(0);
+    if ("IntersectionObserver" in window) { const io = new IntersectionObserver((es) => { if (es[0].isIntersecting) { seen = true; io.disconnect(); run(); } }, { threshold: 0.4 }); io.observe(box); }
+    else { seen = true; run(); }
+    fetch(STATS_URL, { cache: "no-store" }).then((r) => r.ok ? r.json() : null).then((d) => {
+      const v = d && d.fields && d.fields.freeShisha ? Number(d.fields.freeShisha.integerValue ?? d.fields.freeShisha.doubleValue) : NaN;
+      if (Number.isFinite(v) && v >= 0 && v !== target) { target = Math.round(v); if (seen) run(); }
+    }).catch(() => {});
+  })();
   const META_URL = "https://firestore.googleapis.com/v1/projects/amed-cafe/databases/(default)/documents/public/meta?key=AIzaSyBL1jUUtB8uQ26jTj3aoBjOJrRWHJuErVI";
   const fsVal = (v) => !v ? null : "stringValue" in v ? v.stringValue : "integerValue" in v ? Number(v.integerValue) : "doubleValue" in v ? v.doubleValue
     : "booleanValue" in v ? v.booleanValue : "timestampValue" in v ? v.timestampValue : "arrayValue" in v ? (v.arrayValue.values || []).map(fsVal)
