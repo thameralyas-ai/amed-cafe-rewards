@@ -118,6 +118,13 @@
     if (!r.ok) throw giftErr(r.status === 403 ? "invalid_argument" : "unavailable");
     try { return await r.json(); } catch (_) { return {}; }
   }
+  /* ---------- Website "free shishas given" counter, public/stats.freeShisha: +1 on a free shisha, -1 on its undo.
+     Best effort and online only: never part of the reward write, errors are ignored (no doc yet, refused, offline). ---------- */
+  window.AmedStats = {
+    bumpShisha: (n) => restCommit((p) => [{ transform: { document: p + "public/stats", fieldTransforms: [
+      { fieldPath: "freeShisha", increment: { integerValue: String(n > 0 ? 1 : -1) } },
+      { fieldPath: "updated", setToServerValue: "REQUEST_TIME" }] }, currentDocument: { exists: true } }]).then(() => true, () => false),
+  };
   window.AmedAdmin = {
     isUnlocked: () => Date.now() < adminUntil,
     onChange: (f) => adminFns.add(f),
