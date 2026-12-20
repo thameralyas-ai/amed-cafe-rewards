@@ -115,15 +115,20 @@
     const db = "projects/" + CONFIG.projectId + "/databases/(default)", base = EMU ? "http://127.0.0.1:8080/v1/" : "https://firestore.googleapis.com/v1/";
     let r; try { r = await fetch(base + db + "/documents:commit", { method: "POST", keepalive: true, headers: { "content-type": "application/json", Authorization: "Bearer " + (await u.getIdToken()) }, body: JSON.stringify({ writes: writes(db + "/documents/") }) }); }
     catch (_) { throw giftErr("offline"); }
-    if (!r.ok) throw giftErr(r.status === 403 ? "invalid_argument" : "unavailable");
+    if (!r.ok) { const e = giftErr(r.status === 403 ? "invalid_argument" : "unavailable"); e.status = r.status; try { e.body = (await r.text()).replace(/\s+/g, " ").slice(0, 200); } catch (_) {} throw e; }
     try { return await r.json(); } catch (_) { return {}; }
   }
   /* ---------- Website "free shishas given" counter, public/stats.freeShisha: +1 on a free shisha, -1 on its undo.
      Best effort and online only: never part of the reward write, errors are ignored (no doc yet, refused, offline). ---------- */
+  // Last result of a counter update, kept on this tablet so the owner can see it in Settings (it never blocks anything).
+  const note = (n, r) => { if (!/^ok/.test(r)) console.warn("free-shisha counter:", r); try { localStorage.setItem("amed-stats-last", JSON.stringify({ t: Date.now(), n: n > 0 ? 1 : -1, r })); } catch (_) {} };
   window.AmedStats = {
     bumpShisha: (n) => restCommit((p) => [{ transform: { document: p + "public/stats", fieldTransforms: [
       { fieldPath: "freeShisha", increment: { integerValue: String(n > 0 ? 1 : -1) } },
-      { fieldPath: "updated", setToServerValue: "REQUEST_TIME" }] }, currentDocument: { exists: true } }]).then(() => true, () => false),
+      { fieldPath: "updated", setToServerValue: "REQUEST_TIME" }] }, currentDocument: { exists: true } }]).then(
+      (res) => { note(n, "ok " + (((res.writeResults || [])[0] || {}).transformResults || [{}])[0].integerValue); return true; },
+      (e) => { note(n, e.status ? e.status + " " + (e.body || "") : (e.code || String(e && e.message || e))); return false; }),
+    last: () => { try { return JSON.parse(localStorage.getItem("amed-stats-last") || "null"); } catch (_) { return null; } },
   };
   window.AmedAdmin = {
     isUnlocked: () => Date.now() < adminUntil,

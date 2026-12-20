@@ -835,6 +835,7 @@ body.counter .card-head h2 { font-size: 2.4rem; }
     <label class="f">Event invitation<textarea id="sMsgEvent"></textarea></label>
     <label class="f">Staff invitation<textarea id="sMsgStaff"></textarea></label>
 
+    <p class="hint" id="statsDiag" hidden></p>
     <h4>Admin password</h4>
     <div id="adminBox" class="adminbox"></div>
 
@@ -870,7 +871,7 @@ body.counter .card-head h2 { font-size: 2.4rem; }
 <!-- Inspection deterrent (UX only, not a security control: see js/guard.js and SECURITY.md) -->
 <script src="../js/guard.js"></script>
 <script src="../vendor/amed-firebase.js"></script>
-<script src="bridge.js?v=20261220b"></script>
+<script src="bridge.js?v=20261220c"></script>
 <script src="../vendor/qrcode.min.js"></script>
 <script>
 (() => {
@@ -2216,6 +2217,10 @@ body.counter .card-head h2 { font-size: 2.4rem; }
     chip.textContent = ""; chip.append(el("span", { text: "🔓 " + t("Admin unlocked") }), el("button", { type: "button", text: t("Lock"), onclick: () => { AmedAdmin.lock(); if (!$("settings").hidden) closeSettings(); if (!$("staffDlg").hidden) { $("staffDlg").hidden = true; } } }));
   }
   if (window.AmedAdmin) AmedAdmin.onChange(() => { renderAdminChip(); if (!$("settings").hidden) renderAdminBox(); });
+  function renderStatsDiag() {   // the website free-shisha counter: what the database said last time (Settings is owner-only)
+    const p = $("statsDiag"), l = window.AmedStats && window.AmedStats.last(); p.hidden = !l; if (!l) return;
+    p.textContent = t("Website free-shisha counter, last update ({when}, {n}): {r}", { when: new Date(l.t).toLocaleString("en-GB"), n: l.n > 0 ? "+1" : "−1", r: l.r });
+  }
   function renderAdminBox() {
     const box = $("adminBox"); box.textContent = ""; const set = !!state.settings.adminLock;
     box.append(el("p", { class: "lead", text: set ? t("Settings, Staff, removing members and cancelling gifts need the admin password. The database checks it.") : t("No admin password yet. Set one so Settings, Staff, removing members and cancelling gifts need it.") }));
@@ -2354,7 +2359,7 @@ body.counter .card-head h2 { font-size: 2.4rem; }
     $("sShowPerks").checked = !!s.showPerks;
     $("sOpen").value = s.openFrom || ""; $("sClose").value = s.openTo || ""; $("sCafeWa").value = s.cafeWhatsApp || ""; $("sJoinOn").checked = !!s.joinEnabled;
     showLang("ku", true);
-    $("sErr").hidden = true; $("settings").hidden = false; drawQR(); renderAdminBox();
+    $("sErr").hidden = true; $("settings").hidden = false; drawQR(); renderAdminBox(); renderStatsDiag();
   }
   function closeSettings() { $("settings").hidden = true; adminLockNow(); }
   function drawQR() {
