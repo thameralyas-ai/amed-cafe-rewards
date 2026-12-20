@@ -1251,16 +1251,16 @@
    "img": "media/offers/card.webp",
    "link": "card",
    "title": {
-    "en": "Loyalty card",
-    "ar": "بطاقة الولاء",
-    "ku": "کارتا ئامەد",
-    "de": "Treuekarte"
+    "en": "Amed Cafe Smart Card",
+    "ar": "بطاقة امد كافى الذكية",
+    "ku": "کارتا ئامد کافێ یا زیرەک",
+    "de": "Amed Cafe Smart Card"
    },
    "text": {
-    "en": "Get our loyalty card: your 8th shisha is free",
-    "ar": "احصل على بطاقة الولاء: الأركيلة الثامنة مجاناً",
-    "ku": "کارتا مە وەرگرە: نێرگەلا 8ەمین بێ بەرامبەرە",
-    "de": "Holen Sie sich unsere Treuekarte: Ihre 8. Shisha ist gratis"
+    "en": "Get the Amed Cafe Smart Card: your 8th shisha is free",
+    "ar": "احصل على بطاقة امد كافى الذكية: الأركيلة الثامنة مجاناً",
+    "ku": "کارتا ئامد کافێ یا زیرەک وەرگرە: نێرگەلا 8ەمین بێ بەرامبەرە",
+    "de": "Holen Sie sich die Amed Cafe Smart Card: Ihre 8. Shisha ist gratis"
    }
   },
   {
