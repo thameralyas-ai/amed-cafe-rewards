@@ -93,7 +93,22 @@ service cloud.firestore {
       allow get: if true;
       allow list: if false;
       allow create, update: if docId == 'meta' && isOwner() && unlocked() && validMeta(request.resource.data);
+      // Live "free shishas given" counter on the website. The owner sets or corrects it (after unlocking);
+      // staff can only move it by exactly one, up when they give a free shisha and down when they undo it.
+      allow create: if docId == 'stats' && isOwner() && unlocked() && validStats(request.resource.data);
+      allow update: if docId == 'stats' && validStats(request.resource.data) && (
+        (isOwner() && unlocked())
+        || (isStaff()
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['freeShisha', 'updated'])
+            && (request.resource.data.freeShisha == resource.data.freeShisha + 1
+                || request.resource.data.freeShisha == resource.data.freeShisha - 1)
+            && request.resource.data.updated == request.time));
       allow delete: if false;
+    }
+    function validStats(d) {
+      return d.keys().hasOnly(['freeShisha', 'updated'])
+        && d.freeShisha is int && d.freeShisha >= 0 && d.freeShisha <= 1000000
+        && d.updated is timestamp;
     }
     function validMeta(d) {
       return d.keys().hasOnly(['updated', 'cafe', 'countryCode', 'staffLink', 'expiryDays', 'programs',
