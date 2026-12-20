@@ -8,7 +8,7 @@
 <link rel="icon" href="../icon-192.png">
 </head>
 <body>
-<title>Amed Cafe Stamp Card</title>
+<title>Amed Cafe Smart Card · Staff</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gloock&family=Figtree:wght@400;500;600;700&family=JetBrains+Mono:wght@500&family=Noto+Sans+Arabic:wght@400;600;700&display=swap">
@@ -473,7 +473,7 @@ body.counter .card-head h2 { font-size: 2.4rem; }
   <header class="top">
     <div class="brand">
       <h1><img class="logo" src="../logo.png" alt="Amed Cafe" width="640" height="289"></h1>
-      <p class="tagline">Loyalty stamp card</p>
+      <p class="tagline">Amed Cafe Smart Card</p>
     </div>
     <div class="stats" aria-label="Today">
       <div><b id="stMembers">0</b><span>Members</span></div>
@@ -884,7 +884,7 @@ body.counter .card-head h2 { font-size: 2.4rem; }
 
   const MSG = {
     en: {
-      welcome: "Welcome to the {cafe} loyalty card, {name}! Every drink or shisha you order gets a stamp, and after {needed} stamps your next one is free. Check your card anytime: {link} (PIN: {pin})",
+      welcome: "Welcome to the Amed Cafe Smart Card, {name}! Every drink or shisha you order gets a stamp, and after {needed} stamps your next one is free. Check your card anytime: {link} (PIN: {pin})",
       ready: "Hi {name}! Your {reward} is waiting for you at {cafe}. Come by anytime and give your phone number at the counter to collect it.",
       expiring: "Hi {name}, your {reward} at {cafe} expires on {expires}. Come by before then to enjoy it!",
       away: "Hi {name}, we miss you at {cafe}! You have {stamps} of {needed} stamps on your {card} card. Just {left} more to your {reward}.",
@@ -895,7 +895,7 @@ body.counter .card-head h2 { font-size: 2.4rem; }
       staffInvite: "Hi {name}! You're invited to join the {cafe} staff tool. 1) Open {staffLink} 2) Sign in with your Google account. 3) Enter this staff code: {code}",
     },
     ar: {
-      welcome: "أهلاً بك في بطاقة ولاء {cafe} يا {name}! كل مشروب أو أركيلة تطلبها تحصل على ختم، وبعد {needed} أختام يكون التالي مجاناً. تابع بطاقتك في أي وقت: {link} (الرمز السري: {pin})",
+      welcome: "أهلاً بك في بطاقة امد كافى الذكية يا {name}! كل مشروب أو أركيلة تطلبها تحصل على ختم، وبعد {needed} أختام يكون التالي مجاناً. تابع بطاقتك في أي وقت: {link} (الرمز السري: {pin})",
       ready: "مرحباً {name}! {reward} بانتظارك في {cafe}. تفضّل بزيارتنا في أي وقت وأعطِ رقم هاتفك عند الكاونتر لاستلامه.",
       expiring: "مرحباً {name}، {reward} في {cafe} ينتهي بتاريخ {expires}. تفضّل بزيارتنا قبل ذلك!",
       away: "مرحباً {name}، اشتقنا لك في {cafe}! لديك {stamps} من {needed} أختام على بطاقة {card}. باقي {left} فقط على {reward}.",
@@ -906,7 +906,7 @@ body.counter .card-head h2 { font-size: 2.4rem; }
       staffInvite: "مرحباً {name}! أنت مدعو للانضمام إلى أداة فريق {cafe}. 1) افتح {staffLink} 2) سجّل الدخول بحساب Google الخاص بك. 3) أدخل رمز الفريق: {code}",
     },
     ku: {
-      welcome: "{name}، خێرهاتی بۆ کارتا دلسۆزیێ یا {cafe}! ل گەل هەر ڤەخوارنەکێ یان نێرگەلەکێ تو دێ مۆرەکێ وەرگری، و پشتی {needed} مۆران یا دویڤدا بێ بەرامبەرە. هەر دەمەکێ تە بڤێت کارتا خۆ ببینە: {link} (ژمارا نهێنی: {pin})",
+      welcome: "{name}، خێرهاتی بۆ کارتا ئامد کافێ یا زیرەک! ل گەل هەر ڤەخوارنەکێ یان نێرگەلەکێ تو دێ مۆرەکێ وەرگری، و پشتی {needed} مۆران یا دویڤدا بێ بەرامبەرە. هەر دەمەکێ تە بڤێت کارتا خۆ ببینە: {link} (ژمارا نهێنی: {pin})",
       ready: "سلاڤ {name}! {reward} ل {cafe} ل هیڤیا تەیە. هەر دەمەکێ تە بڤێت وەرە و ژمارا مۆبایلا خۆ ل کاونتەری بێژە دا وەرگری.",
       expiring: "سلاڤ {name}، {reward} یا تە ل {cafe} دێ ل {expires} ب دووماهی هێت. بەری هینگێ وەرە دا خۆشیێ ژێ ببەی!",
       away: "سلاڤ {name}، ئەم بێریا تە دکەین ل {cafe}! تە {stamps} ژ {needed} مۆران ل سەر کارتا {card} هەنە. تنێ {left} مای بۆ {reward}.",
@@ -944,6 +944,7 @@ body.counter .card-head h2 { font-size: 2.4rem; }
     messages: MSG,
   };
   const KINDS = ["welcome", "ready", "expiring", "away", "feedback", "review", "birthday", "event", "staffInvite"];
+  const OLD_WELCOME = {"en": "Welcome to the {cafe} loyalty card, {name}! Every drink or shisha you order gets a stamp, and after {needed} stamps your next one is free. Check your card anytime: {link} (PIN: {pin})", "ar": "أهلاً بك في بطاقة ولاء {cafe} يا {name}! كل مشروب أو أركيلة تطلبها تحصل على ختم، وبعد {needed} أختام يكون التالي مجاناً. تابع بطاقتك في أي وقت: {link} (الرمز السري: {pin})", "ku": "{name}، خێرهاتی بۆ کارتا دلسۆزیێ یا {cafe}! ل گەل هەر ڤەخوارنەکێ یان نێرگەلەکێ تو دێ مۆرەکێ وەرگری، و پشتی {needed} مۆران یا دویڤدا بێ بەرامبەرە. هەر دەمەکێ تە بڤێت کارتا خۆ ببینە: {link} (ژمارا نهێنی: {pin})"};
   const KIND_FIELD = { welcome: "sMsgWelcome", ready: "sMsgReady", expiring: "sMsgExpiring", away: "sMsgAway", feedback: "sMsgFeedback", review: "sMsgReview", birthday: "sMsgBirthday", event: "sMsgEvent", staffInvite: "sMsgStaff" };
   const PERMS = [["stamp", "Add stamps"], ["reward", "Give rewards & gifts"], ["undo", "Undo"], ["addMember", "Add new members"], ["editMember", "Edit members & PINs"], ["deleteMember", "Remove members"], ["message", "Messages, ratings & follow-ups"], ["reports", "See reports"], ["export", "Export & backup"], ["approve", "Approve extra stamps (over the daily limit or too soon)"], ["giftcards", "Sell gift cards"], ["matches", "Add matches & enter scores"]];
   const PRESETS = { barista: ["stamp", "reward", "addMember", "message", "giftcards"], manager: ["stamp", "reward", "undo", "addMember", "editMember", "message", "reports", "export", "approve", "giftcards", "matches"] };
@@ -1185,7 +1186,7 @@ body.counter .card-head h2 { font-size: 2.4rem; }
   /* ---------- staff screen translations (keyed by the English text) ---------- */
   const UI = {
     ar: {
-      "Loyalty stamp card": "بطاقة ختم الولاء", "Members": "الأعضاء", "Stamps today": "أختام اليوم", "Rewards today": "مكافآت اليوم", "To follow up": "للمتابعة",
+      "Amed Cafe Smart Card": "بطاقة امد كافى الذكية", "Members": "الأعضاء", "Stamps today": "أختام اليوم", "Rewards today": "مكافآت اليوم", "To follow up": "للمتابعة",
       "Counter mode": "وضع الكاونتر", "Reports": "التقارير", "Staff": "الفريق", "Settings": "الإعدادات", "Guide": "الدليل", "Follow-ups": "المتابعات",
       "Phone, name or member code": "الهاتف أو الاسم أو رمز العضو", "New member": "عضو جديد",
       "Type the phone number or scan the customer's QR code, then press Enter.": "اكتب رقم الهاتف أو امسح رمز QR الخاص بالزبون ثم اضغط Enter.",
@@ -1196,7 +1197,7 @@ body.counter .card-head h2 { font-size: 2.4rem; }
       "Add member": "إضافة العضو", "Cancel": "إلغاء", "Loading members…": "جارٍ تحميل الأعضاء…", "Your loyal customers will appear here.": "سيظهر زبائنك الأوفياء هنا.",
       "No member found": "لم يتم العثور على عضو", "Press Enter to add this number as a new member.": "اضغط Enter لإضافة هذا الرقم كعضو جديد.",
       "Check the number, or add them as a new member.": "تحقق من الرقم، أو أضفه كعضو جديد.", "No members yet": "لا يوجد أعضاء بعد",
-      "Tap New member to give your first customer a stamp card.": "اضغط «عضو جديد» لإعطاء أول زبون بطاقة أختام.",
+      "Tap New member to give your first customer an Amed Cafe Smart Card.": "اضغط «عضو جديد» لإعطاء أول زبون بطاقة امد كافى الذكية.",
       "Birthdays this week": "أعياد الميلاد هذا الأسبوع", "Free reward waiting": "مكافأة مجانية بانتظار الاستلام", "Reward expiring soon": "مكافأة ستنتهي قريباً",
       "Haven't visited lately": "لم يزوروا مؤخراً", "Next event": "الفعالية القادمة", "Call now": "اتصل الآن", "Waiting": "بالانتظار", "Away": "غائب", "Gift given": "تم إعطاء الهدية",
       "Copy number to call": "انسخ الرقم للاتصال", "Mark contacted": "تم التواصل", "Give gift": "أعطِ الهدية", "No WhatsApp consent. Call instead.": "لا توجد موافقة على واتساب. اتصل بدلاً من ذلك.",
@@ -1290,7 +1291,7 @@ body.counter .card-head h2 { font-size: 2.4rem; }
       "Wrong PIN. Try again.": "پین خەلەتە. دووبارە هەول بدە.",
       "Enter your PIN.": "پینێ خۆ بنڤیسە.",
       "Back": "زڤڕین",
-      "Loyalty stamp card": "کارتا مۆرێن دلسۆزیێ", "Members": "ئەندام", "Stamps today": "مۆرێن ئەڤرۆ", "Rewards today": "خەلاتێن ئەڤرۆ", "To follow up": "بۆ دویڤچوونێ",
+      "Amed Cafe Smart Card": "کارتا ئامد کافێ یا زیرەک", "Members": "ئەندام", "Stamps today": "مۆرێن ئەڤرۆ", "Rewards today": "خەلاتێن ئەڤرۆ", "To follow up": "بۆ دویڤچوونێ",
       "Counter mode": "شێوازێ کاونتەری", "Reports": "راپۆرت", "Staff": "ستاف", "Settings": "رێکخستن", "Guide": "رێبەر", "Follow-ups": "دویڤچوون",
       "Phone, name or member code": "مۆبایل، ناڤ یان کۆدێ ئەندامی", "New member": "ئەندامێ نوو",
       "Type the phone number or scan the customer's QR code, then press Enter.": "ژمارا مۆبایلێ بنڤیسە یان کۆدێ QR یێ کڕیاری بخوینە، پاشان Enter بکە.",
@@ -1301,7 +1302,7 @@ body.counter .card-head h2 { font-size: 2.4rem; }
       "Add member": "ئەندامی زێدە بکە", "Cancel": "پاشگەزبوون", "Loading members…": "ئەندام د هێنە بارکرن…", "Your loyal customers will appear here.": "کڕیارێن تە یێن دلسۆز دێ ل ڤێرە دیار بن.",
       "No member found": "چ ئەندام نەهاتنە دیتن", "Press Enter to add this number as a new member.": "Enter بکە دا ئەڤێ ژمارێ وەک ئەندامەکێ نوو زێدە بکەی.",
       "Check the number, or add them as a new member.": "ژمارێ بپشکنە، یان وەک ئەندامەکێ نوو زێدە بکە.", "No members yet": "هێشتا چ ئەندام نینن",
-      "Tap New member to give your first customer a stamp card.": "ل سەر «ئەندامێ نوو» بدە دا کارتا مۆران بدەیە ئێکەم کڕیاری.",
+      "Tap New member to give your first customer an Amed Cafe Smart Card.": "ل سەر «ئەندامێ نوو» بدە دا کارتا ئامد کافێ یا زیرەک بدەیە ئێکەم کڕیاری.",
       "Birthdays this week": "رۆژبوونێن ئەڤ حەفتیێ", "Free reward waiting": "خەلاتا بێ بەرامبەر ل هیڤیێیە", "Reward expiring soon": "خەلات نێزیکە ب دووماهی بهێت",
       "Haven't visited lately": "ڤێ دووماهیێ نەهاتینە", "Next event": "بۆنەیا دی", "Call now": "نوکە تەلەفۆن بکە", "Waiting": "ل هیڤیێ", "Away": "نەهاتیە", "Gift given": "دیاری هاتە دان",
       "Copy number to call": "ژمارێ کۆپی بکە بۆ تەلەفۆنێ", "Mark contacted": "پەیوەندی هاتە کرن", "Give gift": "دیاریێ بدە", "No WhatsApp consent. Call instead.": "رەزامەندیا واتسئاپێ نینە. تەلەفۆن بکە.",
@@ -1637,7 +1638,7 @@ body.counter .card-head h2 { font-size: 2.4rem; }
       $("emptyText").textContent = digits(state.query).length >= 6 ? "Press Enter to add this number as a new member." : "Check the number, or add them as a new member.";
     } else {
       $("emptyTitle").textContent = "No members yet";
-      $("emptyText").textContent = "Tap New member to give your first customer a stamp card.";
+      $("emptyText").textContent = "Tap New member to give your first customer an Amed Cafe Smart Card.";
     }
   }
 
@@ -2425,6 +2426,8 @@ body.counter .card-head h2 { font-size: 2.4rem; }
     const m = structuredClone(MSG);
     if (d.messages) for (const l of ["en", "ar", "ku"]) m[l] = { ...m[l], ...(d.messages[l] || {}) };
     else { if (d.msgWelcome) m.en.welcome = d.msgWelcome; if (d.msgReady) m.en.ready = d.msgReady; if (d.msgAway) m.en.away = d.msgAway; }
+    // The card was renamed (Amed Cafe Smart Card): a saved welcome that is still the old built-in text gets the new one. Edited ones stay as written.
+    for (const l of ["en", "ar", "ku"]) if (m[l].welcome === OLD_WELCOME[l]) m[l].welcome = MSG[l].welcome;
     s.messages = m;
     state.settings = s;
   }
@@ -2644,7 +2647,7 @@ body.counter .card-head h2 { font-size: 2.4rem; }
     try {
       const from = ymd(Date.now() - 365 * DAY);
       const [acts, invs] = await Promise.all([state.db.collection("activity").where("date", ">=", from).get(), state.db.collection("invites").get()]);
-      const backup = { app: "Amed Cafe stamp card", version: 3, exportedAt: new Date().toISOString(), settings: state.settings,
+      const backup = { app: "Amed Cafe Smart Card", version: 3, exportedAt: new Date().toISOString(), settings: state.settings,
         customers: [...state.base.values()], invites: invs.docs.map((d) => ({ id: d.id, ...d.data() })), activity: acts.docs.map((d) => ({ id: d.id, ...d.data() })) };
       saveFile("amed-cafe-backup-" + ymd(Date.now()) + ".json", JSON.stringify(backup, null, 1));
     } catch (_) { toast("The backup couldn't be made. Check the connection and try again."); }
