@@ -155,7 +155,7 @@ GALLERY=[
 # Offers (Thamir, 11 Nov 2026). Shown at the top of the QR menu and in the website's "Offers & events".
 # img: card picture in media/offers/ (combo = Amed shisha + Thamir's tea photo + CC0 water bottle, Wikimedia Commons;
 # dice = Amed's backgammon table, Instagram; card = the three Amed shishas; match = CC0 football, Wikimedia Commons).
-# price/was in IQD (optional); link: "card" = button to the loyalty card page.
+# price/was in IQD (optional); link: "card" = button to the Amed Cafe Smart Card page.
 T3=lambda en,ar,ku:{"en":en,"ar":ar,"ku":ku}
 OFFERS=[
  {"id":"shisha-combo","img":"media/offers/combo.webp","price":5000,"was":6750,
@@ -166,8 +166,8 @@ OFFERS=[
   "title":T3("Roll the dice","ارمِ النرد","زارێ بهاڤێژە"),
   "text":T3("Roll a double six and get 50% off your bill","احصل على دبل ستة واحصل على خصم 50% على فاتورتك","دوو شەشان بینە و 50% ژ حسابا خۆ کێم بکە")},
  {"id":"card","img":"media/offers/card.webp","link":"card",
-  "title":T3("Loyalty card","بطاقة الولاء","کارتا ئامەد"),
-  "text":T3("Get our loyalty card: your 8th shisha is free","احصل على بطاقة الولاء: الأركيلة الثامنة مجاناً","کارتا مە وەرگرە: نێرگەلا 8ەمین بێ بەرامبەرە")},
+  "title":T3("Amed Cafe Smart Card","بطاقة امد كافى الذكية","کارتا ئامد کافێ یا زیرەک"),
+  "text":T3("Get the Amed Cafe Smart Card: your 8th shisha is free","احصل على بطاقة امد كافى الذكية: الأركيلة الثامنة مجاناً","کارتا ئامد کافێ یا زیرەک وەرگرە: نێرگەلا 8ەمین بێ بەرامبەرە")},
  {"id":"student","img":"media/offers/student.webp",
   "title":T3("Student discount","خصم الطلاب","داشکاندنا قوتابیان"),
   "when":T3("Every day, all day","كل يوم، طوال اليوم","هەمی رۆژ، هەمی دەمی"),
