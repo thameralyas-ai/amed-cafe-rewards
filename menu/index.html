@@ -467,7 +467,7 @@ footer a { color: var(--gold2); text-decoration: underline; text-decoration-thic
   // Live number: Firestore public/stats.freeShisha, which the staff tablet raises by 1 with each free shisha it gives
   // (and lowers by 1 on undo). Until that answers (or if it fails), FREE_SHISHA_START is shown.
   (() => {
-    const FREE_SHISHA_START = 26; // Thamir's count up to the end of November 2026
+    const FREE_SHISHA_START = 32; // 26 given before the tablet system (Thamir, to end of Nov 2026) + 6 on the tablet (11–19 Dec)
     const STATS_URL = "https://firestore.googleapis.com/v1/projects/amed-cafe/databases/(default)/documents/public/stats?key=AIzaSyBL1jUUtB8uQ26jTj3aoBjOJrRWHJuErVI";
     const box = $("fsc"); if (!box) return;
     const out = box.querySelector(".fscN");
