@@ -1966,6 +1966,9 @@ body.counter .card-head h2 { font-size: 2.4rem; }
     });
   }
 
+  // Website counter of free shishas: shisha card rewards only, not a birthday gift that was put on the shisha card.
+  const giftReward = (c, pid, time) => (c.log || []).some((e) => e.type === "gift" && logProg(e) === pid && e.t === time);
+  const countShisha = (c, pid, used, n) => { if (pid === "shisha" && !giftReward(c, pid, used) && window.AmedStats) window.AmedStats.bumpShisha(n); };
   function redeem() {
     const c = state.customers.get(state.selected); if (!c || !can("reward")) return;
     const p = prog(state.program), k = cardOf(c, p.id); if (!(k.rewards > 0)) return;
@@ -1977,6 +1980,7 @@ body.counter .card-head h2 { font-size: 2.4rem; }
     }, t("{reward} given. Enjoy!", { reward: cap(PR(p)) })).then((ok) => {
       if (!ok) return;
       logActivity([{ t: now, c: c.id, p: p.id, k: "redeem" }]);
+      countShisha(c, p.id, k.rewardTimes[0], 1);
       state.msgKind = "feedback"; state.msgKindPinned = true; renderCard();
     });
   }
@@ -1995,7 +1999,10 @@ body.counter .card-head h2 { font-size: 2.4rem; }
     const patch = { cards: { [p.id]: card }, log: rest, lastVisit: rest.length ? rest[0].t : null };
     if (last.newVisit) { const y = String(new Date(last.t).getFullYear()); patch.visits = Math.max(0, visitsOf(c) - 1); patch.yearVisits = { [y]: Math.max(0, ((c.yearVisits || {})[y] || 0) - 1) }; }
     if (last.type === "stamp") patch.lastStampAt = (rest.find((e) => e.type === "stamp") || {}).t || null;
-    writeCustomer(c.id, patch, last.type === "redeem" ? "Reward undone" : "Stamp undone").then((ok) => ok && logActivity([{ t: Date.now(), c: c.id, p: p.id, k: "undo", ref: last.t }]));
+    writeCustomer(c.id, patch, last.type === "redeem" ? "Reward undone" : "Stamp undone").then((ok) => {
+      if (!ok) return; logActivity([{ t: Date.now(), c: c.id, p: p.id, k: "undo", ref: last.t }]);
+      if (last.type === "redeem") countShisha(c, p.id, (b.rewardTimes || [])[0], -1);
+    });
   }
 
   function cleanupExpired(c) {
