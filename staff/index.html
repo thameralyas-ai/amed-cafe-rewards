@@ -896,7 +896,7 @@ body.counter .card-head h2 { font-size: 2.4rem; }
       staffInvite: "Hi {name}! You're invited to join the {cafe} staff tool. 1) Open {staffLink} 2) Sign in with your Google account. 3) Enter this staff code: {code}",
     },
     ar: {
-      welcome: "أهلاً بك في بطاقة امد كافى الذكية يا {name}! كل مشروب أو أركيلة تطلبها تحصل على ختم، وبعد {needed} أختام يكون التالي مجاناً. تابع بطاقتك في أي وقت: {link} (الرمز السري: {pin})",
+      welcome: "أهلاً بك في بطاقة امد كافي الذكية يا {name}! كل مشروب أو أركيلة تطلبها تحصل على ختم، وبعد {needed} أختام يكون التالي مجاناً. تابع بطاقتك في أي وقت: {link} (الرمز السري: {pin})",
       ready: "مرحباً {name}! {reward} بانتظارك في {cafe}. تفضّل بزيارتنا في أي وقت وأعطِ رقم هاتفك عند الكاونتر لاستلامه.",
       expiring: "مرحباً {name}، {reward} في {cafe} ينتهي بتاريخ {expires}. تفضّل بزيارتنا قبل ذلك!",
       away: "مرحباً {name}، اشتقنا لك في {cafe}! لديك {stamps} من {needed} أختام على بطاقة {card}. باقي {left} فقط على {reward}.",
@@ -945,7 +945,7 @@ body.counter .card-head h2 { font-size: 2.4rem; }
     messages: MSG,
   };
   const KINDS = ["welcome", "ready", "expiring", "away", "feedback", "review", "birthday", "event", "staffInvite"];
-  const OLD_WELCOME = {"en": "Welcome to the {cafe} loyalty card, {name}! Every drink or shisha you order gets a stamp, and after {needed} stamps your next one is free. Check your card anytime: {link} (PIN: {pin})", "ar": "أهلاً بك في بطاقة ولاء {cafe} يا {name}! كل مشروب أو أركيلة تطلبها تحصل على ختم، وبعد {needed} أختام يكون التالي مجاناً. تابع بطاقتك في أي وقت: {link} (الرمز السري: {pin})", "ku": "{name}، خێرهاتی بۆ کارتا دلسۆزیێ یا {cafe}! ل گەل هەر ڤەخوارنەکێ یان نێرگەلەکێ تو دێ مۆرەکێ وەرگری، و پشتی {needed} مۆران یا دویڤدا بێ بەرامبەرە. هەر دەمەکێ تە بڤێت کارتا خۆ ببینە: {link} (ژمارا نهێنی: {pin})"};
+  const OLD_WELCOME = {"en": ["Welcome to the {cafe} loyalty card, {name}! Every drink or shisha you order gets a stamp, and after {needed} stamps your next one is free. Check your card anytime: {link} (PIN: {pin})"], "ar": ["أهلاً بك في بطاقة ولاء {cafe} يا {name}! كل مشروب أو أركيلة تطلبها تحصل على ختم، وبعد {needed} أختام يكون التالي مجاناً. تابع بطاقتك في أي وقت: {link} (الرمز السري: {pin})", "أهلاً بك في بطاقة امد كافى الذكية يا {name}! كل مشروب أو أركيلة تطلبها تحصل على ختم، وبعد {needed} أختام يكون التالي مجاناً. تابع بطاقتك في أي وقت: {link} (الرمز السري: {pin})"], "ku": ["{name}، خێرهاتی بۆ کارتا دلسۆزیێ یا {cafe}! ل گەل هەر ڤەخوارنەکێ یان نێرگەلەکێ تو دێ مۆرەکێ وەرگری، و پشتی {needed} مۆران یا دویڤدا بێ بەرامبەرە. هەر دەمەکێ تە بڤێت کارتا خۆ ببینە: {link} (ژمارا نهێنی: {pin})"]};
   const KIND_FIELD = { welcome: "sMsgWelcome", ready: "sMsgReady", expiring: "sMsgExpiring", away: "sMsgAway", feedback: "sMsgFeedback", review: "sMsgReview", birthday: "sMsgBirthday", event: "sMsgEvent", staffInvite: "sMsgStaff" };
   const PERMS = [["stamp", "Add stamps"], ["reward", "Give rewards & gifts"], ["undo", "Undo"], ["addMember", "Add new members"], ["editMember", "Edit members & PINs"], ["deleteMember", "Remove members"], ["message", "Messages, ratings & follow-ups"], ["reports", "See reports"], ["export", "Export & backup"], ["approve", "Approve extra stamps (over the daily limit or too soon)"], ["giftcards", "Sell gift cards"], ["matches", "Add matches & enter scores"]];
   const PRESETS = { barista: ["stamp", "reward", "addMember", "message", "giftcards"], manager: ["stamp", "reward", "undo", "addMember", "editMember", "message", "reports", "export", "approve", "giftcards", "matches"] };
@@ -1187,7 +1187,7 @@ body.counter .card-head h2 { font-size: 2.4rem; }
   /* ---------- staff screen translations (keyed by the English text) ---------- */
   const UI = {
     ar: {
-      "Amed Cafe Smart Card": "بطاقة امد كافى الذكية", "Members": "الأعضاء", "Stamps today": "أختام اليوم", "Rewards today": "مكافآت اليوم", "To follow up": "للمتابعة",
+      "Amed Cafe Smart Card": "بطاقة امد كافي الذكية", "Members": "الأعضاء", "Stamps today": "أختام اليوم", "Rewards today": "مكافآت اليوم", "To follow up": "للمتابعة",
       "Counter mode": "وضع الكاونتر", "Reports": "التقارير", "Staff": "الفريق", "Settings": "الإعدادات", "Guide": "الدليل", "Follow-ups": "المتابعات",
       "Phone, name or member code": "الهاتف أو الاسم أو رمز العضو", "New member": "عضو جديد",
       "Type the phone number or scan the customer's QR code, then press Enter.": "اكتب رقم الهاتف أو امسح رمز QR الخاص بالزبون ثم اضغط Enter.",
@@ -1198,7 +1198,7 @@ body.counter .card-head h2 { font-size: 2.4rem; }
       "Add member": "إضافة العضو", "Cancel": "إلغاء", "Loading members…": "جارٍ تحميل الأعضاء…", "Your loyal customers will appear here.": "سيظهر زبائنك الأوفياء هنا.",
       "No member found": "لم يتم العثور على عضو", "Press Enter to add this number as a new member.": "اضغط Enter لإضافة هذا الرقم كعضو جديد.",
       "Check the number, or add them as a new member.": "تحقق من الرقم، أو أضفه كعضو جديد.", "No members yet": "لا يوجد أعضاء بعد",
-      "Tap New member to give your first customer an Amed Cafe Smart Card.": "اضغط «عضو جديد» لإعطاء أول زبون بطاقة امد كافى الذكية.",
+      "Tap New member to give your first customer an Amed Cafe Smart Card.": "اضغط «عضو جديد» لإعطاء أول زبون بطاقة امد كافي الذكية.",
       "Birthdays this week": "أعياد الميلاد هذا الأسبوع", "Free reward waiting": "مكافأة مجانية بانتظار الاستلام", "Reward expiring soon": "مكافأة ستنتهي قريباً",
       "Haven't visited lately": "لم يزوروا مؤخراً", "Next event": "الفعالية القادمة", "Call now": "اتصل الآن", "Waiting": "بالانتظار", "Away": "غائب", "Gift given": "تم إعطاء الهدية",
       "Copy number to call": "انسخ الرقم للاتصال", "Mark contacted": "تم التواصل", "Give gift": "أعطِ الهدية", "No WhatsApp consent. Call instead.": "لا توجد موافقة على واتساب. اتصل بدلاً من ذلك.",
@@ -2439,7 +2439,7 @@ body.counter .card-head h2 { font-size: 2.4rem; }
     if (d.messages) for (const l of ["en", "ar", "ku"]) m[l] = { ...m[l], ...(d.messages[l] || {}) };
     else { if (d.msgWelcome) m.en.welcome = d.msgWelcome; if (d.msgReady) m.en.ready = d.msgReady; if (d.msgAway) m.en.away = d.msgAway; }
     // The card was renamed (Amed Cafe Smart Card): a saved welcome that is still the old built-in text gets the new one. Edited ones stay as written.
-    for (const l of ["en", "ar", "ku"]) if (m[l].welcome === OLD_WELCOME[l]) m[l].welcome = MSG[l].welcome;
+    for (const l of ["en", "ar", "ku"]) if (OLD_WELCOME[l].includes(m[l].welcome)) m[l].welcome = MSG[l].welcome;
     s.messages = m;
     state.settings = s;
   }
