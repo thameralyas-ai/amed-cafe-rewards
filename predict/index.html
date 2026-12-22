@@ -99,6 +99,7 @@ h2 small { font: 400 13px var(--sans); color: var(--muted); }
 .mid .t { font: 500 22px var(--sans); }
 .mid .sc { font: 600 30px/1 var(--serif); letter-spacing: .04em; }
 .mid .st { display: block; font-size: 11.5px; color: var(--muted); margin-top: 3px; }
+.mid .dt { display: block; font-size: 12px; font-weight: 500; color: var(--gold2); margin-bottom: 2px; white-space: nowrap; }
 .st.live { color: var(--live); font-weight: 500; } .st.open { color: var(--pitch); }
 .act { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; border-top: 1px solid var(--line); padding-top: 10px; margin-top: 2px; font-size: 13.5px; }
 .act .g { color: var(--muted); } .act .g b { color: var(--ink); font-weight: 600; direction: ltr; unicode-bidi: isolate; }
@@ -106,6 +107,15 @@ h2 small { font: 400 13px var(--sans); color: var(--muted); }
 .more { width: 100%; margin: 4px 0 10px; }
 .foot { color: var(--muted); font-size: 12.5px; text-align: center; margin: 26px auto 40px; max-width: 52ch; }
 .empty { text-align: center; color: var(--muted); padding: 30px 0; }
+/* Clear loading message until the matches are on screen */
+.spin { display: block; width: 30px; height: 30px; margin: 0 auto 12px; border: 3px solid #D4A37344; border-top-color: var(--gold2); border-radius: 50%; animation: spin 1s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .spin { animation-duration: 3s; } }
+.ldm { font-size: 16px; color: var(--ink); }
+#ld { display: none; text-align: center; padding: 70px 20px; }
+body:not(.filled) #ld { display: block; }
+#ld span { display: none; }
+html[data-l="en"] #ld .l-en, html[data-l="ar"] #ld .l-ar, html[data-l="ku"] #ld .l-ku, html[data-l="de"] #ld .l-de, html:not([data-l]) #ld .l-ku { display: inline; }
 /* Bottom sheet */
 .sheet[hidden] { display: none; }
 .sheet { position: fixed; inset: 0; z-index: 50; background: #0008; display: flex; align-items: flex-end; justify-content: center; }
@@ -141,6 +151,7 @@ h2 small { font: 400 13px var(--sans); color: var(--muted); }
 <script>/* Pick the language before the first paint (same rule as below), so the page does not jump from Kurdish layout to English/German. */
 (function () { var L = ["ku", "ar", "en", "de"], s = location.hash.replace("#", ""); if (L.indexOf(s) < 0) { try { s = localStorage.getItem("amed-lang") || ""; } catch (e) { s = ""; } }
   if (L.indexOf(s) < 0) { var n = (navigator.language || "").toLowerCase(); s = n.indexOf("ar") === 0 ? "ar" : n.indexOf("en") === 0 ? "en" : n.indexOf("de") === 0 ? "de" : "ku"; }
+  document.documentElement.setAttribute("data-l", s);
   if (s === "en" || s === "de") { document.body.classList.remove("rtl"); document.documentElement.dir = "ltr"; document.documentElement.lang = s; } })();</script>
 <header class="wrap">
   <div class="top">
@@ -153,6 +164,7 @@ h2 small { font: 400 13px var(--sans); color: var(--muted); }
     </div>
   </div>
 </header>
+<div id="ld" role="status"><i class="spin"></i><b class="ldm"><span class="l-en">Loading the matches…</span><span class="l-ar">جارٍ تحميل المباريات…</span><span class="l-ku">یاری دهێنە بارکرن…</span><span class="l-de">Spiele werden geladen…</span></b></div>
 <main class="wrap">
   <section class="intro">
     <div class="kicker" data-t="kick"></div>
@@ -320,19 +332,19 @@ h2 small { font: 400 13px var(--sans); color: var(--muted); }
       wonToday: "You won! 🎉 Show your Amed Cafe Smart Card at the counter today: your bill is on us.", wonPast: "You guessed it! 🎉 The free bill was for match day ({d}).", lost: "Not this time. Try the next match!",
       shTitle: "{h} vs {a}", shSub: "{d} · {t} · one guess, change it until kickoff", save: "Save my guess", saving: "Saving…", saved: "Saved ✓ You can change it until kickoff.",
       phone: "Phone number", pin: "PIN (4 or 6 digits)", signIn: "Sign in", noCard: "No card yet? Ask at the counter, it's free.", badSign: "Check the phone number and the PIN (4 or 6 digits).",
-      tooLate: "Too late: this match has started.", empty: "No matches in this list right now.", h: "{h} h {m} min", m: "{m} min",
+      tooLate: "Too late: this match has started.", loadingM: "Loading the matches…", empty: "No matches in this list right now.", h: "{h} h {m} min", m: "{m} min",
       foot: "Guesses open 1 hour before kickoff and close at kickoff, only at Amed Cafe (pick your table). Up to 2 matches a day, one guess per match. The free bill is for your visit on the match day, until closing. Kickoff times are Duhok time." },
-    ar: { kick: "يوم المباراة في امد كافى", title: "توقّع النتيجة", lead: "في امد كافى، توقّع النتيجة النهائية الصحيحة قبل بداية المباراة. إذا أصبت، فاتورتك اليوم علينا 100%.",
-      r1: "النتيجة الصحيحة", r2: "يفتح قبل ساعة من البداية", r3: "في امد كافى: اختر طاولتك", r4: "حتى مباراتين في اليوم", demo: "معاينة بمباريات حقيقية: لا يتم حفظ أي شيء، وأي رقم هاتف مع رمز من 4 أو 6 أرقام يدخلك كعضو تجريبي.",
-      signTxt: "سجّل الدخول ببطاقة امد كافى الذكية للتوقّع", signBtn: "دخول", signedAs: "مسجّل باسم {n}", card: "البطاقة {c}", notYou: "لست أنت؟",
+    ar: { kick: "يوم المباراة في امد كافي", title: "توقّع النتيجة", lead: "في امد كافي، توقّع النتيجة النهائية الصحيحة قبل بداية المباراة. إذا أصبت، فاتورتك اليوم علينا 100%.",
+      r1: "النتيجة الصحيحة", r2: "يفتح قبل ساعة من البداية", r3: "في امد كافي: اختر طاولتك", r4: "حتى مباراتين في اليوم", demo: "معاينة بمباريات حقيقية: لا يتم حفظ أي شيء، وأي رقم هاتف مع رمز من 4 أو 6 أرقام يدخلك كعضو تجريبي.",
+      signTxt: "سجّل الدخول ببطاقة امد كافي الذكية للتوقّع", signBtn: "دخول", signedAs: "مسجّل باسم {n}", card: "البطاقة {c}", notYou: "لست أنت؟",
       all: "الكل", results: "النتائج", today: "اليوم", tomorrow: "غداً", later: "لاحقاً هذا الأسبوع", showAll: "عرض كل المباريات ({n})",
-      notFound: "لا توجد بطاقة بهذا الرقم والرمز. تحقّق منهما أو اسأل عند الكاونتر.", saveErr: "تعذّر الحفظ. تحقّق من الإنترنت وحاول مرة أخرى.", loadErr: "تعذّر تحميل المباريات. تحقّق من الإنترنت وحدّث الصفحة.", waitLock: "محاولات كثيرة. انتظر {s} ثانية.", myToday: "توقعاتي اليوم", used: "استخدمت {n} من 2", usedHint: "اختر حتى مباراتين اليوم. كل مباراة تفتح قبل ساعة من البداية.", limit: "وصلت للحد", limitPop: "استخدمت توقعيك لليوم. ارجع غداً!", limitPopDay: "استخدمت توقعيك ليوم {d}.", okBtn: "حسناً", opensAt: "يفتح الساعة {t}", opensIn: "يفتح بعد {t}", table: "طاولتك في امد كافى", pickTable: "اختر رقم طاولتك.", maxDay: "لقد توقّعت مباراتين اليوم (الحد الأقصى في اليوم).", predict: "توقّع", change: "تغيير", yourGuess: "توقعك", noGuess: "بدون توقّع", open: "مفتوح حتى البداية", closes: "يُغلق بعد {t}",
+      notFound: "لا توجد بطاقة بهذا الرقم والرمز. تحقّق منهما أو اسأل عند الكاونتر.", saveErr: "تعذّر الحفظ. تحقّق من الإنترنت وحاول مرة أخرى.", loadErr: "تعذّر تحميل المباريات. تحقّق من الإنترنت وحدّث الصفحة.", waitLock: "محاولات كثيرة. انتظر {s} ثانية.", myToday: "توقعاتي اليوم", used: "استخدمت {n} من 2", usedHint: "اختر حتى مباراتين اليوم. كل مباراة تفتح قبل ساعة من البداية.", limit: "وصلت للحد", limitPop: "استخدمت توقعيك لليوم. ارجع غداً!", limitPopDay: "استخدمت توقعيك ليوم {d}.", okBtn: "حسناً", opensAt: "يفتح الساعة {t}", opensIn: "يفتح بعد {t}", table: "طاولتك في امد كافي", pickTable: "اختر رقم طاولتك.", maxDay: "لقد توقّعت مباراتين اليوم (الحد الأقصى في اليوم).", predict: "توقّع", change: "تغيير", yourGuess: "توقعك", noGuess: "بدون توقّع", open: "مفتوح حتى البداية", closes: "يُغلق بعد {t}",
       locked: "مغلق · بدأت المباراة", live: "مباشر", ft: "النهائية", post: "مؤجلة", canc: "ملغاة",
-      wonToday: "ربحت! 🎉 أظهر بطاقة امد كافى الذكية عند الكاونتر اليوم: فاتورتك علينا.", wonPast: "توقّعت صح! 🎉 الفاتورة المجانية كانت ليوم المباراة ({d}).", lost: "ليس هذه المرة. جرّب المباراة القادمة!",
+      wonToday: "ربحت! 🎉 أظهر بطاقة امد كافي الذكية عند الكاونتر اليوم: فاتورتك علينا.", wonPast: "توقّعت صح! 🎉 الفاتورة المجانية كانت ليوم المباراة ({d}).", lost: "ليس هذه المرة. جرّب المباراة القادمة!",
       shTitle: "{h} ضد {a}", shSub: "{d} · {t} · توقّع واحد، يمكنك تغييره حتى البداية", save: "احفظ توقعي", saving: "جارٍ الحفظ…", saved: "تم الحفظ ✓ يمكنك تغييره حتى بداية المباراة.",
       phone: "رقم الهاتف", pin: "الرمز السري (4 أو 6 أرقام)", signIn: "دخول", noCard: "ما عندك بطاقة؟ اطلبها عند الكاونتر، مجاناً.", badSign: "تحقّق من رقم الهاتف والرمز السري (4 أو 6 أرقام).",
-      tooLate: "متأخر: المباراة بدأت.", empty: "لا توجد مباريات في هذه القائمة الآن.", h: "{h} س {m} د", m: "{m} د",
-      foot: "التوقّع يفتح قبل ساعة من البداية ويُغلق عند البداية، فقط في امد كافى (اختر طاولتك). حتى مباراتين في اليوم، وتوقّع واحد لكل مباراة. الفاتورة المجانية لزيارتك يوم المباراة حتى الإغلاق. أوقات المباريات بتوقيت دهوك." },
+      tooLate: "متأخر: المباراة بدأت.", loadingM: "جارٍ تحميل المباريات…", empty: "لا توجد مباريات في هذه القائمة الآن.", h: "{h} س {m} د", m: "{m} د",
+      foot: "التوقّع يفتح قبل ساعة من البداية ويُغلق عند البداية، فقط في امد كافي (اختر طاولتك). حتى مباراتين في اليوم، وتوقّع واحد لكل مباراة. الفاتورة المجانية لزيارتك يوم المباراة حتى الإغلاق. أوقات المباريات بتوقيت دهوك." },
     ku: { kick: "رۆژا یاریێ ل ئامەد کافێ", title: "ئەنجامێ پێشبینی بکە", lead: "ل ئامەد کافێ، ئەنجامێ دروست یێ داوی بەری دەستپێکرنا یاریێ پێشبینی بکە. ئەگەر راست بیت، حسابا تە ئەڤرۆ 100% ل سەر مەیە.",
       r1: "ئەنجامێ دروست", r2: "دەمژمێرەک بەری دەستپێکرنێ ڤەدبیت", r3: "ل ئامەد کافێ: مێزا خۆ هەلبژێرە", r4: "هەتا 2 یاریان د رۆژێ دا", demo: "پێشاندان ب یاریێن راستەقینە: چ تشت ناهێتە پاشەکەفتکرن، و هەر ژمارەکا تەلەفۆنێ دگەل PIN یا 4 یان 6 ژمارە تە وەک ئەندامەکێ نموونە دبەتە ژوور.",
       signTxt: "ب کارتا ئامد کافێ یا زیرەک بچۆ ژوور دا پێشبینی بکەی", signBtn: "بچۆ ژوور", signedAs: "تو ب ناڤێ {n} چوویە ژوور", card: "کارت {c}", notYou: "تو نینی؟",
@@ -342,7 +354,7 @@ h2 small { font: 400 13px var(--sans); color: var(--muted); }
       wonToday: "تە بردەڤە! 🎉 ئەڤرۆ کارتا ئامد کافێ یا زیرەک ل کاونتەری نیشان بدە: حسابا تە ل سەر مەیە.", wonPast: "تە راست پێشبینی کر! 🎉 حسابا بێ بەرامبەر بۆ رۆژا یاریێ بوو ({d}).", lost: "ئەڤجارە نە. یاریا بهێت تاقی بکە!",
       shTitle: "{h} بەرامبەر {a}", shSub: "{d} · {t} · یەک پێشبینی، دشێی هەتا دەستپێکرنێ بگوهۆڕی", save: "پێشبینیا من پاشەکەفت بکە", saving: "دهێتە پاشەکەفتکرن…", saved: "هاتە پاشەکەفتکرن ✓ دشێی هەتا دەستپێکرنێ بگوهۆڕی.",
       phone: "ژمارا تەلەفۆنێ", pin: "PIN (4 یان 6 ژمارە)", signIn: "بچۆ ژوور", noCard: "هێشتا کارت نینە؟ ل کاونتەری بخوازە، بێ بەرامبەرە.", badSign: "ژمارا تەلەفۆنێ و PIN (4 یان 6 ژمارە) کونترۆل بکە.",
-      tooLate: "درەنگە: یاری دەستپێکر.", empty: "نوکە چ یاری د ڤێ لیستێ دا نینن.", h: "{h} دەمژمێر {m} خولەک", m: "{m} خولەک",
+      tooLate: "درەنگە: یاری دەستپێکر.", loadingM: "یاری دهێنە بارکرن…", empty: "نوکە چ یاری د ڤێ لیستێ دا نینن.", h: "{h} دەمژمێر {m} خولەک", m: "{m} خولەک",
       foot: "پێشبینی دەمژمێرەک بەری دەستپێکرنێ ڤەدبیت و ل دەستپێکرنێ دهێتە گرتن، تنێ ل ئامەد کافێ (مێزا خۆ هەلبژێرە). هەتا 2 یاریان د رۆژێ دا، یەک پێشبینی بۆ هەر یاریەکێ. حسابا بێ بەرامبەر بۆ سەرەدانا تە ل رۆژا یاریێ یە هەتا گرتنێ. دەمێن یاریان ب دەمێ دهۆکێ نە." },
     de: { kick: "Spieltag im Amed Cafe", title: "Tippen Sie das Spiel", lead: "Tippen Sie im Amed Cafe das genaue Endergebnis vor dem Anpfiff. Richtig getippt: Ihre Rechnung heute geht zu 100 % auf uns.",
       r1: "Genaues Ergebnis", r2: "Öffnet 1 Stunde vor Anpfiff", r3: "Im Amed Cafe: Tisch wählen", r4: "Bis zu 2 Spiele pro Tag", demo: "Vorschau mit echten Spielen: Es wird nichts gespeichert; jede Telefonnummer mit 4- oder 6-stelliger PIN meldet Sie als Beispielmitglied an.",
@@ -353,7 +365,7 @@ h2 small { font: 400 13px var(--sans); color: var(--muted); }
       wonToday: "Gewonnen! 🎉 Zeigen Sie heute Ihre Amed Cafe Smart Card an der Theke: Ihre Rechnung geht auf uns.", wonPast: "Richtig getippt! 🎉 Die Gratis-Rechnung galt am Spieltag ({d}).", lost: "Diesmal nicht. Versuchen Sie es beim nächsten Spiel!",
       shTitle: "{h} gegen {a}", shSub: "{d} · {t} · ein Tipp, änderbar bis zum Anpfiff", save: "Tipp speichern", saving: "Wird gespeichert…", saved: "Gespeichert ✓ Sie können ihn bis zum Anpfiff ändern.",
       phone: "Telefonnummer", pin: "PIN (4 oder 6 Stellen)", signIn: "Anmelden", noCard: "Noch keine Karte? Fragen Sie an der Theke, sie ist kostenlos.", badSign: "Bitte prüfen Sie Telefonnummer und PIN (4 oder 6 Stellen).",
-      tooLate: "Zu spät: Das Spiel hat begonnen.", empty: "Zurzeit keine Spiele in dieser Liste.", h: "{h} Std. {m} Min.", m: "{m} Min.",
+      tooLate: "Zu spät: Das Spiel hat begonnen.", loadingM: "Spiele werden geladen…", empty: "Zurzeit keine Spiele in dieser Liste.", h: "{h} Std. {m} Min.", m: "{m} Min.",
       foot: "Tipps öffnen 1 Stunde vor dem Anpfiff und schließen beim Anpfiff, nur im Amed Cafe (Tisch wählen). Bis zu 2 Spiele pro Tag, ein Tipp pro Spiel. Die Gratis-Rechnung gilt für Ihren Besuch am Spieltag bis Ladenschluss. Anstoßzeiten in Duhok-Zeit." },
   };
   const RTL = { ar: 1, ku: 1 };
@@ -368,6 +380,12 @@ h2 small { font: 400 13px var(--sans); color: var(--muted); }
   const fmtDate = (ms) => {
     if (lang === "ku") { const d = new Date(ms + OFF); return KU_D[d.getUTCDay()] + " " + d.getUTCDate() + "/" + (d.getUTCMonth() + 1); }
     return new Intl.DateTimeFormat({ en: "en-GB", ar: "ar-IQ-u-nu-latn", de: "de-DE" }[lang], { timeZone: "Asia/Baghdad", weekday: "long", day: "numeric", month: "long" }).format(ms);
+  };
+  // Short day and date on every match card, e.g. "Mon 22 Dec" (Kurdish: weekday + 22/12)
+  const fmtDay = (ms) => {
+    if (lang === "ku") { const d = new Date(ms + OFF); return KU_D[d.getUTCDay()] + " " + d.getUTCDate() + "/" + (d.getUTCMonth() + 1); }
+    if (lang === "ar") { const d = new Date(ms + OFF); return new Intl.DateTimeFormat("ar-IQ", { timeZone: "UTC", weekday: "long" }).format(d) + " " + d.getUTCDate() + "/" + (d.getUTCMonth() + 1); }
+    return new Intl.DateTimeFormat({ en: "en-GB", de: "de-DE" }[lang], { timeZone: "Asia/Baghdad", weekday: "short", day: "numeric", month: "short" }).format(ms);
   };
   const left = (ms) => { const mins = Math.max(1, Math.round(ms / 60000)); const h = Math.floor(mins / 60); return h ? tr("h", { h, m: mins % 60 }) : tr("m", { m: mins }); };
   const OPEN_BEFORE = 3600000; // guesses open 1 hour before kickoff
@@ -400,7 +418,7 @@ h2 small { font: 400 13px var(--sans); color: var(--muted); }
   function card(m, now) {
     const s = state(m, now), g = G[m.id];
     const won = s === "ft" && g && g.home === m.homeGoals && g.away === m.awayGoals;
-    const mid = el("div", { class: "mid" });
+    const mid = el("div", { class: "mid" }, el("span", { class: "dt", dir: "auto", text: fmtDay(m.kickoff) }));
     if (s === "ft" || (s === "locked" && m.homeGoals != null)) mid.append(el("div", { class: "sc", text: m.homeGoals + " – " + m.awayGoals }), el("span", { class: "st" + (s === "locked" ? " live" : ""), text: s === "ft" ? tr("ft") : tr("live") }));
     else mid.append(el("div", { class: "t", text: fmtTime(m.kickoff) }), el("span", { class: "st" + (s === "open" ? " open" : s === "locked" ? " live" : ""), text: s === "open" ? tr("closes", { t: left(m.kickoff - now) }) : s === "soon" ? (m.kickoff - OPEN_BEFORE - now < 6 * 3600000 ? tr("opensIn", { t: left(m.kickoff - OPEN_BEFORE - now) }) : tr("opensAt", { t: fmtTime(m.kickoff - OPEN_BEFORE) })) : tr(s === "locked" ? "locked" : s) }));
     const act = el("div", { class: "act" });
@@ -458,7 +476,7 @@ h2 small { font: 400 13px var(--sans); color: var(--muted); }
     section(tr("later"), later, "", showAllLater ? 0 : 6);
     section(tr("results"), res, "");
     const late = upcoming.filter((m) => dayNo(m.kickoff) < today);
-    if (!list.children.length) list.append(el("p", { class: "empty", text: loading ? "…" : tr(loadErr ? "loadErr" : "empty") }));
+    if (!list.children.length) list.append((loading ? el("div", { class: "empty", role: "status" }, el("i", { class: "spin" }), el("b", { class: "ldm", text: tr("loadingM") })) : el("p", { class: "empty", text: tr(loadErr ? "loadErr" : "empty") })));
   }
   // Bottom sheet: sign in with the Amed card, then pick the score.
   let lastFocus = null;
