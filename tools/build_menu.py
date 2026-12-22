@@ -166,8 +166,8 @@ OFFERS=[
   "title":T3("Roll the dice","ارمِ النرد","زارێ بهاڤێژە"),
   "text":T3("Roll a double six and get 50% off your bill","احصل على دبل ستة واحصل على خصم 50% على فاتورتك","دوو شەشان بینە و 50% ژ حسابا خۆ کێم بکە")},
  {"id":"card","img":"media/offers/card.webp","link":"card",
-  "title":T3("Amed Cafe Smart Card","بطاقة امد كافى الذكية","کارتا ئامد کافێ یا زیرەک"),
-  "text":T3("Get the Amed Cafe Smart Card: your 8th shisha is free","احصل على بطاقة امد كافى الذكية: الأركيلة الثامنة مجاناً","کارتا ئامد کافێ یا زیرەک وەرگرە: نێرگەلا 8ەمین بێ بەرامبەرە")},
+  "title":T3("Amed Cafe Smart Card","بطاقة امد كافي الذكية","کارتا ئامد کافێ یا زیرەک"),
+  "text":T3("Get the Amed Cafe Smart Card: your 8th shisha is free","احصل على بطاقة امد كافي الذكية: الأركيلة الثامنة مجاناً","کارتا ئامد کافێ یا زیرەک وەرگرە: نێرگەلا 8ەمین بێ بەرامبەرە")},
  {"id":"student","img":"media/offers/student.webp",
   "title":T3("Student discount","خصم الطلاب","داشکاندنا قوتابیان"),
   "when":T3("Every day, all day","كل يوم، طوال اليوم","هەمی رۆژ، هەمی دەمی"),
@@ -177,7 +177,7 @@ OFFERS=[
   "text":T3("Gift any drink or shisha to a friend: pay at the counter and we send it on WhatsApp","أهدِ أي مشروب أو أركيلة لصديق: ادفع عند الكاونتر ونرسلها على واتساب","هەر ڤەخوارنەک یان نێرگەلەک بکە دیاری بۆ هەڤالەکی: ل کاونتەری پارەیێ بدە و ئەم ب واتسئەپێ دهنێرین")},
  {"id":"match","img":"media/offers/match.webp","link":"predict",
   "title":T3("Predict the match","توقّع النتيجة","ئەنجامێ پێشبینی بکە"),
-  "text":T3("Predict the exact result of any match before it starts, and your bill is 100% on us","توقّع النتيجة الصحيحة لأي مباراة قبل بدايتها، وفاتورتك علينا 100%","ئەنجامێ دروست یێ هەر یاریەکێ بەری دەستپێکرنا وێ پێشبینی بکە، و حسابا تە 100% ل سەر مەیە")},
+  "text":T3("Guess the exact score of selected matches, only at Amed Cafe with your Amed Cafe Smart Card. Guesses open 1 hour before kickoff, up to 2 matches a day. Right guess: your bill is 100% on us","توقّع النتيجة الصحيحة لمباريات مختارة، فقط في امد كافي وببطاقة امد كافي الذكية. التوقّع يفتح قبل ساعة من البداية، وحتى مباراتين في اليوم. إذا أصبت، فاتورتك علينا 100%","ئەنجامێ دروست یێ یاریێن هەلبژارتی پێشبینی بکە، تنێ ل ئامەد کافێ و ب کارتا ئامد کافێ یا زیرەک. پێشبینی دەمژمێرەک بەری دەستپێکرنێ ڤەدبیت، هەتا 2 یاریان د رۆژێ دا. ئەگەر راست بیت، حسابا تە 100% ل سەر مەیە")},
 ]
 out["offers"]=OFFERS
 out["gallery"]=[{"img":"media/drinks/"+f+".webp","name":dict(zip(L,n)),"cat":c} for f,n,c in GALLERY]

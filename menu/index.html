@@ -247,7 +247,7 @@ footer a { color: var(--gold2); text-decoration: underline; text-decoration-thic
       predGo: "Make your prediction", newT: "New", swipeHint: "Swipe, drag or use the arrows to change the flavour", soldOut: "Out of stock", prevF: "Previous flavour", nextF: "Next flavour", offT: "Offers", giftEx: "See an example", popular: "Best seller", barT: "From our bar", newSee: "Tap to see in the menu", promoT: "Buy 7, the 8th is free", promoP: "Drinks and shisha cards — give your phone number at the counter.", fscT: "free shishas given so far", fscS: "with the Amed Cafe Smart Card", myCard: "My Amed Cafe Smart Card", review: "Review us ★",
       hours: "Every day · 9:00 AM – 1:00 AM", err: "The menu could not load. Please check your connection and try again." },
     ar: { title: "القائمة", open: "مفتوح الآن · حتى 1:00 ليلاً", closed: "مغلق · نفتح الساعة 9:00 صباحاً", iqd: "د.ع", note: "الأسعار بالدينار العراقي",
-      predGo: "توقّع الآن", newT: "جديد", swipeHint: "اسحب أو استخدم الأسهم لتغيير النكهة", soldOut: "نفدت الكمية", prevF: "النكهة السابقة", nextF: "النكهة التالية", offT: "العروض", giftEx: "شاهد مثالاً", popular: "الأكثر طلباً", barT: "من مشروباتنا", newSee: "اضغط لعرضه في القائمة", promoT: "اشترِ 7 واحصل على الثامن مجاناً", promoP: "بطاقات للمشروبات والأركيلة — أعطِ رقم هاتفك عند الكاونتر.", fscT: "أركيلة مجانية قدّمناها حتى الآن", fscS: "مع بطاقة امد كافى الذكية", myCard: "بطاقة امد كافى الذكية الخاصة بي", review: "قيّمنا ★",
+      predGo: "توقّع الآن", newT: "جديد", swipeHint: "اسحب أو استخدم الأسهم لتغيير النكهة", soldOut: "نفدت الكمية", prevF: "النكهة السابقة", nextF: "النكهة التالية", offT: "العروض", giftEx: "شاهد مثالاً", popular: "الأكثر طلباً", barT: "من مشروباتنا", newSee: "اضغط لعرضه في القائمة", promoT: "اشترِ 7 واحصل على الثامن مجاناً", promoP: "بطاقات للمشروبات والأركيلة — أعطِ رقم هاتفك عند الكاونتر.", fscT: "أركيلة مجانية قدّمناها حتى الآن", fscS: "مع بطاقة امد كافي الذكية", myCard: "بطاقة امد كافي الذكية الخاصة بي", review: "قيّمنا ★",
       hours: "كل يوم · 9:00 صباحاً – 1:00 ليلاً", err: "تعذّر تحميل القائمة. تحقّق من الاتصال وحاول مجدداً." },
     ku: { title: "مێنیو", open: "نوکە ڤەکریە · هەتا 1:00 شەڤێ", closed: "گرتیە · دەمژمێر 9:00 سپێدێ ڤەدبیت", iqd: "د.ع", note: "بها ب دینارێن عێراقی",
       predGo: "نوکە پێشبینی بکە", newT: "نوو", swipeHint: "تبلا خۆ بکێشە یان تیران بکاربینە بۆ گوهۆڕینا تامێ", soldOut: "نەمایە", prevF: "تاما بەری", nextF: "تاما پشتی", offT: "پێشکێشی", giftEx: "نموونەیەکێ ببینە", popular: "پتر دهێتە داخوازکرن", barT: "ژ ڤەخوارنێن مە", newSee: "بکە بۆ دیتنێ د مێنیوێ دا", promoT: "7 بکڕە، یا 8ەمین بێ بەرامبەرە", promoP: "کارتێن ڤەخوارن و نێرگەلێ — ژمارا مۆبایلا خۆ ل کاونتەری بدە.", fscT: "نێرگەلێن بێ بەرامبەر هەتا نوکە هاتینە دان", fscS: "ب کارتا ئامد کافێ یا زیرەک", myCard: "کارتا ئامد کافێ یا زیرەک یا من", review: "هەلسەنگاندن ★",
@@ -269,7 +269,7 @@ footer a { color: var(--gold2); text-decoration: underline; text-decoration-thic
     el("div", { class: "bar" }, ...MENU.gallery.map((g) => el("a", { href: "#", onclick: (e) => { e.preventDefault(); open(g.cat); } },
       el("img", { src: pre + g.img, alt: "", loading: "lazy" }), el("span", { text: pick(g.name) }))))) : null;
   const popular = (it) => it.popular ? el("span", { class: "badge pop", text: tr("popular") }) : null;
-  const num = (n) => Number(n).toLocaleString("en-US");
+  const num = (n) => Number(n).toLocaleString(lang === "de" ? "de-DE" : "en-US"); // German writes 1.500, the others 1,500
   let lang = "ku", MENU = null;
   const tr = (k) => T[lang][k];
   const pick = (o) => (o && (o[lang] || o.en)) || "";
@@ -476,8 +476,8 @@ footer a { color: var(--gold2); text-decoration: underline; text-decoration-thic
     const run = () => {
       cancelAnimationFrame(raf); box.classList.add("go");
       if (still) { shown = target; out.textContent = num(target); box.classList.add("done"); return; }
-      const from = shown, to = target, t0 = performance.now(), ms = Math.min(1800, 600 + Math.abs(to - from) * 60);
-      const step = (t) => { const p = Math.min(1, (t - t0) / ms); shown = Math.round(from + (to - from) * (1 - (1 - p) ** 3)); out.textContent = num(shown);
+      const from = Math.max(0, shown), to = Math.max(0, target), t0 = performance.now(), ms = Math.min(1800, 600 + Math.abs(to - from) * 60);
+      const step = (t) => { const p = Math.min(1, (t - t0) / ms); shown = Math.max(0, Math.round(from + (to - from) * (1 - (1 - p) ** 3))); // never below 0 out.textContent = num(shown);
         if (p < 1) raf = requestAnimationFrame(step); else { box.classList.remove("done"); void box.offsetWidth; box.classList.add("done"); } };
       raf = requestAnimationFrame(step);
     };

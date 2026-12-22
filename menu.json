@@ -1252,13 +1252,13 @@
    "link": "card",
    "title": {
     "en": "Amed Cafe Smart Card",
-    "ar": "بطاقة امد كافى الذكية",
+    "ar": "بطاقة امد كافي الذكية",
     "ku": "کارتا ئامد کافێ یا زیرەک",
     "de": "Amed Cafe Smart Card"
    },
    "text": {
     "en": "Get the Amed Cafe Smart Card: your 8th shisha is free",
-    "ar": "احصل على بطاقة امد كافى الذكية: الأركيلة الثامنة مجاناً",
+    "ar": "احصل على بطاقة امد كافي الذكية: الأركيلة الثامنة مجاناً",
     "ku": "کارتا ئامد کافێ یا زیرەک وەرگرە: نێرگەلا 8ەمین بێ بەرامبەرە",
     "de": "Holen Sie sich die Amed Cafe Smart Card: Ihre 8. Shisha ist gratis"
    }
@@ -1313,10 +1313,10 @@
     "de": "Tippen Sie das Spiel"
    },
    "text": {
-    "en": "Predict the exact result of any match before it starts, and your bill is 100% on us",
-    "ar": "توقّع النتيجة الصحيحة لأي مباراة قبل بدايتها، وفاتورتك علينا 100%",
-    "ku": "ئەنجامێ دروست یێ هەر یاریەکێ بەری دەستپێکرنا وێ پێشبینی بکە، و حسابا تە 100% ل سەر مەیە",
-    "de": "Tippen Sie vor Spielbeginn das genaue Ergebnis eines Spiels, und Ihre Rechnung geht zu 100 % auf uns"
+    "en": "Guess the exact score of selected matches, only at Amed Cafe with your Amed Cafe Smart Card. Guesses open 1 hour before kickoff, up to 2 matches a day. Right guess: your bill is 100% on us",
+    "ar": "توقّع النتيجة الصحيحة لمباريات مختارة، فقط في امد كافي وببطاقة امد كافي الذكية. التوقّع يفتح قبل ساعة من البداية، وحتى مباراتين في اليوم. إذا أصبت، فاتورتك علينا 100%",
+    "ku": "ئەنجامێ دروست یێ یاریێن هەلبژارتی پێشبینی بکە، تنێ ل ئامەد کافێ و ب کارتا ئامد کافێ یا زیرەک. پێشبینی دەمژمێرەک بەری دەستپێکرنێ ڤەدبیت، هەتا 2 یاریان د رۆژێ دا. ئەگەر راست بیت، حسابا تە 100% ل سەر مەیە",
+    "de": "Tippen Sie das genaue Ergebnis ausgewählter Spiele, nur im Amed Cafe und mit Ihrer Amed Cafe Smart Card. Tipps öffnen 1 Stunde vor dem Anpfiff, bis zu 2 Spiele pro Tag. Richtig getippt: Ihre Rechnung geht zu 100 % auf uns"
    }
   }
  ],
