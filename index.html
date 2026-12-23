@@ -476,6 +476,8 @@ header .langs { margin-inline-end: 54px; }
 .nlangs { justify-content: center; gap: 12px; margin: 0 auto 18px; }
 .nlangs .flag { width: 36px; height: 24px; }
 @media (prefers-reduced-motion: reduce) { .flangs { transform: none; } }
+/* Phones: the floating flags covered section headings while scrolling, so on narrow screens they are hidden; the flags stay at the top of the page and at the top of the ☰ list. */
+@media (max-width: 700px) { .flangs { display: none; } }
 
 /* Visit */
 .info { background: var(--surface); border: 1px solid var(--line); border-radius: 22px; padding: 6px 20px; }
@@ -704,7 +706,7 @@ footer > :not(.fx) { position: relative; z-index: 1; }
       progRow: "Buy {n}, get a {reward}",
       levelsT: "VIP levels", levelsP: "The more you visit, the higher you go.", member: "Member", start: "From your first visit", lvRow: "{n} visits", lvRowOr: "{n} visits or {s} stamps",
       lv: { Silver: "Silver", Gold: "Gold", Platinum: "Platinum" }, checkCard: "Check my card",
-      evK: "Upcoming", evT: "Offers & events", evEmpty: "No events right now. New events and offers appear here automatically.", xStamps: "×{m} stamps", everyDay: "Every day",
+      evK: "Current offers", evT: "Offers & events", evEmpty: "No events right now. New events and offers appear here automatically.", xStamps: "×{m} stamps", everyDay: "Every day",
       galK: "Gallery", galT: "The space", gInside: "Inside Amed Cafe", gShisha: "Shisha at Amed Cafe", gEvening: "Amed Cafe in the evening", gVideo: "Video of Amed Cafe", gStove: "The wood fire stove at Amed Cafe", gSign: "The Amed Cafe sign", gBar: "Our bar", gDrink: "A drink served at Amed Cafe", gHintTouch: "Tap a photo to see it in colour, tap it again to open it", gHintMouse: "Point at a photo to see it in colour, click it to bring it forward", close: "Close",
       visK: "Visit", visT: "Find us", hours: "Hours", everyDayHours: "Every day · 9:00 AM – 1:00 AM", location: "Location", openMaps: "Open in Google Maps",
       whatsapp: "WhatsApp", instagram: "Instagram", tiktok: "TikTok", snapchat: "Snapchat", openSnap: "Open in Snapchat", phone: "Phone", review: "Review us", reviewLink: "Write a Google review ★", soon: "Coming soon",
@@ -713,13 +715,13 @@ footer > :not(.fx) { position: relative; z-index: 1; }
     },
     ar: {
       kicker: "Amed Cafe · شاريا، دهوك", h1a: "أمسية من", words: ["القهوة", "الأركيلة", "الراحة"], shishas: ["ذهبية", "نحاسية", "فضية"], sub: "قهوة على مهل، أركيلة ناعمة وصحبة طيبة — كل يوم حتى الساعة 1 ليلاً.",
-      fscT: "أركيلة مجانية قدّمناها حتى الآن", fscS: "مع بطاقة امد كافى الذكية", myCard: "بطاقة امد كافى الذكية الخاصة بي", exploreMenu: "تصفّح القائمة", open: "مفتوح الآن", closed: "مغلق · نفتح الساعة 9:00 صباحاً", hoursShort: "كل يوم · 9:00 صباحاً – 1:00 ليلاً",
+      fscT: "أركيلة مجانية قدّمناها حتى الآن", fscS: "مع بطاقة امد كافي الذكية", myCard: "بطاقة امد كافي الذكية الخاصة بي", exploreMenu: "تصفّح القائمة", open: "مفتوح الآن", closed: "مغلق · نفتح الساعة 9:00 صباحاً", hoursShort: "كل يوم · 9:00 صباحاً – 1:00 ليلاً",
       emailL: "البريد الإلكتروني", swipeHint: "اسحب أو استخدم الأسهم لتغيير النكهة", soldOut: "نفدت الكمية", prevF: "النكهة السابقة", nextF: "النكهة التالية", navOpen: "فتح القائمة الرئيسية", navClose: "إغلاق القائمة الرئيسية", navMenuSub: "المشروبات والأركيلة مع الأسعار", navCardSub: "أختامك ومكافآتك", newK: "وصل حديثاً", newT: "منتجاتنا الجديدة", newBadge: "جديد", popular: "الأكثر طلباً", barT: "من مشروباتنا", seeMenu: "اعرضه في القائمة", seeFlyer: "شاهد الإعلان", menuK: "القائمة", menuT: "حُضّرت لك بعناية", swipe: "اسحب للمزيد · ", iqd: "د.ع", menuNote: "الأسعار بالدينار العراقي", sampleNote: "قائمة تجريبية · القائمة الكاملة قريباً",
       rewK: "مكافآت Amed", rewT: "اشترِ {n} واحصل على ال{nth} مجاناً", rewP: "بطاقتان منفصلتان للمشروبات والأركيلة — فقط أعطِ رقم هاتفك عند الكاونتر. المكافآت المجانية صالحة لمدة {d} يوماً.",
       progRow: "اشترِ {n} واحصل على {reward}",
       levelsT: "مستويات VIP", levelsP: "كلما زرتنا أكثر، ارتفع مستواك.", member: "عضو", start: "من زيارتك الأولى", lvRow: "{n} زيارة", lvRowOr: "{n} زيارة أو {s} ختم",
       lv: { Silver: "فضي", Gold: "ذهبي", Platinum: "بلاتيني" }, checkCard: "اعرض بطاقتي",
-      evK: "قريباً", evT: "العروض والفعاليات", evEmpty: "لا توجد فعاليات حالياً. ستظهر الفعاليات والعروض الجديدة هنا تلقائياً.", xStamps: "×{m} أختام", everyDay: "كل يوم",
+      evK: "العروض الحالية", evT: "العروض والفعاليات", evEmpty: "لا توجد فعاليات حالياً. ستظهر الفعاليات والعروض الجديدة هنا تلقائياً.", xStamps: "×{m} أختام", everyDay: "كل يوم",
       galK: "المعرض", galT: "المكان", gInside: "داخل Amed Cafe", gShisha: "أركيلة في Amed Cafe", gEvening: "Amed Cafe في المساء", gVideo: "فيديو Amed Cafe", gStove: "صوبة الحطب في Amed Cafe", gSign: "لافتة Amed Cafe", gBar: "البار", gDrink: "مشروب يُقدَّم في Amed Cafe", gHintTouch: "اضغط على صورة لتظهر بالألوان، واضغط مرة أخرى لفتحها", gHintMouse: "مرّر الماوس فوق صورة لتظهر بالألوان، وانقر لتقديمها", close: "إغلاق",
       visK: "زورونا", visT: "موقعنا", hours: "أوقات العمل", everyDayHours: "كل يوم · 9:00 صباحاً – 1:00 ليلاً", location: "الموقع", openMaps: "افتح في خرائط Google",
       whatsapp: "واتساب", instagram: "إنستغرام", tiktok: "تيك توك", snapchat: "سناب شات", openSnap: "افتح في سناب شات", phone: "الهاتف", review: "قيّمنا", reviewLink: "اكتب تقييماً على Google ★", soon: "قريباً",
@@ -734,7 +736,7 @@ footer > :not(.fx) { position: relative; z-index: 1; }
       progRow: "{n} بکڕە، {reward} وەربگرە",
       levelsT: "ئاستێن VIP", levelsP: "هندی تو پتر سەرەدانا مە بکەی، ئاستێ تە بلندتر دبیت.", member: "ئەندام", start: "ژ سەرەدانا ئێکێ", lvRow: "{n} سەرەدان", lvRowOr: "{n} سەرەدان یان {s} مۆر",
       lv: { Silver: "زیڤین", Gold: "زێڕین", Platinum: "پلاتینی" }, checkCard: "کارتا من نیشان بدە",
-      evK: "دێ هێن", evT: "پێشکێشی و بۆنە", evEmpty: "نوکە چ بۆنە نینن. بۆنە و پێشکێشیێن نوو دێ ب خۆ ل ڤێرە دیار بن.", xStamps: "×{m} مۆر", everyDay: "هەمی رۆژ",
+      evK: "پێشکێشیێن نوکە", evT: "پێشکێشی و بۆنە", evEmpty: "نوکە چ بۆنە نینن. بۆنە و پێشکێشیێن نوو دێ ب خۆ ل ڤێرە دیار بن.", xStamps: "×{m} مۆر", everyDay: "هەمی رۆژ",
       galK: "وێنە", galT: "جهێ مە", gInside: "ناڤا Amed Cafe", gShisha: "نێرگەلە ل Amed Cafe", gEvening: "Amed Cafe ل ئێڤاری", gVideo: "ڤیدیۆیا Amed Cafe", gStove: "سۆبا دارێ ل Amed Cafe", gSign: "تابلۆیا Amed Cafe", gBar: "بارێ مە", gDrink: "ڤەخوارنەک ل Amed Cafe", gHintTouch: "ل سەر وێنەیەکێ کلیک بکە دا رەنگ دیار ببیت، جارەکا دی کلیک بکە دا ڤەبیت", gHintMouse: "ماوسێ ببە سەر وێنەیەکێ دا ب رەنگ دیار ببیت، کلیک بکە دا بهێتە پێشیێ", close: "گرتن",
       visK: "سەرەدان", visT: "سەرەدانا مە بکە", hours: "دەمژمێرێن کاری", everyDayHours: "هەمی رۆژ · 9:00 سپێدێ – 1:00 شەڤێ", location: "جه", openMaps: "ل Google Maps ڤەکە",
       whatsapp: "واتسئاپ", instagram: "ئینستاگرام", tiktok: "تیکتۆک", snapchat: "سناپچات", openSnap: "ل سناپچات ڤەکە", phone: "تەلەفۆن", review: "هەلسەنگاندن", reviewLink: "ل Google بنڤیسە ★", soon: "ب زوویی",
@@ -749,11 +751,11 @@ footer > :not(.fx) { position: relative; z-index: 1; }
       progRow: "{n} kaufen – {reward} erhalten",
       levelsT: "VIP-Stufen", levelsP: "Je öfter Sie uns besuchen, desto höher steigen Sie auf.", member: "Mitglied", start: "Ab Ihrem ersten Besuch", lvRow: "{n} Besuche", lvRowOr: "{n} Besuche oder {s} Stempel",
       lv: { Silver: "Silber", Gold: "Gold", Platinum: "Platin" }, checkCard: "Meine Karte prüfen",
-      evK: "Demnächst", evT: "Angebote & Events", evEmpty: "Derzeit keine Events. Neue Events und Angebote erscheinen hier automatisch.", xStamps: "×{m} Stempel", everyDay: "Täglich",
+      evK: "Aktuelle Angebote", evT: "Angebote & Events", evEmpty: "Derzeit keine Events. Neue Events und Angebote erscheinen hier automatisch.", xStamps: "×{m} Stempel", everyDay: "Täglich",
       galK: "Galerie", galT: "Unser Café", gInside: "Im Amed Cafe", gShisha: "Shisha im Amed Cafe", gEvening: "Das Amed Cafe am Abend", gVideo: "Video vom Amed Cafe", gStove: "Der Holzofen im Amed Cafe", gSign: "Das Schild des Amed Cafe", gBar: "Unsere Bar", gDrink: "Ein Getränk im Amed Cafe", gHintTouch: "Tippen Sie auf ein Foto, um es in Farbe zu sehen, und erneut, um es zu öffnen", gHintMouse: "Zeigen Sie auf ein Foto, um es in Farbe zu sehen, und klicken Sie darauf, um es nach vorne zu holen", close: "Schließen",
       visK: "Besuch", visT: "So finden Sie uns", hours: "Öffnungszeiten", everyDayHours: "Täglich · 9:00 – 1:00 Uhr", location: "Adresse", openMaps: "In Google Maps öffnen",
       whatsapp: "WhatsApp", instagram: "Instagram", tiktok: "TikTok", snapchat: "Snapchat", openSnap: "In Snapchat öffnen", phone: "Telefon", review: "Bewerten Sie uns", reviewLink: "Google-Bewertung schreiben ★", soon: "Demnächst",
-      predGo: "Jetzt tippen", tagline: "Ihr Ort zum Wohlfühlen", revK: "Google-Bewertungen", revT: "Was unsere Gäste sagen", revP: "Sehen Sie unsere Bewertung und lesen Sie alle Rezensionen auf Google.", revRead: "Unsere Bewertungen lesen", gfK: "Geschenkkarten", gfT: "Verschenken Sie ein Getränk oder eine Shisha", gfP: "Machen Sie jemandem eine Freude, ganz ohne Druck. Jedes Geschenk wird einmal an der Theke eingelöst.", gf1: "Wählen Sie an der Theke ein Getränk oder eine Shisha und bezahlen Sie", gf2: "Wir senden Ihrem Gast einen Geschenk-Link per WhatsApp, mit Ihrer Nachricht", gf3: "Ihr Gast zeigt den QR-Code an der Theke und genießt es", gfOcc: "Geburtstag · Eid · Einladung · Jeder Anlass", gfEx: "Beispiel ansehen", gfTap: "Tippen Sie auf die Box", rCount: "{n} Bewertungen auf Google", rAria: "Bewertet mit {r} von 5 auf Google",
+      predGo: "Jetzt tippen", tagline: "Ihr Ort zum Wohlfühlen", revK: "Google-Bewertungen", revT: "Was unsere Gäste sagen", revP: "Sehen Sie unsere Bewertung und lesen Sie alle Rezensionen auf Google.", revRead: "Unsere Bewertungen lesen", gfK: "Geschenkkarten", gfT: "Verschenken Sie ein Getränk oder eine Shisha", gfP: "Machen Sie jemandem eine Freude, ganz ohne Ausdrucken. Jedes Geschenk wird einmal an der Theke eingelöst.", gf1: "Wählen Sie an der Theke ein Getränk oder eine Shisha und bezahlen Sie", gf2: "Wir senden Ihrem Gast einen Geschenk-Link per WhatsApp, mit Ihrer Nachricht", gf3: "Ihr Gast zeigt den QR-Code an der Theke und genießt es", gfOcc: "Geburtstag · Eid · Einladung · Jeder Anlass", gfEx: "Beispiel ansehen", gfTap: "Tippen Sie auf die Box", rCount: "{n} Bewertungen auf Google", rAria: "Bewertet mit {r} von 5 auf Google",
       igK: "Instagram", igT: "Neues auf Instagram", igStories: "Unsere Stories ansehen", igFollow: "Folgen Sie @amed.caferest", igOpen: "Diesen Beitrag auf Instagram öffnen", igReel: "Reel",
     },
   };
@@ -789,7 +791,7 @@ footer > :not(.fx) { position: relative; z-index: 1; }
   const pname = (p) => (lang === "de" && DE_PROG[p.id] && DE_PROG[p.id].name) || (lang !== "en" && p["name_" + lang]) || p.name;
   const preward = (p) => (lang === "de" && DE_PROG[p.id] && DE_PROG[p.id].reward) || (lang !== "en" && p["reward_" + lang]) || p.reward;
   const ordinal = (n) => lang === "de" ? n + "." : lang === "en" ? n + (n % 100 >= 11 && n % 100 <= 13 ? "th" : ["th", "st", "nd", "rd"][n % 10] || "th") : lang === "ar" ? (ORD_AR[n] || String(n)) : n + "ەمین";
-  const num = (n) => Number(n).toLocaleString("en-US");
+  const num = (n) => Number(n).toLocaleString(lang === "de" ? "de-DE" : "en-US"); // German writes 1.500, the others 1,500
   function dfmt(d, o) {
     if (lang !== "ku") return d.toLocaleDateString(LOC[lang], o);
     const parts = [];
@@ -1293,8 +1295,8 @@ footer > :not(.fx) { position: relative; z-index: 1; }
     const run = () => {
       cancelAnimationFrame(raf); box.classList.add("go");
       if (still) { shown = target; out.textContent = num(target); box.classList.add("done"); return; }
-      const from = shown, to = target, t0 = performance.now(), ms = Math.min(1800, 600 + Math.abs(to - from) * 60);
-      const step = (t) => { const p = Math.min(1, (t - t0) / ms); shown = Math.round(from + (to - from) * (1 - (1 - p) ** 3)); out.textContent = num(shown);
+      const from = Math.max(0, shown), to = Math.max(0, target), t0 = performance.now(), ms = Math.min(1800, 600 + Math.abs(to - from) * 60);
+      const step = (t) => { const p = Math.min(1, (t - t0) / ms); shown = Math.max(0, Math.round(from + (to - from) * (1 - (1 - p) ** 3))); // never below 0 out.textContent = num(shown);
         if (p < 1) raf = requestAnimationFrame(step); else { box.classList.remove("done"); void box.offsetWidth; box.classList.add("done"); } };
       raf = requestAnimationFrame(step);
     };
