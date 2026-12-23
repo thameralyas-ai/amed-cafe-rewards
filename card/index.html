@@ -24,6 +24,10 @@
 <meta name="theme-color" content="#F3EADF" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#1C120D" media="(prefers-color-scheme: dark)">
 <title>Amed Cafe Smart Card</title>
+<script>/* Language of the loading message, picked before the first paint (same rule as the page script). */
+(function () { var l = (location.hash || "").slice(1); try { if (!/^(ku|ar|en|de)$/.test(l)) l = localStorage.getItem("amed-lang") || ""; } catch (_) {}
+  if (!/^(ku|ar|en|de)$/.test(l)) { var n = (navigator.language || "").toLowerCase(); l = n.indexOf("ar") === 0 ? "ar" : n.indexOf("en") === 0 ? "en" : n.indexOf("de") === 0 ? "de" : "ku"; }
+  document.documentElement.setAttribute("data-l", l); })();</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gloock&family=Figtree:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500&family=Noto+Sans+Arabic:wght@400;600;700;800&display=swap">
@@ -97,6 +101,16 @@ body.rtl .hero .tag { letter-spacing: 0; }
 .hero h1 em { font-style: normal; color: var(--hl); }
 .hero p { margin: 0; color: var(--muted); max-width: 46ch; }
 
+/* Clear loading message until the card (or the sign-in form) is ready to show. */
+#ld { display: none; text-align: center; padding: 30vh 16px 0; color: var(--muted); font-weight: 600; }
+#ld span { display: none; }
+html[data-l="ku"] #ld .l-ku, html[data-l="ar"] #ld .l-ar, html[data-l="en"] #ld .l-en, html[data-l="de"] #ld .l-de { display: inline; }
+html[data-l="ku"] #ld, html[data-l="ar"] #ld { direction: rtl; }
+.spin { display: block; width: 34px; height: 34px; margin: 0 auto 14px; border: 3px solid rgba(212,163,115,.25); border-top-color: var(--accent); border-radius: 50%; animation: spin 1s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .spin { animation-duration: 3s; } }
+body:not(.loaded) #ld { display: block; }
+body:not(.loaded) #app { display: none; }
 /* Reserve final heights until the page script has filled the texts, so nothing jumps (layout shift). */
 body:not(.filled) #app { visibility: hidden; animation: amedShow 0s 8s forwards; }
 @keyframes amedShow { to { visibility: visible; } }
@@ -234,6 +248,9 @@ body.rtl .lc-h { font-weight: 800; font-size: 2.3rem; }
 .lc-node.on { background: var(--lc-accent); border-color: var(--lc-accent); color: var(--lc-on); font-weight: 700; }
 .lc-free { position: relative; z-index: 1; width: 42px; height: 42px; border-radius: 50%; border: 2px solid var(--lc-accent); background: var(--lc-bg); color: var(--lc-accent); display: grid; place-items: center; font: 800 9px "Figtree", sans-serif; letter-spacing: .06em; box-shadow: 0 0 0 6px rgba(var(--lc-glow), .12), 0 0 26px rgba(var(--lc-glow), .4); box-sizing: border-box; }
 .lc-free.lit { background: var(--lc-accent); color: var(--lc-on); }
+/* Kurdish/Arabic word is longer than FREE: one line, a bit smaller, inside the circle */
+body.rtl .lc-free { font-family: "Noto Sans Arabic", "Figtree", sans-serif; font-size: 7.5px; letter-spacing: 0; white-space: nowrap; line-height: 1; padding: 0 2px; }
+html[lang="ckb"] .lc-free { font-size: 6.4px; }
 .lc-art { display: flex; align-items: center; gap: 12px; min-width: 0; }
 .lc-art .cup { width: min(236px, 58vw); height: auto; display: block; }
 .lc-photo { height: 300px; width: auto; max-width: 100%; display: block; }
@@ -312,6 +329,7 @@ footer p { margin: 0; }
 </style>
 </head>
 <body>
+<div id="ld" role="status"><i class="spin"></i><b><span class="l-ku">کارتا تە دهێتە بارکرن…</span><span class="l-ar">جارٍ تحميل بطاقتك…</span><span class="l-en">Loading your card…</span><span class="l-de">Ihre Karte wird geladen…</span></b></div>
 <main id="app">
   <header class="brand">
     <a class="logo-link" href="../?home" aria-label="Amed Cafe home"><img class="logo" src="../logo.png" alt="Amed Cafe, your comfort space" width="640" height="289"></a>
@@ -402,7 +420,7 @@ footer p { margin: 0; }
       tag: "Amed Cafe Smart Card", heroA: "Buy {n}, and the ", heroB: "{nth} is on us.", heroSub: "Get a stamp every time you order {list}. Check your card below to see how close you are to your next free one.", or: " or ",
       checkTitle: "Check your card", phone: "Phone number", pin: "PIN", show: "Show my card",
       pinHelp: "Your PIN (4 or 6 digits) is in the WhatsApp welcome message we sent you. Forgot it? Ask at the counter.",
-      needPhone: "Enter your full phone number.", needPin: "Enter your PIN (4 or 6 digits).", tooMany: "Too many tries. Please wait {s} seconds and try again.", loading: "The cards are still loading. Try again in a moment.", noLoad: "The cards couldn't load. Check your internet connection and reload the page.", noCrypto: "This browser can't check cards. Try opening the link in Chrome or Safari.",
+      free: "FREE", needPhone: "Enter your full phone number.", needPin: "Enter your PIN (4 or 6 digits).", tooMany: "Too many tries. Please wait {s} seconds and try again.", loading: "The cards are still loading. Try again in a moment.", noLoad: "The cards couldn't load. Check your internet connection and reload the page.", noCrypto: "This browser can't check cards. Try opening the link in Chrome or Safari.",
       hello: "Here's your card", visits: "Visits", thisYear: "This year", lastVisit: "Last visit", never: "Not yet", today: "Today", yesterday: "Yesterday", daysAgo: "{n} days ago",
       levelIs: "{level} member", toNext: "{n} more visits to {level}", perk: "Your perk: {perk}",
       rule: "Buy {n}, the {nth} is on us", more: "{n} more", toGo: " to go until your {reward} · {s} of {n} stamps", ready1: "Your {reward} is ready! Say your number at the counter to collect it.", readyN: "You have {k} rewards waiting: {reward}. Say your number at the counter.", useBy: " Use it by {date}.",
@@ -416,10 +434,10 @@ footer p { margin: 0; }
       updated: "Cards last updated {date} at {time}. A stamp from the last few hours may not show yet.",
     },
     ar: {
-      tag: "بطاقة امد كافى الذكية", heroA: "اشترِ {n}، و", heroB: "ال{nth} علينا.", heroSub: "احصل على ختم مع كل طلب {list}. تحقّق من بطاقتك أدناه لترى كم بقي على مكافأتك المجانية القادمة.", or: " أو ",
+      tag: "بطاقة امد كافي الذكية", heroA: "اشترِ {n}، و", heroB: "ال{nth} علينا.", heroSub: "احصل على ختم مع كل طلب {list}. تحقّق من بطاقتك أدناه لترى كم بقي على مكافأتك المجانية القادمة.", or: " أو ",
       checkTitle: "تحقّق من بطاقتك", phone: "رقم الهاتف", pin: "الرمز السري", show: "اعرض بطاقتي",
       pinHelp: "رمزك السري (4 أو 6 أرقام) موجود في رسالة الترحيب على واتساب. نسيته؟ اسأل عند الكاونتر.",
-      needPhone: "أدخل رقم هاتفك كاملاً.", needPin: "أدخل الرمز السري (4 أو 6 أرقام).", tooMany: "محاولات كثيرة. انتظر {s} ثانية ثم حاول مرة أخرى.", loading: "البطاقات قيد التحميل. حاول بعد لحظة.", noLoad: "تعذّر تحميل البطاقات. تحقّق من اتصالك بالإنترنت وأعد تحميل الصفحة.", noCrypto: "هذا المتصفح لا يدعم التحقق. جرّب فتح الرابط في Chrome أو Safari.",
+      free: "مجاناً", needPhone: "أدخل رقم هاتفك كاملاً.", needPin: "أدخل الرمز السري (4 أو 6 أرقام).", tooMany: "محاولات كثيرة. انتظر {s} ثانية ثم حاول مرة أخرى.", loading: "البطاقات قيد التحميل. حاول بعد لحظة.", noLoad: "تعذّر تحميل البطاقات. تحقّق من اتصالك بالإنترنت وأعد تحميل الصفحة.", noCrypto: "هذا المتصفح لا يدعم التحقق. جرّب فتح الرابط في Chrome أو Safari.",
       hello: "هذه بطاقتك", visits: "الزيارات", thisYear: "هذا العام", lastVisit: "آخر زيارة", never: "لا يوجد بعد", today: "اليوم", yesterday: "أمس", daysAgo: "قبل {n} أيام",
       levelIs: "عضو {level}", toNext: "باقي {n} زيارات للوصول إلى {level}", perk: "ميزتك: {perk}",
       rule: "اشترِ {n} واحصل على ال{nth} مجاناً", more: "باقي {n}", toGo: " على {reward} · {s} من {n} أختام", ready1: "{reward} جاهز لك! أعطِ رقمك عند الكاونتر لاستلامه.", readyN: "لديك {k} مكافآت بانتظارك: {reward}. أعطِ رقمك عند الكاونتر.", useBy: " استخدمه قبل {date}.",
@@ -429,14 +447,14 @@ footer p { margin: 0; }
       howTitle: "كيف يعمل", s1t: "انضم عند الكاونتر", s1d: "أعطِ فريقنا رقم هاتفك. الانضمام مجاني ويستغرق ثوانٍ.", s2t: "اجمع ختماً مع كل طلب", s2d: "كل مشروب أو أركيلة يضيف ختماً إلى بطاقته.", s3t: "ال{nth} مجاناً", s3d: "عندما تكتمل بطاقتك، أعطِ رقمك عند الكاونتر واستمتع بمكافأتك.",
       cardsTitle: "بطاقات المكافآت", plusFree: "{n} + 1 مجاناً", collect: "اجمع {n} أختام واحصل على {reward}.",
       levelsTitle: "مستويات VIP", levelRow: "بعد {n} زيارة",
-      privacy: "نستخدم رقم هاتفك فقط لبطاقة امد كافى الذكية، ولإرسال رسائل واتساب عن مكافآتك إذا وافقت على ذلك.",
+      privacy: "نستخدم رقم هاتفك فقط لبطاقة امد كافي الذكية، ولإرسال رسائل واتساب عن مكافآتك إذا وافقت على ذلك.",
       updated: "آخر تحديث للبطاقات {date} الساعة {time}. قد لا يظهر ختم الساعات الأخيرة بعد.",
     },
     ku: {
       tag: "کارتا ئامد کافێ یا زیرەک", heroA: "{n} بکڕە، ", heroB: "یا {nth} ل سەر مەیە.", heroSub: "ل گەل هەر داخوازەکا {list} مۆرەکێ وەربگرە. ل خوارێ کارتا خۆ ببینە دا بزانی چەند ماینە بۆ یا بێ بەرامبەر یا دویڤدا.", or: " یان ",
       checkTitle: "کارتا خۆ ببینە", phone: "ژمارا مۆبایلێ", pin: "ژمارا نهێنی", show: "کارتا من نیشان بدە",
       pinHelp: "ژمارا تە یا نهێنی (4 یان 6 ژمارە) د نامەیا خێرهاتنێ دا یە ل سەر واتسئاپێ. ژبیرا تە چوو؟ ل کاونتەری پسیار بکە.",
-      needPhone: "ژمارا مۆبایلا خۆ ب تەمامی بنڤیسە.", needPin: "ژمارا نهێنی (4 یان 6 ژمارە) بنڤیسە.", tooMany: "گەلەک جاران هاتە تاقیکرن. {s} چرکەیان چاڤەڕێ بکە و دووبارە هەول بدە.", loading: "کارت د هێنە بارکرن. پشتی کێمەکێ دووبارە هەول بدە.", noLoad: "کارت بار نەبوون. ئینتەرنێتا خۆ بپشکنە و پەڕێ نوو بکە.", noCrypto: "ئەڤ وێبگەڕە نەشێت کارتێ بپشکنیت. د Chrome یان Safari دا ڤەکە.",
+      free: "بێ بەرامبەر", needPhone: "ژمارا مۆبایلا خۆ ب تەمامی بنڤیسە.", needPin: "ژمارا نهێنی (4 یان 6 ژمارە) بنڤیسە.", tooMany: "گەلەک جاران هاتە تاقیکرن. {s} چرکەیان چاڤەڕێ بکە و دووبارە هەول بدە.", loading: "کارت د هێنە بارکرن. پشتی کێمەکێ دووبارە هەول بدە.", noLoad: "کارت بار نەبوون. ئینتەرنێتا خۆ بپشکنە و پەڕێ نوو بکە.", noCrypto: "ئەڤ وێبگەڕە نەشێت کارتێ بپشکنیت. د Chrome یان Safari دا ڤەکە.",
       hello: "ئەڤە کارتا تەیە", visits: "سەرەدان", thisYear: "ئەڤ سالە", lastVisit: "دووماهیک سەرەدان", never: "هێشتا نە", today: "ئەڤرۆ", yesterday: "دوهی", daysAgo: "{n} رۆژ بەری نوکە",
       levelIs: "ئەندامێ {level}", toNext: "{n} سەرەدانێن دی بۆ {level}", perk: "تایبەتمەندیا تە: {perk}",
       rule: "{n} بکڕە، یا {nth} بێ بەرامبەرە", more: "{n} ماینە", toGo: " بۆ {reward} · {s} ژ {n} مۆران", ready1: "{reward} یا تە ئامادەیە! ژمارا خۆ ل کاونتەری بێژە دا وەرگری.", readyN: "{k} خەلات ل هیڤیا تە نە: {reward}. ژمارا خۆ ل کاونتەری بێژە.", useBy: " بەری {date} بکاربینە.",
@@ -466,7 +484,7 @@ footer p { margin: 0; }
       tag: "Amed Cafe Smart Card", heroA: "Kaufen Sie {n}, und das ", heroB: "{nth} geht auf uns.", heroSub: "Bei jeder Bestellung ({list}) erhalten Sie einen Stempel. Prüfen Sie unten Ihre Karte, um zu sehen, wie nah Sie Ihrer nächsten Gratis-Prämie sind.", or: " oder ",
       checkTitle: "Ihre Karte prüfen", phone: "Telefonnummer", pin: "PIN", show: "Meine Karte anzeigen",
       pinHelp: "Ihre PIN (4 oder 6 Stellen) steht in der WhatsApp-Willkommensnachricht, die wir Ihnen geschickt haben. Vergessen? Fragen Sie an der Theke.",
-      needPhone: "Bitte geben Sie Ihre vollständige Telefonnummer ein.", needPin: "Bitte geben Sie Ihre PIN (4 oder 6 Stellen) ein.", tooMany: "Zu viele Versuche. Bitte warten Sie {s} Sekunden und versuchen Sie es erneut.", loading: "Die Karten werden noch geladen. Bitte versuchen Sie es gleich noch einmal.", noLoad: "Die Karten konnten nicht geladen werden. Prüfen Sie Ihre Internetverbindung und laden Sie die Seite neu.", noCrypto: "Dieser Browser kann keine Karten prüfen. Öffnen Sie den Link bitte in Chrome oder Safari.",
+      free: "GRATIS", needPhone: "Bitte geben Sie Ihre vollständige Telefonnummer ein.", needPin: "Bitte geben Sie Ihre PIN (4 oder 6 Stellen) ein.", tooMany: "Zu viele Versuche. Bitte warten Sie {s} Sekunden und versuchen Sie es erneut.", loading: "Die Karten werden noch geladen. Bitte versuchen Sie es gleich noch einmal.", noLoad: "Die Karten konnten nicht geladen werden. Prüfen Sie Ihre Internetverbindung und laden Sie die Seite neu.", noCrypto: "Dieser Browser kann keine Karten prüfen. Öffnen Sie den Link bitte in Chrome oder Safari.",
       hello: "Hier ist Ihre Karte", visits: "Besuche", thisYear: "Dieses Jahr", lastVisit: "Letzter Besuch", never: "Noch keiner", today: "Heute", yesterday: "Gestern", daysAgo: "vor {n} Tagen",
       levelIs: "{level}-Mitglied", toNext: "Noch {n} Besuche bis {level}", perk: "Ihr Vorteil: {perk}",
       rule: "Kaufen Sie {n}, das {nth} geht auf uns", more: "Noch {n}", toGo: " bis zu Ihrer Prämie ({reward}) · {s} von {n} Stempeln", ready1: "Ihre Prämie ist bereit: {reward}! Nennen Sie an der Theke Ihre Nummer, um sie abzuholen.", readyN: "Es warten {k} Prämien auf Sie: {reward}. Nennen Sie an der Theke Ihre Nummer.", useBy: " Einzulösen bis {date}.",
@@ -520,11 +538,11 @@ footer p { margin: 0; }
     toNextOr: "باقي {n} زيارة أو {s} ختم للوصول إلى {level}", levelRowOr: "بعد {n} زيارة أو {s} ختم",
     lvlHead: "أصبحت {level}!", lvlTitle: "أصبحت الآن {level}!", visitsN: "{n} زيارة", twMember: "عضو", twSilver: "فضي", twGold: "ذهبي", twPlatinum: "بلاتيني",
     storyHead: "حصلت على {reward}!", storyAt: "في Amed Cafe", storyTitle: "لقد حصلت على {reward}!", storyAsk: "شارك الخبر على ستوري إنستغرام وأشِر إلينا.", storyShare: "شارك على ستوري إنستغرام", storyLater: "ليس الآن", storySave: "اضغط مطولاً على الصورة واحفظها في الصور، ثم أضفها إلى ستوري إنستغرام.",
-    predictGo: "توقّع نتيجة المباراة", welcomeName: "أهلاً بعودتك يا {name}", welcomeNoName: "أهلاً بعودتك", welcomeSub: "هذه بطاقة امد كافى الذكية الخاصة بك.", signOut: "تسجيل الخروج", walletAdd: "أضف إلى Google Wallet", walletErr: "Google Wallet غير متاح الآن. حاول مرة أخرى بعد دقيقة.", walletSub: "تظهر بطاقتك على هاتفك عندما تكون بالقرب من المقهى.",
+    predictGo: "توقّع نتيجة المباراة", welcomeName: "أهلاً بعودتك يا {name}", welcomeNoName: "أهلاً بعودتك", welcomeSub: "هذه بطاقة امد كافي الذكية الخاصة بك.", signOut: "تسجيل الخروج", walletAdd: "أضف إلى Google Wallet", walletErr: "Google Wallet غير متاح الآن. حاول مرة أخرى بعد دقيقة.", walletSub: "تظهر بطاقتك على هاتفك عندما تكون بالقرب من المقهى.",
     hi: "مرحباً {name}،", toGoTpl: "باقي {n}", until: "على {reward}",
     nmSilver: "المستوى الفضي", nmGold: "المستوى الذهبي", nmPlatinum: "المستوى البلاتيني",
     lvMember: "عضو", lvSilver: "عضو فضي", lvGold: "عضو ذهبي", lvPlatinum: "عضو بلاتيني", lvGeneric: "عضو {level}",
-    forgot: "نسيت الرمز السري؟", forgotMsg: "مرحباً Amed Cafe، نسيت الرمز السري لبطاقة امد كافى الذكية. رقم هاتفي: ", joinBtn: "انضم عبر واتساب", joinMsg: "مرحباً Amed Cafe! أود الانضمام إلى بطاقة امد كافى الذكية. اسمي: ",
+    forgot: "نسيت الرمز السري؟", forgotMsg: "مرحباً Amed Cafe، نسيت الرمز السري لبطاقة امد كافي الذكية. رقم هاتفي: ", joinBtn: "انضم عبر واتساب", joinMsg: "مرحباً Amed Cafe! أود الانضمام إلى بطاقة امد كافي الذكية. اسمي: ",
     install: "أضف إلى الشاشة الرئيسية", iosTip: "على iPhone: اضغط «مشاركة» ثم «إضافة إلى الشاشة الرئيسية».",
     rulesTitle: "معلومات مهمة", rLimit: "حتى {n} أختام {card} في اليوم.", rExpiry: "يجب استخدام المكافآت المجانية خلال {n} يوماً.", rRef: "ادعُ صديقاً: عندما ينضم تحصل على {n} ختم إضافي.", rRef1: "ادعُ صديقاً: عندما ينضم تحصل على ختم إضافي.", rBday: "هدية عيد الميلاد: {reward} في أسبوع عيد ميلادك. أخبرنا بتاريخ ميلادك عند الكاونتر.", rPin: "احتفظ برمزك السري لنفسك. يمكن للفريق إعطاؤك رمزاً جديداً.",
     offersTitle: "العروض والفعاليات", xStamps: "×{m} أختام", everyDay: "كل يوم",
@@ -723,6 +741,7 @@ footer p { margin: 0; }
     lang = T[l] ? l : "en";
     document.documentElement.lang = lang === "ku" ? "ckb" : lang;
     document.documentElement.dir = RTL[lang] ? "rtl" : "ltr";
+    document.documentElement.setAttribute("data-l", lang);
     document.body.classList.toggle("rtl", !!RTL[lang]);
     for (const b of document.querySelectorAll(".langs button")) b.setAttribute("aria-pressed", b.dataset.lang === lang);
     for (const n of document.querySelectorAll("[data-t]")) n.textContent = tr(n.dataset.t);
@@ -745,7 +764,7 @@ footer p { margin: 0; }
     for (const p of progs) {
       const strip = el("div", { class: "strip", "aria-hidden": "true" });
       for (let i = 0; i < p.target; i++) { const s = el("i"); s.innerHTML = iconFor(p); strip.append(s); }
-      strip.append(el("span", { class: "plus", text: "=" }), el("i", { class: "free", text: "FREE" }));
+      strip.append(el("span", { class: "plus", text: "=" }), el("i", { class: "free", text: tr("free") }));
       box.append(el("div", { class: "offer" }, el("div", { class: "t" }, el("h3", { text: pname(p) }), el("span", { class: "eq", text: tr("plusFree", { n: p.target }) })), strip, el("p", { text: tr("collect", { n: p.target, reward: preward(p) }) })));
     }
     const lv = (DATA && DATA.levels) || [];
@@ -959,7 +978,7 @@ footer p { margin: 0; }
     const rail = el("div", { class: "lc-rail" });
     rail.style.setProperty("--fill", Math.round((s / T0) * 84) + "%");
     for (let i = 1; i <= T0; i++) rail.append(el("span", { class: "lc-node" + (i <= s ? " on" : ""), text: String(i) }));
-    rail.append(el("span", { class: "lc-free" + (rewards > 0 ? " lit" : ""), text: "FREE" }));
+    rail.append(el("span", { class: "lc-free" + (rewards > 0 ? " lit" : ""), text: tr("free") }));
     const art = el("div", { class: "lc-art" });
     if (shisha) art.append(el("span", { class: "lc-num", dir: "ltr", text: s + "/" + T0 }), el("img", { src: th.photo, alt: pname(p) + " " + s + "/" + T0, class: "lc-photo" }));
     else art.innerHTML = cupSVG(s, T0, s >= Math.ceil(T0 / 2) + 1 ? "var(--lc-on)" : "var(--lc-accent)");
@@ -1262,6 +1281,9 @@ footer p { margin: 0; }
   document.body.classList.add("filled");
   window.addEventListener("hashchange", () => { const h = location.hash.replace("#", ""); if (T[h]) setLang(h); });
 
+  // Loading message stays until everything is on screen; never longer than 12 seconds (slow internet: show the page anyway).
+  const ready = () => document.body.classList.add("loaded");
+  setTimeout(ready, 12000);
   loadData()
     .then(async (d) => {
       DATA = d; loaded = true; renderStatic();
@@ -1272,7 +1294,8 @@ footer p { margin: 0; }
       if (entry) { writeSession(key); showCards(entry, false); liveStart(key); }
       else clearSession();   // the card is gone (PIN changed or member removed): forget it on this phone
     })
-    .catch(() => { const err = $("err"); err.textContent = tr("noLoad"); err.hidden = false; });
+    .catch(() => { const err = $("err"); err.textContent = tr("noLoad"); err.hidden = false; })
+    .finally(ready);
 })();
 </script>
 <!-- Cloudflare Web Analytics (visitor statistics, no cookies) --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "5df4e2c18da94b7fa39ead575e9661c3"}'></script><!-- End Cloudflare Web Analytics -->
