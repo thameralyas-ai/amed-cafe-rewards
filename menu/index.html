@@ -27,7 +27,8 @@
 <style>
 /* QR menu page: the table QR codes open this. Same Espresso & Gold look as the website. */
 :root {
-  --bg: #1C120D; --surface: #2A1C15; --ink: #F3E9DC; --muted: #C4B09C; --gold: #D4A373; --gold2: #E3B27D; --line: #3F2D23;
+  --bg: #1C120D; --surface: #2A1C15; --ink: #FFFAFA; --muted: #FFFFFF; --gold: #D4A373; --gold2: #E3B27D; --line: #3F2D23;
+  --tlink: #F3E9DC; --thi: #E5E4E2; /* text colours (Thamir, 25 Dec 2026): links, labels and outlines = cream; big numbers and highlighted titles = white silver */
   --serif: "Cormorant Garamond", Georgia, serif; --sans: Jost, system-ui, sans-serif;
   color-scheme: dark;
 }
@@ -43,7 +44,7 @@ header { padding: calc(14px + env(safe-area-inset-top)) 0 6px; }
 .logo { display: block; width: 92px; height: 42px; background: url(../logo-gold.webp) center/contain no-repeat; }
 .langs { display: flex; gap: 6px; }
 .langs button { border: 0; background: none; padding: 4px; border-radius: 6px; opacity: .5; cursor: pointer; }
-.langs button[aria-pressed="true"] { opacity: 1; box-shadow: 0 0 0 1.5px var(--gold); }
+.langs button[aria-pressed="true"] { opacity: 1; box-shadow: 0 0 0 1.5px var(--tlink); }
 .flag { width: 28px; height: 19px; display: block; border-radius: 3px; }
 h1 { text-align: center; font-size: 40px; line-height: 1.1; margin-top: 14px; }
 .rtl h1 { font-size: 32px; }
@@ -56,11 +57,11 @@ nav { position: sticky; top: 0; z-index: 5; background: #1C120DF2; -webkit-backd
 .cats { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding: 10px 16px; max-width: 680px; margin: 0 auto; }
 .cats::-webkit-scrollbar { display: none; }
 .cats a { flex: none; padding: 7px 14px; border-radius: 99px; border: 1px solid #D4A37355; color: var(--muted); text-decoration: none; font-size: 14px; white-space: nowrap; }
-.cats a.on { background: var(--gold); border-color: var(--gold); color: #1C120D; font-weight: 500; }
+.cats a.on { background: var(--gold); border-color: var(--tlink); color: #1C120D; font-weight: 500; }
 
 section { scroll-margin-top: 64px; padding-top: 22px; }
 .mc { background: linear-gradient(180deg, #2E1F17, #241812); border: 1px solid var(--line); border-radius: 20px; padding: 16px 18px 8px; }
-.mc h2 { font-size: 28px; color: var(--gold2); line-height: 1.2; }
+.mc h2 { font-size: 28px; color: var(--thi); line-height: 1.2; }
 .rtl .mc h2 { font-size: 23px; }
 .shot { display: grid; place-items: center; margin: 4px 0; }
 .shot img { height: 120px; filter: drop-shadow(0 10px 12px #000a); }
@@ -82,28 +83,28 @@ section { scroll-margin-top: 64px; padding-top: 22px; }
 .of .oi { grid-column: 2; grid-row: 1 / span 3; align-self: center; width: 96px; height: 130px; object-fit: contain; filter: drop-shadow(0 8px 10px #0008); }
 .of .on { flex: none; width: 30px; height: 30px; border-radius: 50%; background: var(--gold); color: #1C120D; display: grid; place-items: center; font-weight: 500; font-size: 15px; }
 .of .ob { flex: 1; min-width: 0; }
-.of small { display: block; color: var(--gold); font-size: 12.5px; }
+.of small { display: block; color: var(--tlink); font-size: 12.5px; }
 .of b { display: block; font-weight: 500; font-size: 17px; line-height: 1.35; }
 .of p { color: var(--muted); font-size: 14px; line-height: 1.45; margin-top: 2px; }
-.of .op { align-self: end; text-align: start; white-space: nowrap; color: var(--gold2); font-size: 17px; direction: ltr; }
+.of .op { align-self: end; text-align: start; white-space: nowrap; color: var(--thi); font-size: 17px; direction: ltr; }
 .of .op small { display: inline; color: var(--muted); font-size: 11px; margin-inline-start: 3px; }
 .of .op s { display: block; color: var(--muted); font-size: 12.5px; }
-.of .ol { display: inline-block; margin-top: 6px; color: var(--gold2); font-size: 13.5px; text-decoration: none; border-bottom: 1px solid #D4A37366; }
+.of .ol { display: inline-block; margin-top: 6px; color: var(--thi); font-size: 13.5px; text-decoration: none; border-bottom: 1px solid #D4A37366; }
 /* "From our bar": swipe row of real drink photos (menu.json gallery), not tied to single items. */
 .barw { margin: 6px 0 16px; }
-.barh { font-family: var(--serif); font-weight: 500; font-size: 24px; color: var(--gold2); line-height: 1.2; margin: 0 0 10px; }
+.barh { font-family: var(--serif); font-weight: 500; font-size: 24px; color: var(--thi); line-height: 1.2; margin: 0 0 10px; }
 .bar { display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; margin-inline: -16px; padding: 0 16px 6px; }
 .bar::-webkit-scrollbar { display: none; }
 .bar a { flex: none; width: 128px; scroll-snap-align: start; text-decoration: none; color: var(--ink); font-size: 13px; line-height: 1.3; text-align: center; }
 .bar img { display: block; width: 128px; height: 164px; object-fit: cover; border-radius: 16px; margin-bottom: 6px; border: 1px solid var(--line); background: #2A1C15; }
 /* "Best seller" badge on an item (it.popular) */
-.badge.pop { background: none; color: var(--gold2); box-shadow: inset 0 0 0 1px var(--gold); }
+.badge.pop { background: none; color: var(--thi); box-shadow: inset 0 0 0 1px var(--gold); }
 /* Shisha as a real photo: smoke starts at c.smoke (% of the photo) and stays inside the rounded photo */
 .shot.ph .smoke-wrap { margin-top: 0; overflow: hidden; border-radius: 18px; box-shadow: 0 10px 24px #0008; }
 .shot.ph img { height: 250px; width: auto; filter: none; }
 .li { display: flex; justify-content: space-between; gap: 12px; padding: 11px 0; border-bottom: 1px solid #3F2D2399; font-size: 16px; }
 .li:last-child { border: 0; }
-.li .p { color: var(--gold2); font-weight: 400; white-space: nowrap; direction: ltr; }
+.li .p { color: var(--thi); font-weight: 400; white-space: nowrap; direction: ltr; }
 .li .p small { font-size: 11px; color: var(--muted); margin-inline-start: 3px; }
 .li .sub { display: block; font-size: 13px; color: var(--muted); line-height: 1.45; margin-top: 2px; }
 /* Menu item hover (Thamir chose samples 1 + 3): soft gold glow with a gold bar at the start, name bold and gold, price a bit bigger.
@@ -114,18 +115,18 @@ section { scroll-margin-top: 64px; padding-top: 22px; }
 .li .p { display: inline-block; transition: transform .25s ease; }
 .li:active { background: #D4A3731F; box-shadow: 0 0 0 1px #D4A37344; }
 .li:active::before { transform: scaleY(1); }
-.li:active > span:first-child { font-weight: 500; color: var(--gold2); }
+.li:active > span:first-child { font-weight: 500; color: var(--thi); }
 .li:active .p { transform: scale(1.12); }
 @media (hover: hover) {
   .li:hover { background: #D4A3731F; box-shadow: 0 0 0 1px #D4A37344; }
   .li:hover::before { transform: scaleY(1); }
-  .li:hover > span:first-child { font-weight: 500; color: var(--gold2); }
+  .li:hover > span:first-child { font-weight: 500; color: var(--thi); }
   .li:hover .p { transform: scale(1.12); }
 }
 @media (prefers-reduced-motion: reduce) { .li, .li::before, .li .p, .li > span:first-child { transition: none; } }
 .badge { display: inline-block; font-family: var(--sans); font-size: 10.5px; letter-spacing: .14em; text-transform: uppercase; font-weight: 500; color: #1C120D; background: var(--gold); padding: 1px 8px; border-radius: 99px; vertical-align: middle; margin-inline-start: 6px; }
 .rtl .badge { letter-spacing: 0; font-size: 12px; }
-.cats a.on .badge { background: #1C120D; color: var(--gold2); }
+.cats a.on .badge { background: #1C120D; color: var(--thi); }
 /* Asary swipe ("flavour world"): swipe, drag, arrows or the fruit buttons change the flavour; the whole stage takes the flavour's colours.
    Bottles are cut from the real Asary photo (media/new/bottles/), fruit = media/new/flavours/, ice from the flyer. */
 .asw { position: relative; height: 540px; overflow: hidden; background: var(--c1, #E9864F); transition: background-color .7s ease; touch-action: pan-y; overscroll-behavior-x: contain; user-select: none; -webkit-user-select: none; cursor: grab; outline: none; }
@@ -153,7 +154,7 @@ section { scroll-margin-top: 64px; padding-top: 22px; }
 .aswt button[aria-current="true"] { opacity: 1; border-color: var(--gold2); transform: scale(1.12); }
 .aswt button.out { filter: grayscale(1); opacity: .35; } /* out-of-stock flavour */
 .asw.soldout .bottle { filter: grayscale(1) drop-shadow(0 24px 20px rgba(0,0,0,.35)); opacity: .8; }
-.asw .nm small.so { display: inline-block; margin-top: 4px; padding: 2px 12px; border-radius: 99px; background: #1C120D; color: var(--gold2); font-size: 12.5px; letter-spacing: .04em; }
+.asw .nm small.so { display: inline-block; margin-top: 4px; padding: 2px 12px; border-radius: 99px; background: #1C120D; color: var(--thi); font-size: 12.5px; letter-spacing: .04em; }
 .mc .hint { text-align: center; color: var(--muted); font-size: 12.5px; margin: 2px 0 0; }
 @media (min-width: 760px) { .asw { height: 600px; } .asw .bottle { height: 350px; } .asw .word { top: 96px; } }
 @media (prefers-reduced-motion: reduce) { .asw .fl i { animation: none; } .asw { transition: none; } }
@@ -167,9 +168,9 @@ section { scroll-margin-top: 64px; padding-top: 22px; }
 /* "New" teaser at the top: links down to the new category. */
 .nw { display: flex; align-items: center; gap: 12px; margin-top: 16px; padding: 10px; border: 1px solid #D4A37388; border-radius: 18px; background: radial-gradient(circle at 0 50%, #3A281E, #241812); text-decoration: none; }
 .nw img { width: 96px; height: 56px; object-fit: cover; border-radius: 12px; flex: none; }
-.nw b { display: block; font-weight: 500; color: var(--gold2); font-size: 15px; }
+.nw b { display: block; font-weight: 500; color: var(--thi); font-size: 15px; }
 .nw div > span { color: var(--muted); font-size: 13px; }
-.nw::after { content: "›"; margin-inline-start: auto; color: var(--gold2); font-size: 26px; padding: 0 6px; }
+.nw::after { content: "›"; margin-inline-start: auto; color: var(--thi); font-size: 26px; padding: 0 6px; }
 .rtl .nw::after { content: "‹"; }
 /* Reserve space until menu.json has loaded, so the page does not jump (layout shift). */
 header h1:empty::before, #openTxt:empty::before { content: "\00a0"; } /* hold one line until the text is filled in */
@@ -177,14 +178,14 @@ body:not(.filled) .cats { min-height: 58px; } body:not(.filled) #newTop { min-he
 .note { text-align: center; color: var(--muted); font-size: 13px; margin-top: 14px; }
 
 .promo { margin-top: 26px; text-align: center; border: 1px solid #D4A37366; border-radius: 20px; padding: 20px 18px; background: radial-gradient(circle at 50% 0, #3A281E, #241812); }
-.promo b { display: block; font-family: var(--serif); font-weight: 500; font-size: 26px; color: var(--gold2); line-height: 1.25; }
+.promo b { display: block; font-family: var(--serif); font-weight: 500; font-size: 26px; color: var(--thi); line-height: 1.25; }
 .rtl .promo b { font-size: 21px; }
 .promo p { color: var(--muted); font-size: 14px; margin: 6px 0 14px; }
 .fsc { position: relative; overflow: hidden; margin: 4px -18px 14px; padding: 10px 18px 4px; }
 .fsc .fscN { font-size: 64px; }
 .promo .fsc .fscT { font-family: var(--sans); font-size: 15px; color: var(--ink); line-height: 1.4; }
 .rtl .promo .fsc .fscT { font-size: 15px; }
-.fscN { font-family: "Cormorant Garamond", Georgia, serif; font-weight: 600; font-variant-numeric: lining-nums tabular-nums; line-height: 1; color: var(--gold2); direction: ltr; transition: text-shadow 1s; }
+.fscN { font-family: "Cormorant Garamond", Georgia, serif; font-weight: 600; font-variant-numeric: lining-nums tabular-nums; line-height: 1; color: var(--thi); direction: ltr; transition: text-shadow 1s; }
 .fsc.done .fscN { text-shadow: 0 0 28px #E3B27D66; }
 .fscL { height: 2px; width: 0; margin: 12px auto 6px; background: linear-gradient(90deg, #D4A37300, var(--gold2), #D4A37300); transition: width 1.6s cubic-bezier(.2,.7,.2,1); }
 .fsc.go .fscL { width: min(280px, 70%); }
@@ -196,9 +197,9 @@ body:not(.filled) .cats { min-height: 58px; } body:not(.filled) #newTop { min-he
 @media (prefers-reduced-motion: reduce) { .fsc *, .fsc .shine { transition: none !important; animation: none !important; } }
 .btn { display: inline-block; padding: 11px 20px; border-radius: 99px; text-decoration: none; font-size: 14px; margin: 4px; }
 .btn.pri { background: var(--gold); color: #1C120D; font-weight: 500; }
-.btn.sec { border: 1px solid #D4A37399; color: var(--gold2); }
+.btn.sec { border: 1px solid #D4A37399; color: var(--thi); }
 footer { text-align: center; padding: 28px 0 calc(30px + env(safe-area-inset-bottom)); color: var(--muted); font-size: 13px; }
-footer a { color: var(--gold2); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; } /* underlined so it reads as a link without colour alone */
+footer a { color: var(--thi); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; } /* underlined so it reads as a link without colour alone */
 .err { text-align: center; color: var(--muted); padding: 40px 0; }
 </style>
 <!-- menu-jsonld -->

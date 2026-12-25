@@ -28,7 +28,7 @@
 /* Gift page (Thamir chose design A, "Gift box"). Amed espresso & gold; each occasion swaps the ground and accent.
    Opened from the WhatsApp link https://amedcaferest.com/gift/#<16-char code>; the gift is read from Firestore gifts/{code}. */
 :root {
-  --bg: #120c09; --ink: #F3E9DC; --muted: #C4B09C; --line: #3F2D23;
+  --bg: #120c09; --ink: #FFFAFA; --muted: #FFFFFF; --tlink: #F3E9DC; --thi: #E5E4E2; /* text colours (Thamir, 25 Dec 2026) */ --line: #3F2D23;
   --ground: #1C120D; --ground2: #35231A; --accent: #E3B27D;
   --serif: "Cormorant Garamond", "Noto Naskh Arabic", Georgia, serif;
   --sans: Jost, "Noto Sans Arabic", system-ui, sans-serif;
@@ -65,7 +65,7 @@ button:focus-visible, a:focus-visible, [role=button]:focus-visible { outline: 2p
 .items { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
 .items li { display: flex; gap: 12px; align-items: baseline; border-bottom: 1px solid color-mix(in srgb, var(--accent) 18%, transparent); padding-bottom: 8px; }
 .items li:last-child { border-bottom: 0; padding-bottom: 0; }
-.items .q { font-family: var(--serif); font-size: 22px; color: var(--accent); min-width: 34px; font-variant-numeric: tabular-nums; direction: ltr; }
+.items .q { font-family: var(--serif); font-size: 22px; color: var(--thi); min-width: 34px; font-variant-numeric: tabular-nums; direction: ltr; }
 .items .n { font-size: 16px; }
 .items .o { color: var(--muted); font-size: 14px; }
 .qrbox { display: grid; justify-items: center; gap: 8px; position: relative; }
@@ -76,7 +76,7 @@ button:focus-visible, a:focus-visible, [role=button]:focus-visible { outline: 2p
 .done .qr { filter: grayscale(1) opacity(.22); }
 .stamp { position: absolute; top: 64px; left: 50%; transform: translateX(-50%) rotate(-10deg); border: 3px solid var(--accent); color: var(--accent); border-radius: 12px; padding: 6px 16px; font-family: var(--serif); font-size: 26px; font-weight: 600; background: rgba(0,0,0,.6); white-space: nowrap; }
 .foot { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; align-items: center; padding: 20px 2px 22px; color: var(--muted); font-size: 13px; }
-.foot a { color: var(--accent); text-decoration: none; border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent); border-radius: 99px; padding: 8px 14px; }
+.foot a { color: var(--tlink); text-decoration: none; border: 1px solid color-mix(in srgb, var(--tlink) 45%, transparent); border-radius: 99px; padding: 8px 14px; }
 
 /* The gift box: tap it, the lid lifts, confetti, the gift card rises */
 .box-wrap { display: grid; justify-items: center; gap: 16px; padding: 40px 0 12px; cursor: pointer; -webkit-tap-highlight-color: transparent; }
